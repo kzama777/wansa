@@ -738,6 +738,16 @@ label{font-size:.85rem;color:var(--ivory-2)}
 .arcl{font:600 1.05rem var(--display);color:#a3a2ab;white-space:nowrap;direction:rtl;padding:6px 14px;border-radius:99px;border:1.5px solid transparent;transition:color .15s,border-color .15s,background .15s}
 .arci.sel .arcic{background:#fbeefb;border-color:#c86fd0}
 .arci.sel .arcl{color:var(--ivory);border-color:#e3e1e8;background:var(--card)}
+.chsheet{overflow:hidden}
+.chstage{position:relative;height:300px;margin:0 -18px;border-radius:32px;background:#f2f2f5;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden}
+.chitem{position:absolute;top:40px;left:0;width:180px;height:220px;padding:0;border:0;background:none;transform-origin:50% 100%;will-change:transform;transition:filter .2s}
+.chitem .chfig{display:block;width:180px;height:210px}.chitem .chfig svg{width:100%;height:100%;display:block}
+.chitem .chshadow{position:absolute;left:30px;right:30px;bottom:-6px;height:14px;border-radius:50%;background:rgba(0,0,0,.12)}
+.chitem.grey{filter:grayscale(1) opacity(.45)}
+.chinfo{text-align:center;margin-top:14px;display:grid;gap:4px;min-height:52px}.chinfo b{font:700 1.3rem var(--display)}.chinfo small{color:var(--muted)}
+.chdots{display:flex;justify-content:center;gap:6px;margin:8px 0 14px}.chdots i{width:6px;height:6px;border-radius:3px;background:#33333a;cursor:pointer;transition:width .2s}
+.chdots i.on{width:18px;background:var(--brass)}
+.chpeek{display:flex;justify-content:center;gap:8px;margin:auto 0}.chpeek span{width:110px;display:block}.chpeek svg{width:100%;display:block}
 /* quiz */
 .sheet.quiz{display:grid;grid-template-rows:auto auto 1fr auto;height:min(760px,94vh);max-height:none;padding:16px 18px calc(16px + env(safe-area-inset-bottom));overflow:hidden}
 .qhead{display:flex;align-items:center;gap:12px}
@@ -1040,6 +1050,7 @@ const APP = 'ونسة';
 const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' } }) : null;
 
 const ERR = {
+  char_taken:'هذه الشخصية مأخوذة في إحدى مجموعاتك، اختر غيرها',
   not_enough:'لم يكتمل عدد المشاركين بعد',
   ai_off:'المساعدة الذكية غير مفعّلة حالياً', ai_failed:'تعذّر على ونسة الاقتراح الآن، حاول مرة أخرى',
   need_two_options:'أضف خيارين على الأقل', bad_date:'اختر اليوم والشهر معاً', bad_option:'خيار غير صحيح',
@@ -1151,7 +1162,7 @@ const fmt = iso => fdt.format(new Date(iso));
 const AVATARS = ['🦁','🐯','🐻','🦊','🐼','🐨','🐸','🐵','🦉','🦅','🐬','🦄','🐙','🦋','🐢','🦒','🐘','🦓','🐪','🦚','🐺','🐰','🐧','🦈','🚀','🎬','🍿','🎭','⭐','🎩','☕','🌴','⚽','🎸','🎨','🏆','🌙','🔥','🍉','🧿'];
 const AV_COLORS = ['#8e2a3c','#9a6a12','#5f7a1f','#1e6b46','#17707a','#2a5d8f','#5a3a86','#8a3a70'];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const av = (a, name) => SINGLE_CHAR ? `<span class="av svgav">${charSvgP(oneCode(name), 'head', 'av' + (avHash(name) % 9973))}</span>` : isC3(a) || isC2(a) ? `<span class="av svgav">${charAny(a, 'head')}</span>` : isAvCode(a) ? `<span class="av svgav">${avatarSvg(a)}</span>` : (a == null || !AVATARS[a])
+const av = (a, name) => SINGLE_CHAR ? `<span class="av svgav">${presetOf(a) ? charSvgP(presetCode(presetOf(a)), 'head', 'av' + a.slice(3)) : noCharSvg(name)}</span>` : isC3(a) || isC2(a) ? `<span class="av svgav">${charAny(a, 'head')}</span>` : isAvCode(a) ? `<span class="av svgav">${avatarSvg(a)}</span>` : (a == null || !AVATARS[a])
   ? `<span class="av" style="--c:#5a3a4a">${esc((name || '?').trim().charAt(0))}</span>`
   : `<span class="av" style="--c:${AV_COLORS[a % 8]}">${AVATARS[a]}</span>`;
 /* for now everyone uses ONE character (Aboud's Rive design); only the background colour differs per person */
@@ -1160,6 +1171,75 @@ const AV_BG = ['#3a2f12', '#173024', '#2a1f45', '#123040', '#3a2414', '#3a1a40',
 const avHash = str => { let h = 0; for (const ch of String(str || '')) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h; };
 const oneCode = name => encP({ ...ONE_CHAR, k: avHash(name) % 8 });
 const SINGLE_CHAR = true;
+/* preset characters drawn by Aboud (about 20 later); one per person, never repeated inside a group */
+const PRESETS = [
+  { id: 'p:c1', name: 'الكاجوال', code: { s: 1, a: 0, h: 1, c: 0, e: 1, i: 0, b: 1, r: 1, w: 1, o: 0, t: 0 }, bg: 4 },
+  { id: 'p:c2', name: 'السعودي', code: { s: 1, a: 0, h: 0, c: 0, e: 0, i: 0, b: 0, r: 0, w: 1, o: 1, t: 0 }, bg: 1 }
+];
+const presetOf = a => PRESETS.find(x => x.id === a);
+const presetCode = x => encP({ ...x.code, k: x.bg });
+const STD_CHAR = { s: 1, a: 0, h: 0, c: 0, e: 0, i: 0, b: 0, r: 0, w: 1, o: 0, t: 0, k: 0 };
+const SOLIDS = ['#ff6b6b', '#4dabf7', '#ffd43b', '#69db7c', '#da77f2', '#ffa94d', '#38d9a9', '#f783ac', '#748ffc', '#a9e34b', '#3bc9db', '#ff8787', '#e599f7', '#ffc078', '#63e6be', '#91a7ff'];
+/* each member without a character gets a different solid colour inside the group (by roster order) */
+function solidColor(name) {
+  const ro = ((S.data && S.data.roster) || []).filter(x => !presetOf(x.a));
+  const i = ro.findIndex(x => x.n === name);
+  return SOLIDS[(i >= 0 ? i : avHash(name)) % SOLIDS.length];
+}
+const noCharSvg = (name, mode = 'head') => charSvgP(encP(STD_CHAR), mode, 'nc' + (avHash(name) % 9973) + mode[0], solidColor(name));
+async function openChars() {
+  const cur = PRESETS.findIndex(x => x.id === (S.me && S.me.avatar));
+  S.modal = { type: 'chars', taken: null, pos: cur >= 0 ? cur : 0 }; render();
+  try { S.modal.taken = await grpc('chars_taken'); } catch { S.modal.taken = []; }
+  if (S.modal && S.modal.type === 'chars') chLayout();
+}
+function charsModal(m) {
+  const mine = S.me && S.me.avatar;
+  return `<div class="scrim" data-act="close-modal"><div class="sheet chsheet"><h3>اختر شخصيتك</h3>
+    <p class="muted" style="font-size:.84rem;margin:4px 0 12px">اسحب يميناً ويساراً. كل شخصية لشخص واحد فقط في المجموعة.</p>
+    <div class="chstage" id="chstage">${PRESETS.map((x, i) => `<button type="button" class="chitem" data-i="${i}" aria-label="${esc(x.name)}"><span class="chfig">${charSvgP(presetCode(x), 'full', 'pk' + x.id.slice(3))}</span><span class="chshadow"></span></button>`).join('')}</div>
+    <div class="chinfo"><b id="chname">&nbsp;</b><small id="chstate">&nbsp;</small></div>
+    <div class="chdots">${PRESETS.map((_, i) => `<i data-i="${i}"></i>`).join('')}</div>
+    <button type="button" class="btn primary block" id="chpick" data-act="char-choose">اختر هذه الشخصية</button>
+    <button type="button" class="btn block" style="margin-top:8px" data-act="close-modal">إغلاق</button></div></div>`;
+}
+function chTaken(x) { const t = S.modal && S.modal.taken; return t ? t.find(y => y.char === x.id && !y.mine) : null; }
+function chLayout() {
+  const m = S.modal, st = $('#chstage'); if (!m || m.type !== 'chars' || !st) return;
+  const w = st.clientWidth, sel = Math.round(m.pos), mine = S.me && S.me.avatar;
+  st.querySelectorAll('.chitem').forEach(el => {
+    const i = +el.dataset.i, d = i - m.pos, ad = Math.min(2.2, Math.abs(d)), x = PRESETS[i];
+    const sc = 1 - Math.min(1, ad) * 0.42, tx = w / 2 - d * w * 0.36;
+    el.style.transform = `translate(${(tx - 90).toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
+    el.style.zIndex = String(100 - Math.round(ad * 10));
+    el.style.opacity = ad > 1.9 ? '0' : '1';
+    el.classList.toggle('grey', ad > 0.5 || !!chTaken(x));
+  });
+  const x = PRESETS[sel], tk = x && chTaken(x), me = x && mine === x.id;
+  const nm = $('#chname'), stt = $('#chstate'), bt = $('#chpick');
+  if (nm && x) nm.textContent = x.name;
+  if (stt && x) stt.textContent = !m.taken ? '…' : me ? '✓ شخصيتك الحالية' : tk ? `مأخوذة · مع ${tk.n}` : 'متاحة';
+  if (bt) bt.disabled = !m.taken || !x || !!tk || me;
+  document.querySelectorAll('.chdots i').forEach(d => d.classList.toggle('on', +d.dataset.i === sel));
+}
+function chSnap(target) {
+  const m = S.modal; if (!m || m.type !== 'chars') return;
+  target = Math.max(0, Math.min(PRESETS.length - 1, Math.round(target)));
+  const from = m.pos, t0 = performance.now(); cancelAnimationFrame(m.raf);
+  const step = now => { const k = Math.min(1, (now - t0) / 300), e = 1 - Math.pow(1 - k, 3); m.pos = from + (target - from) * e; chLayout(); if (k < 1) m.raf = requestAnimationFrame(step); };
+  m.raf = requestAnimationFrame(step);
+}
+function initChars() {
+  const m = S.modal, st = $('#chstage'); if (!m || m.type !== 'chars' || !st || st.dataset.ready) return;
+  st.dataset.ready = '1'; chLayout();
+  let drag = null; const per = () => st.clientWidth * 0.36;
+  st.addEventListener('pointerdown', e => { cancelAnimationFrame(m.raf); drag = { x: e.clientX, pos: m.pos, moved: false, lx: e.clientX, lt: performance.now(), v: 0, it: e.target.closest('.chitem') }; st.setPointerCapture(e.pointerId); });
+  st.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 4) drag.moved = true;
+    m.pos = Math.max(-0.4, Math.min(PRESETS.length - 0.6, drag.pos + dx / per())); const now = performance.now(); drag.v = (e.clientX - drag.lx) / per() / Math.max(1, now - drag.lt); drag.lx = e.clientX; drag.lt = now; chLayout(); });
+  const end = () => { if (!drag) return; const d = drag; drag = null; if (!d.moved && d.it) { chSnap(+d.it.dataset.i); return; } chSnap(m.pos + (performance.now() - d.lt > 80 ? 0 : d.v * 160)); };
+  st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
+  document.querySelectorAll('.chdots i').forEach(d => d.addEventListener('click', () => chSnap(+d.dataset.i)));
+}
 const $ = s => document.querySelector(s);
 const pad = x => String(x).padStart(2, '0');
 const WD = ['سبت','أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة'];
@@ -2260,6 +2340,7 @@ function modalView() {
   const m = S.modal; if (!m) return '';
   if (m.type === 'movie') return movieModal(m);
   if (m.type === 'poll') return pollModal(m);
+  if (m.type === 'chars') return charsModal(m);
   if (m.type === 'qc') return quickSheet();
   if (m.type === 'wheel') return wheelModal(m);
   if (m.type === 'taste') return tasteModal(m);
@@ -2294,7 +2375,7 @@ function modalView() {
       <div class="row">${(() => { const b = (homeData() || {}).my_bday || {}; return `<select name="bd" aria-label="اليوم" style="flex:0 0 96px"><option value="">اليوم</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${b.d === i + 1 ? 'selected' : ''}>${n(i + 1)}</option>`).join('')}</select>
         <select name="bm" aria-label="الشهر" style="flex:1"><option value="">الشهر</option>${MONTHS.map((x, i) => `<option value="${i + 1}" ${b.m === i + 1 ? 'selected' : ''}>${x}</option>`).join('')}</select>`; })()}</div>
       <label>شخصيتك</label>
-      <div class="avpick">${SINGLE_CHAR ? `<span class="avfull">${charSvgP(oneCode(me.name), 'full', 'prof')}</span><span class="muted" style="flex:1;font-size:.84rem">شخصية ونسة · قريباً تصمّم شخصيتك بنفسك</span>` : isC3(me.avatar) || isC2(me.avatar) ? `<span class="avfull">${charAny(me.avatar, 'full', 'prof')}</span>` : `<span class="avmid">${av(me.avatar, me.name)}</span>`}${SINGLE_CHAR ? '' : `<button type="button" class="btn" style="flex:1" data-act="open-avatar">${isC3(me.avatar) ? '✂️ تغيير الشعر أو الوزن' : '✨ صمّم شخصيتك'}</button>`}</div>
+      <div class="avpick">${SINGLE_CHAR ? `<span class="avfull">${presetOf(me.avatar) ? charSvgP(presetCode(presetOf(me.avatar)), 'full', 'prof') : noCharSvg(me.name, 'full')}</span><button type="button" class="btn" style="flex:1" data-act="char-pick">${presetOf(me.avatar) ? 'تغيير شخصيتي' : '✨ اختر شخصيتك'}</button>` : isC3(me.avatar) || isC2(me.avatar) ? `<span class="avfull">${charAny(me.avatar, 'full', 'prof')}</span>` : `<span class="avmid">${av(me.avatar, me.name)}</span>`}${SINGLE_CHAR ? '' : `<button type="button" class="btn" style="flex:1" data-act="open-avatar">${isC3(me.avatar) ? '✂️ تغيير الشعر أو الوزن' : '✨ صمّم شخصيتك'}</button>`}</div>
       <div class="row" style="margin-top:14px"><button class="btn primary" style="flex:1" type="submit">حفظ</button><button type="button" class="btn" data-act="close-modal">إغلاق</button></div>
       <button type="button" class="btn block" style="margin-top:14px" data-act="open-taste">🎯 ذوقي في الأفلام</button>
       <div class="danger-zone"><button type="button" class="btn block" data-act="logout">تسجيل الخروج</button><p style="text-align:center;margin-top:10px;font-size:.82rem"><a href="privacy.html" target="_blank" rel="noopener" style="color:var(--muted)">سياسة الخصوصية</a></p>
@@ -2336,6 +2417,7 @@ function render() {
   root.innerHTML = header() + body + modalView();
   refreshFormWeek();
   if (S.modal && S.modal.type === 'wheel') initArc();
+  if (S.modal && S.modal.type === 'chars') initChars();
   stackAfterRender();
   const latest = ((d.announcements || [])[0] || {}).created_at;
   if (latest && S.view === 'home') ls.set('mn_ann_' + S.gid, latest);
@@ -2860,6 +2942,7 @@ function hubView(d) {
   if (up.length) cards.push(`<section class="scard"><h2>القادم</h2><div class="upcs">${up.join('')}</div></section>`);
   if (h && ((h.owe || []).length || (h.owed || []).length)) cards.push(`<section class="scard">${moneyCard()}</section>`);
   if (h && ((h.birthdays || []).length || !h.my_bday)) cards.push(`<section class="scard">${bdayCard()}</section>`);
+  if (SINGLE_CHAR && !presetOf(S.me && S.me.avatar)) cards.push(`<section class="scard"><div class="hk">ملفك</div><div class="ht">اختر<br>شخصيتك</div><div class="hs">شخصية واحدة لكل شخص في المجموعة، لا تتكرر.</div><div class="chpeek">${PRESETS.map(x => `<span>${charSvgP(presetCode(x), 'full', 'gp' + x.id.slice(3))}</span>`).join('')}</div><button type="button" class="hcta" data-act="char-pick">اختر الآن</button></section>`);
   if (!SINGLE_CHAR && !isC3(S.me && S.me.avatar) && !S.avDismissed) cards.push(`<section class="scard"><div class="hk">ملفك</div><div class="ht">صمّم<br>شخصيتك</div><div class="hs">البشرة، الشعر، العيون، الهندام… شخصيتك في ونسة.</div><div style="margin:auto;width:140px">${charSvgP(NUDGE_CHAR, 'full', 'nudge')}</div><button type="button" class="hcta" data-act="open-avatar">ابدأ التصميم</button></section>`);
   if (!S.taste && !S.tasteDismissed) cards.push(`<section class="scard"><div class="hk">ذوقك</div><div class="ht">وش تحب<br>تشوف؟ 🎯</div><div class="hs">أسئلة سريعة بالضغط فقط: تايتنك؟ الفيل الأزرق؟ لتصير الاقتراحات على مقاسكم.</div><button type="button" class="hcta" style="margin-top:auto" data-act="open-taste">ابدأ الأسئلة</button></section>`);
   if (region()) cards.push(`<section class="scard">${pickCard()}</section>`);
@@ -3430,7 +3513,7 @@ function randP() {
 }
 // fixed scatter for the buzz-cut dots (unit coords inside the dome)
 const P_DOTS = [[-.38, .5], [-.22, .3], [-.05, .2], [.12, .25], [.3, .33], [.45, .55], [-.45, .68], [-.27, .6], [-.1, .45], [.08, .5], [.25, .6], [.4, .75], [-.35, .82], [-.15, .75], [.05, .7], [.2, .8], [.0, .05], [-.3, .2], [.28, .15]];
-function charSvgP(code, mode = 'full', uid) {
+function charSvgP(code, mode = 'full', uid, solid) {
   const v = decP(code), id = 'p' + (uid || Math.random().toString(36).slice(2, 8));
   const sk = PP.skin[v.s], hc = PP.hair[v.c], cc = PP.cloth[v.t], pup = PP.pupil[v.i];
   const W = [116, 134, 152, 170][v.w], cx = 130, L = cx - W / 2, R = cx + W / 2, rr = W / 2;
@@ -3510,11 +3593,13 @@ function charSvgP(code, mode = 'full', uid) {
   } else if (v.h === 5) {     // long side swoop
     g += `<path d="M${hl - 22} 46 C${hl - 40} 0 ${cx - 10} -22 ${cx + 20} -16 C${hr + 10} -8 ${hr + 30} 18 ${hr + 22} 40 C${hr + 16} 58 ${hr - 4} 70 ${hr - 14} 76 L${hr - 22} 34 C${cx + 10} 48 ${cx - 30} 56 ${hl - 10} 58 Z" fill="${hc}"/>`;
   }
-  const inner = back + body + shoes + g;
+  // solid: the same silhouette filled with one colour (members who have not picked a character yet)
+  const sdef = solid ? `<filter id="${id}s" x="-10%" y="-10%" width="120%" height="120%"><feFlood flood-color="${solid}"/><feComposite in2="SourceAlpha" operator="in"/></filter>` : '';
+  const inner = solid ? `<g filter="url(#${id}s)">${back + body + shoes + g}</g>` : back + body + shoes + g;
   if (mode === 'head') {
-    return `<svg viewBox="34 -46 192 192" aria-hidden="true"><defs><clipPath id="${id}k"><circle cx="130" cy="50" r="96"/></clipPath></defs><g clip-path="url(#${id}k)"><rect x="0" y="-40" width="260" height="400" fill="${PP.bg[v.k]}"/>${inner}</g></svg>`;
+    return `<svg viewBox="34 -46 192 192" aria-hidden="true"><defs>${sdef}<clipPath id="${id}k"><circle cx="130" cy="50" r="96"/></clipPath></defs><g clip-path="url(#${id}k)"><rect x="0" y="-40" width="260" height="400" fill="${solid ? '#18181b' : PP.bg[v.k]}"/>${inner}</g></svg>`;
   }
-  return `<svg viewBox="0 -34 260 330" aria-hidden="true">${inner}</svg>`;
+  return `<svg viewBox="0 -34 260 330" aria-hidden="true">${sdef ? `<defs>${sdef}</defs>` : ''}${inner}</svg>`;
 }
 
 /* ----- character creator (v3, Rive "people" parts) ----- */
@@ -3678,6 +3763,9 @@ const acts = {
   'ai-mode': t => { S.ai = { ...(S.ai || {}), mode: t.dataset.k, plan: null, state: null }; render(); },
   'ai-go': () => aiPlan(),
   'ai-use': () => aiUse(),
+  'char-pick': () => openChars(),
+  'char-choose': () => { const x = PRESETS[Math.round(S.modal.pos)]; if (x) acts['char-set']({ dataset: { id: x.id } }); },
+  'char-set': t => guard(async () => { await rpc('set_char', { p_char: t.dataset.id }); S.modal = null; await loadMe(); if (S.screen === 'app') await load(); render(); toast('أهلاً بشخصيتك ✨'); }),
   'qc-open': () => { S.modal = { type: 'qc' }; render(); },
   'to-mood': () => { const st = $('#stack'), mc = $('#moodcard'); if (st && mc) st.scrollTo({ top: mc.offsetTop - st.offsetTop, behavior: smooth() }); },
   qc: t => { S.modal = null; const k = t.dataset.k;
