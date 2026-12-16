@@ -1081,6 +1081,29 @@ img.poster,.mv img{filter:none}
 .goprop.build .pc{transform-box:fill-box;transform-origin:50% 100%;animation:propin .5s cubic-bezier(.2,1.4,.4,1) both}
 
 /* v6: doodle characters, moods, time rail */
+/* floating box that pops out of an icon */
+.popscrim{position:fixed;inset:0;z-index:38;background:color-mix(in srgb,var(--velvet) 60%,transparent);animation:fadein .2s}
+@keyframes fadein{from{opacity:0}}
+.popscrim.still{animation:none}
+.gopop{position:absolute;left:50%;top:calc(54% - 118px);width:272px;margin-left:-136px;z-index:39;background:#fff;border:2.5px solid #121212;border-radius:22px;box-shadow:5px 6px 0 #121212;padding:12px 12px 11px;transform-origin:50% 100%;transform:translateY(-100%) rotate(-1.2deg);animation:popbob 3.2s ease-in-out .5s infinite}
+.gopop.in{animation:popin .42s cubic-bezier(.2,1.5,.4,1),popbob 3.2s ease-in-out .5s infinite}
+@keyframes popin{from{transform:translateY(-60%) scale(.2) rotate(-8deg);opacity:0}}
+@keyframes popbob{50%{transform:translateY(calc(-100% - 5px)) rotate(.8deg)}}
+.gopop:after{content:"";position:absolute;left:50%;bottom:-12px;width:18px;height:18px;margin-left:-9px;background:#fff;border-right:2.5px solid #121212;border-bottom:2.5px solid #121212;transform:rotate(45deg);border-radius:0 0 5px 0}
+.ppk{display:flex;align-items:center;gap:6px;font-size:.75rem;font-weight:800;color:var(--muted,#8b8b94)}.ppk .ico{width:22px;height:22px}
+.ppst{margin-inline-start:auto;background:#ececf0;color:#131316;border-radius:10px;padding:2px 8px;font-size:.68rem}.ppst.act{background:#F06A3E;color:#fff}
+.ppt{font-size:1.06rem;font-weight:900;margin:4px 0 1px;color:#131316;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ppm{font-size:.72rem;color:var(--muted,#8b8b94);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ppfilms{display:flex;gap:8px;margin:14px 0 9px}.ppfilms.one{justify-content:center}.ppfilms.one .ppfilm{flex:0 0 34%}
+.ppfilm{flex:1;min-width:0;position:relative;border:0;background:none;padding:0;font:inherit;text-align:center;cursor:pointer;transition:transform .25s cubic-bezier(.2,1.5,.4,1)}
+.ppfilm svg{width:100%;display:block;margin-bottom:2px}.ppfilm small{font-size:.64rem;font-weight:800;color:var(--muted,#8b8b94)}
+.ppfilm.on{transform:translateY(-4px) scale(1.06)}
+.ppfilm.on:before{content:"✓";position:absolute;top:-6px;left:-4px;z-index:2;width:20px;height:20px;border-radius:50%;background:#121212;color:#fff;font-size:11px;line-height:20px;border:2px solid #fff}
+.ppb{display:flex;gap:8px}.ppb button{flex:1;height:36px;border-radius:18px;border:2.5px solid #121212;background:#fff;color:#121212;font:inherit;font-weight:900;font-size:.8rem;cursor:pointer}
+.ppb button.p{background:#121212;color:#fff}.ppb button:disabled{opacity:.4}
+.ppwho{margin-top:8px;font-size:.72rem;color:var(--muted,#8b8b94);font-weight:700;text-align:center}
+.dposter{overflow:visible}
+
 body{transition:background-color .45s ease}
 .gome{left:-26px;top:-58px;width:52px}.gome svg{overflow:visible}
 .gohalo{box-shadow:none;border:2.5px solid #121212}
@@ -1446,7 +1469,7 @@ async function load(forceHome) {
   const changed = key !== S.key; S.key = key;
   const rid = d.round && d.round.id;
   if (S.draft.rid !== rid) S.draft = { rid };
-  if (d.round) loadOverviews(d.movies);
+  if (d.round) { loadOverviews(d.movies); loadFilmArt(d.movies); }
   if (d.round) {
     if (S.draft.movie === undefined && d.my_vote) { S.draft.movie = d.my_vote.movie_id; S.draft.slot = d.my_vote.slot_id; S.draft.venue = d.my_vote.venue; }
     if (S.draft.tk === undefined && d.my_offer) {
@@ -3255,7 +3278,7 @@ function goPages() { const gs = (S.xov && S.xov.groups) || (S.me && S.me.groups)
 const goPageNow = () => S.allMode ? 'all' : S.newPage ? 'new' : S.gid;
 async function goPage(id, dir) {
   if (!id || id === goPageNow()) return;
-  S.goSheet = null; S.goSheetShown = false; S.orbKey = null; S.goEnter = dir || null; S.view = 'home';
+  S.goSheet = null; S.goSheetShown = false; S.goPop = null; S.orbKey = null; S.goEnter = dir || null; S.view = 'home';
   if (id === 'all') { S.allMode = true; S.newPage = false; loadOverview(); render(); return; }
   if (id === 'new') { S.newPage = true; S.allMode = false; render(); return; }
   S.allMode = false; S.newPage = false;
@@ -3361,6 +3384,127 @@ function moodsCard() {
   return `<div class="panel" style="margin-bottom:12px"><b>مزاج المجموعة اليوم</b><div class="glist" style="margin-top:8px">${ms.map(m => `<div class="grow"><span class="gic">${av(m.a, m.n)}</span><span class="gtx"><b>${esc(m.mine ? 'أنت' : m.n)}</b><small>${MOODS[m.mood] ? MOODS[m.mood][1] + ' ' + MOODS[m.mood][0] + ' · ' + MOODS[m.mood][2] : ''}</small></span></div>`).join('')}</div></div>`;
 }
 
+/* film posters in Wansa's doodle style: the film's own colours + a background scene + one or two story items + its title.
+   p = [main, light, accent, dark] colours; scenes fill the 60x60 picture area, items are drawn in a 30x30 box */
+const FA_SCENE = {
+  desert: p => `<circle cx="44" cy="16" r="8" fill="${p[1]}"/><path d="M-2 40 C14 30 26 40 40 33 C48 29 56 35 62 33 V62 H-2 Z" fill="${p[3]}"/><path d="M-2 48 C16 40 30 48 44 42 C52 39 58 44 62 43 V62 H-2 Z" fill="${p[2]}"/>`,
+  sea: p => `<circle cx="14" cy="14" r="6" fill="${p[1]}"/><path d="M-2 40 q8 -6 16 0 t16 0 t16 0 t16 0 V62 H-2 Z" fill="${p[2]}"/><path d="M-2 50 q8 -6 16 0 t16 0 t16 0 t16 0 V62 H-2 Z" fill="${p[3]}"/>`,
+  city: p => `<rect x="2" y="26" width="12" height="36" fill="${p[3]}"/><rect x="16" y="14" width="13" height="48" fill="${p[2]}"/><rect x="31" y="30" width="11" height="32" fill="${p[3]}"/><rect x="44" y="20" width="14" height="42" fill="${p[2]}"/><path d="M20 20 h5 M20 28 h5 M48 26 h6 M48 34 h6 M6 32 h4" fill="none" stroke="${p[1]}" stroke-width="2"/>`,
+  forest: p => `<path d="M4 54 L12 30 L20 54 Z M16 54 L26 24 L36 54 Z M32 54 L42 32 L52 54 Z M46 54 L54 36 L62 54 Z" fill="${p[3]}"/><path d="M-2 54 H62 V62 H-2 Z" fill="${p[2]}"/>`,
+  space: p => `<rect x="-2" y="-2" width="64" height="64" fill="#1d1d22" stroke="none"/><circle cx="46" cy="16" r="9" fill="${p[2]}"/><path d="M34 18 C40 12 54 12 58 16" fill="none" stroke="${p[1]}" stroke-width="2"/><circle cx="10" cy="10" r="1.3" fill="#fff" stroke="none"/><circle cx="22" cy="20" r="1" fill="#fff" stroke="none"/><circle cx="8" cy="40" r="1.2" fill="#fff" stroke="none"/><circle cx="54" cy="44" r="1" fill="#fff" stroke="none"/>`,
+  sky: p => `<path d="M8 20 C4 20 3 15 7 13 C8 8 15 8 17 11 C20 7 27 9 26 14 C29 15 28 20 25 20 Z" fill="#fff"/><path d="M38 30 C35 30 34 26 37 25 C38 21 43 21 45 24 C47 21 53 23 52 27 C55 28 54 30 51 30 Z" fill="#fff"/>`,
+  snow: p => `<path d="M-2 46 C16 40 40 48 62 42 V62 H-2 Z" fill="#fff"/><path d="M10 10 v6 M7 13 h6 M46 18 v6 M43 21 h6 M28 6 v5 M25.5 8.5 h5" fill="none" stroke="#fff" stroke-width="2"/>`,
+  night: p => `<path d="M44 8 C36 10 34 22 42 26 C46 28 50 27 52 25 C46 25 42 18 44 8 Z" fill="${p[1]}"/><circle cx="12" cy="12" r="1.4" fill="${p[1]}" stroke="none"/><circle cx="24" cy="22" r="1.1" fill="${p[1]}" stroke="none"/><circle cx="8" cy="30" r="1.2" fill="${p[1]}" stroke="none"/><path d="M-2 52 H62 V62 H-2 Z" fill="${p[3]}"/>`,
+  room: p => `<rect x="34" y="8" width="18" height="16" rx="2" fill="${p[1]}"/><path d="M43 8 V24 M34 16 H52" fill="none" stroke-width="2"/><path d="M-2 50 H62 V62 H-2 Z" fill="${p[3]}"/>`,
+  plain: p => ``
+};
+const FA_ITEM = {
+  car: p => `<path d="M2 22 V17 C2 15 3 14 5 14 L9 8 C10 6 11 6 13 6 H20 C22 6 23 6 24 8 L27 14 C29 14 30 15 30 17 V22 Z" fill="${p[2]}"/><path d="M11 13 L13 9 H16 V13 Z M19 13 V9 H21 L23 13 Z" fill="#fff" stroke-width="1.6"/><circle cx="9" cy="23" r="3.4" fill="#121212"/><circle cx="23" cy="23" r="3.4" fill="#121212"/>`,
+  money: p => `<path d="M15 4 C11 4 10 8 12 10 C5 13 5 26 15 26 C25 26 25 13 18 10 C20 8 19 4 15 4 Z" fill="#F2C14E"/><path d="M13 18 h4" fill="none" stroke-width="2"/>`,
+  heart: p => `<path d="M15 27 C3 19 2 11 7 7 C11 4 15 7 15 11 C15 7 19 4 23 7 C28 11 27 19 15 27 Z" fill="#E2453C"/>`,
+  broken: p => `<path d="M15 27 C3 19 2 11 7 7 C11 4 15 7 15 11 C15 7 19 4 23 7 C28 11 27 19 15 27 Z" fill="#E2453C"/><path d="M15 11 L12 17 L17 20 L14 26" fill="none" stroke="#fff" stroke-width="2"/>`,
+  ghost: p => `<path d="M6 28 V13 C6 2 24 2 24 13 V28 L21 25 L18 28 L15 25 L12 28 L9 25 Z" fill="#fff"/><ellipse cx="12" cy="13" rx="1.6" ry="2.4" fill="#121212" stroke="none"/><ellipse cx="18" cy="13" rx="1.6" ry="2.4" fill="#121212" stroke="none"/>`,
+  boom: p => `<path d="M15 2 L18 10 L27 8 L21 15 L28 21 L19 20 L18 28 L14 21 L5 25 L10 17 L3 11 L12 12 Z" fill="#F2C14E"/>`,
+  rocket: p => `<path d="M15 2 C21 7 22 16 19 22 H11 C8 16 9 7 15 2 Z" fill="#fff"/><circle cx="15" cy="12" r="2.6" fill="${p[2]}"/><path d="M11 18 L6 24 H11 Z M19 18 L24 24 H19 Z" fill="${p[2]}"/><path d="M13 22 C13 26 15 28 15 28 C15 28 17 26 17 22" fill="#F2C14E"/>`,
+  robot: p => `<rect x="7" y="8" width="16" height="13" rx="3" fill="#fff"/><circle cx="12" cy="14" r="1.8" fill="${p[2]}"/><circle cx="18" cy="14" r="1.8" fill="${p[2]}"/><path d="M15 8 V4" fill="none"/><circle cx="15" cy="3" r="1.4" fill="#E2453C"/><rect x="9" y="21" width="12" height="7" rx="2" fill="${p[3]}"/>`,
+  crown: p => `<path d="M4 22 L6 9 L11 15 L15 6 L19 15 L24 9 L26 22 Z" fill="#F2C14E"/><path d="M4 26 H26" fill="none"/>`,
+  ball: p => `<circle cx="15" cy="15" r="11" fill="#fff"/><path d="M15 10 L19 13 L17.5 18 H12.5 L11 13 Z" fill="#121212"/>`,
+  music: p => `<path d="M11 22 V6 L24 3 V19" fill="none"/><circle cx="8" cy="22" r="4" fill="${p[2]}"/><circle cx="21" cy="19" r="4" fill="${p[2]}"/>`,
+  camera: p => `<rect x="3" y="9" width="24" height="16" rx="3" fill="#fff"/><path d="M10 9 L12 5 H18 L20 9" fill="#fff"/><circle cx="15" cy="17" r="5" fill="${p[2]}"/>`,
+  plane: p => `<path d="M2 16 L27 6 C29 5 30 7 29 9 L19 19 L21 27 L18 27 L14 21 L8 23 L7 26 L4 26 L5 21 Z" fill="#fff"/>`,
+  ship: p => `<path d="M3 19 H27 L23 26 H7 Z" fill="${p[3]}"/><path d="M15 3 V19" fill="none"/><path d="M15 4 L25 17 H15 Z" fill="#fff"/>`,
+  mask: p => `<path d="M4 7 C10 5 20 5 26 7 C26 17 22 25 15 25 C8 25 4 17 4 7 Z" fill="#fff"/><path d="M9 13 q2.5 -3 5 0 M16 13 q2.5 -3 5 0" fill="none" stroke-width="2"/><path d="M10 18 C12 22 18 22 20 18" fill="none" stroke-width="2"/>`,
+  magnifier: p => `<circle cx="13" cy="12" r="8" fill="#fff"/><path d="M19 18 L27 26" fill="none" stroke-width="4"/>`,
+  skull: p => `<path d="M6 15 C6 6 24 6 24 15 C24 19 22 20 21 21 V26 H9 V21 C8 20 6 19 6 15 Z" fill="#fff"/><circle cx="11.5" cy="15" r="2.4" fill="#121212"/><circle cx="18.5" cy="15" r="2.4" fill="#121212"/>`,
+  castle: p => `<path d="M4 27 V10 H8 V14 H12 V8 H18 V14 H22 V10 H26 V27 Z" fill="#fff"/><path d="M13 27 V21 C13 18 17 18 17 21 V27" fill="${p[3]}"/><path d="M15 8 V2 L20 4 L15 6" fill="#E2453C"/>`,
+  flower: p => `<path d="M15 16 V28" fill="none"/><circle cx="15" cy="9" r="4" fill="#F2C14E"/><circle cx="10" cy="12" r="4" fill="#F3A39C"/><circle cx="20" cy="12" r="4" fill="#F3A39C"/><circle cx="15" cy="12" r="2.6" fill="#E2453C"/>`,
+  dog: p => `<path d="M7 26 V16 C7 10 23 10 23 16 V26 Z" fill="#E2A23A"/><path d="M7 14 L4 8 L10 11 Z M23 14 L26 8 L20 11 Z" fill="#7A3B1E"/><circle cx="12" cy="17" r="1.4" fill="#121212" stroke="none"/><circle cx="18" cy="17" r="1.4" fill="#121212" stroke="none"/><circle cx="15" cy="21" r="1.8" fill="#121212"/>`,
+  cat: p => `<path d="M7 26 V15 L7 6 L12 11 H18 L23 6 V15 V26 Z" fill="#1d1d22"/><circle cx="12" cy="17" r="1.6" fill="#F2C14E" stroke="none"/><circle cx="18" cy="17" r="1.6" fill="#F2C14E" stroke="none"/>`,
+  ring: p => `<circle cx="15" cy="19" r="8" fill="none" stroke-width="3"/><path d="M11 9 L15 4 L19 9 L15 12 Z" fill="#fff"/>`,
+  cake: p => `<rect x="5" y="14" width="20" height="12" rx="2" fill="#F3A39C"/><path d="M5 18 q5 3 10 0 t10 0" fill="none" stroke="#fff" stroke-width="2"/><path d="M15 14 V8" fill="none"/><path d="M15 3 C17 5 17 7 15 8 C13 7 13 5 15 3 Z" fill="#F2C14E"/>`,
+  book: p => `<path d="M3 7 C8 5 12 6 15 8 C18 6 22 5 27 7 V25 C22 23 18 24 15 26 C12 24 8 23 3 25 Z" fill="#fff"/><path d="M15 8 V26" fill="none"/>`,
+  clock: p => `<circle cx="15" cy="15" r="11" fill="#fff"/><path d="M15 8 V15 L20 18" fill="none"/>`,
+  eye: p => `<path d="M2 15 C8 6 22 6 28 15 C22 24 8 24 2 15 Z" fill="#fff"/><circle cx="15" cy="15" r="5" fill="#1d1d22"/><circle cx="16.5" cy="13.5" r="1.4" fill="#fff" stroke="none"/>`,
+  fire: p => `<path d="M15 27 C6 25 6 16 10 12 C10 16 13 17 14 14 C12 8 16 4 20 2 C18 8 25 12 22 20 C21 25 18 27 15 27 Z" fill="#F2C14E"/><path d="M15 27 C12 26 12 22 14 20 C15 22 16 22 16 21 C19 23 18 26 15 27 Z" fill="#E2453C" stroke-width="1.8"/>`,
+  bolt: p => `<path d="M17 2 L6 17 H14 L12 28 L24 12 H16 Z" fill="#F2C14E"/>`,
+  target: p => `<circle cx="15" cy="15" r="11" fill="#fff"/><circle cx="15" cy="15" r="7" fill="#E2453C"/><circle cx="15" cy="15" r="3" fill="#fff"/>`,
+  house: p => `<path d="M6 27 V14 L15 6 L24 14 V27 Z" fill="#fff"/><path d="M3 15 L15 4 L27 15" fill="none"/><rect x="12" y="19" width="6" height="8" rx="1" fill="#E2453C"/>`,
+  horse: p => `<path d="M6 27 V18 C6 12 10 10 14 10 L16 4 L19 8 C23 8 26 12 25 15 L21 15 L20 18 V27" fill="#B86B3C"/><circle cx="20" cy="11" r="1.2" fill="#121212" stroke="none"/>`,
+  key: p => `<circle cx="9" cy="12" r="6" fill="#F2C14E"/><path d="M14 15 L26 27 M21 22 L24 19 M24 25 L27 22" fill="none" stroke-width="2.6"/>`,
+  phone: p => `<rect x="9" y="3" width="12" height="24" rx="3" fill="#1d1d22"/><rect x="11" y="6" width="8" height="15" rx="1" fill="${p[1]}" stroke="none"/>`,
+  star: p => `<path d="M15 3 L18.5 11 L27 11.5 L20.5 17 L22.5 26 L15 21 L7.5 26 L9.5 17 L3 11.5 L11.5 11 Z" fill="#F2C14E"/>`,
+  people: p => `<circle cx="10" cy="10" r="4" fill="#F4D3C2"/><circle cx="20" cy="10" r="4" fill="#F4D3C2"/><path d="M3 26 C3 18 17 18 17 26 Z" fill="${p[2]}"/><path d="M13 26 C13 18 27 18 27 26 Z" fill="${p[3]}"/>`
+};
+const FA_SCENES = Object.keys(FA_SCENE), FA_ITEMS = Object.keys(FA_ITEM);
+const faHash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; };
+function filmArtSvg(title, art, pal, seed) {
+  const p = pal && pal.length >= 4 ? pal : ['#8E9BF5', '#F7F1D2', '#E2453C', '#1d1d22'];
+  const sc = FA_SCENE[art && art.scene] || FA_SCENE.plain, its = ((art && art.items) || []).filter(k => FA_ITEM[k]).slice(0, 2);
+  const t = String(title || '').trim(), fs = t.length > 16 ? 6 : t.length > 10 ? 7.5 : 9.5, a = (faHash(t) % 9) - 4, id = 'fa' + (seed ?? faHash(t) % 99999);
+  const main = its[0] ? `<g transform="translate(14,18) scale(1.07)">${FA_ITEM[its[0]](p)}</g>` : '';
+  const side = its[1] ? `<g transform="translate(3,3) scale(.52)">${FA_ITEM[its[1]](p)}</g>` : '';
+  return `<svg viewBox="-3 -3 66 86" class="dposter" aria-hidden="true"><g stroke="#121212" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(${a * .4} 30 40)">
+    <rect x="1.4" y="1.2" width="60" height="80" rx="7" fill="${p[0]}" stroke="none"/><clipPath id="${id}"><rect width="60" height="80" rx="7"/></clipPath>
+    <g clip-path="url(#${id})"><rect x="-2" y="-2" width="64" height="64" fill="${p[0]}" stroke="none"/>${sc(p)}${main}${side}<rect x="-2" y="60" width="64" height="22" fill="#fff"/>
+    <text x="30" y="73.2" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#121212" stroke="none" font-family="-apple-system,'SF Arabic','Geeza Pro',Tahoma,sans-serif">${t.replace(/[&<>"]/g, '')}</text></g>
+    <path d="M0 60 H60" fill="none" stroke-width="2"/><rect width="60" height="80" rx="7" fill="none" stroke-dasharray="120 6 300"/></g></g></svg>`;
+}
+
+/* recipe per film (scene + items + colours), chosen once per film on the server; colours from the real poster when we can read it */
+const FART = {}, FPAL = (() => { try { return JSON.parse(localStorage.getItem('mn_fpal') || '{}'); } catch { return {}; } })();
+const filmKey = m => m.tmdb_id ? 't' + m.tmdb_id : 'h' + faHash(m.title || '').toString(36);
+async function loadFilmArt(movies) {
+  const ms = (movies || []).filter(m => m && m.title && FART[filmKey(m)] === undefined).slice(0, 8); if (!ms.length) return;
+  ms.forEach(m => { FART[filmKey(m)] = null; posterPal(m); });
+  try {
+    const jwt = await token();
+    const r = await fetch(`${SB_URL}/functions/v1/film_art`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ films: ms.map(m => ({ key: filmKey(m), tmdb: m.tmdb_id ? +m.tmdb_id : null, title: m.title })) }) });
+    const j = await r.json(); Object.entries(j.arts || {}).forEach(([k, v]) => { FART[k] = v; });
+  } catch { /* fall back to a plain poster */ }
+  ms.forEach(m => { if (!FART[filmKey(m)]) FART[filmKey(m)] = { scene: 'plain', items: ['star'], pal: [] }; });
+  if (S.screen === 'app' && S.view === 'home') renderSoft();
+}
+// four colours from the real poster (main, light, accent, dark); kept on the phone
+function posterPal(m) {
+  const k = filmKey(m), src = m.poster_url && IMG(m.poster_url, 'w92'); if (!src || FPAL[k]) return;
+  const im = new Image(); im.crossOrigin = 'anonymous';
+  im.onload = () => { try {
+    const c = document.createElement('canvas'); c.width = 12; c.height = 18; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 12, 18);
+    const px = [...x.getImageData(0, 0, 12, 18).data], cols = [];
+    for (let i = 0; i < px.length; i += 4) cols.push([px[i], px[i + 1], px[i + 2]]);
+    const lum = c3 => .3 * c3[0] + .59 * c3[1] + .11 * c3[2], sat = c3 => Math.max(...c3) - Math.min(...c3);
+    const hex = c3 => '#' + c3.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+    const by = [...cols].sort((a, b) => lum(a) - lum(b)), vivid = [...cols].sort((a, b) => sat(b) - sat(a));
+    const avg = a => [0, 1, 2].map(i => a.reduce((s, c3) => s + c3[i], 0) / a.length);
+    const main = avg(cols.slice(0, 12 * 12)), light = avg(by.slice(-20)), dark = avg(by.slice(0, 20)), acc = avg(vivid.slice(0, 12));
+    FPAL[k] = [hex(main), hex(light), hex(acc), hex(dark)];
+    try { localStorage.setItem('mn_fpal', JSON.stringify(FPAL)); } catch { /* full */ }
+    if (S.screen === 'app' && S.view === 'home') renderSoft();
+  } catch { /* the image does not allow reading its colours */ } };
+  im.src = src;
+}
+const filmPoster = (m, seed) => { const a = FART[filmKey(m)]; return filmArtSvg(m.title, a, FPAL[filmKey(m)] || (a && a.pal), seed); };
+/* the floating box that pops out of the cinema icon */
+function cinemaPop(d) {
+  const r = d.round; if (!r || r.phase === 'cancelled') return '';
+  const voting = r.phase === 'voting', wm = !voting && d.movies.find(x => x.id === d.winner.movie_id), ws = !voting && nightSlot(d);
+  const sel = S.draft.movie ?? (d.my_vote && d.my_vote.movie_id), mine = d.my_vote && d.my_vote.movie_id;
+  const voters = new Set(); (d.slots || []).forEach(s => (s.voters || []).forEach(v => voters.add(v.n)));
+  const total = ((d.roster || S.data.roster) || []).length;
+  const films = voting ? d.movies.slice(0, 3) : wm ? [wm] : [];
+  const place = venueOf(d) === 'home' ? (d.host ? 'في بيت ' + d.host.n : 'في البيت') : (r.show_cinema || r.place || '');
+  const meta = ws ? `${fmt(ws.starts_at)}${place ? ' · ' + place : ''}` : `${place ? place + ' · ' : ''}يُغلق التصويت ${ago(r.vote_deadline)}`;
+  const st = voting ? (d.my_vote ? 'صوّتّ ✓' : '● صوّت الآن') : 'تحدّد الموعد';
+  return `<div class="gopop${S.popIn ? ' in' : ''}" role="dialog" aria-label="سينما">
+    <div class="ppk">${ico('clap')}<span>سينما</span><span class="ppst${voting && !d.my_vote ? ' act' : ''}">${st}</span></div>
+    <div class="ppt">${esc(wm ? wm.title : r.title)}</div><div class="ppm">${esc(meta)}</div>
+    ${films.length ? `<div class="ppfilms${films.length === 1 ? ' one' : ''}">${films.map((m, i) => `<button type="button" class="ppfilm${voting && sel === m.id ? ' on' : ''}" ${voting ? `data-act="pop-film" data-id="${m.id}"` : 'data-act="go" data-v="cinema"'} aria-label="${esc(m.title)}">${filmPoster(m, i)}<small>${voting ? (mine === m.id ? 'صوتك ✓' : `${n(m.votes || 0)} ${(m.votes || 0) === 1 ? 'صوت' : 'أصوات'}`) : 'الفيلم'}</small></button>`).join('')}</div>` : ''}
+    <div class="ppb">${voting ? `<button type="button" class="p" data-act="pop-vote" ${sel ? '' : 'disabled'}>${d.my_vote && sel === mine ? 'غيّر الموعد' : 'تأكيد صوتي'}</button>` : ''}<button type="button" data-act="go" data-v="cinema">التفاصيل</button></div>
+    ${voters.size ? `<div class="ppwho">${n(voters.size)}${total ? ' من ' + n(total) : ''} ${voting ? 'صوّتوا' : 'رايحين'}</div>` : ''}
+  </div>`;
+}
+
 function goScene(d) {
   const its = S.newPage ? [] : S.allMode ? allItems() : orbitItems(d), N = its.length;
   const rd = railDayInfo();
@@ -3382,6 +3526,7 @@ function goScene(d) {
       ${S.newPage ? '' : `<button type="button" class="gomood" data-act="mymood-pick" aria-label="مزاجك اليوم">${S.myMood && MOODS[S.myMood] ? MOODS[S.myMood][1] : '<span class="gmplus">☺︎</span>'}</button>`}</div>
       <div class="goground" id="goground" aria-hidden="true"></div>${goDots()}${whenHtml()}${railHtml()}
       ${S.goHinted ? '' : '<div class="gohint">لفّ الرموز · اسحب تحت قدميك لتبدّل المجموعة</div>'}</div>
+    ${S.goPop === 'clap' && !S.allMode && !S.newPage ? `<div class="popscrim${S.popIn ? '' : ' still'}" data-act="pop-close"></div>${cinemaPop(d)}` : ''}
     <div class="goscrim" data-act="gos-close"></div>
     <div class="gosheet" role="dialog" aria-label="${sh ? esc(sh.n) : ''}"><div class="gograb" data-act="gos-close"></div><div class="gosbody">${sh ? sh.sheet() : ''}</div></div>
   </section>`;
@@ -3419,10 +3564,11 @@ function initOrbit() {
     const f = tt => { const k = Math.min(1, (tt - t0) / ms), e = 1 - Math.pow(1 - k, 3); rot = f0 + (to - f0) * e; place(); if (k < 1) anim = requestAnimationFrame(f); }; anim = requestAnimationFrame(f); };
   const ang = e => { const r = hub.getBoundingClientRect(); return Math.atan2(e.clientY - r.top + 20, e.clientX - r.left) * 180 / Math.PI; };
   const hint = () => { if (!S.goHinted) { S.goHinted = true; const h = $('.gohint'); if (h) h.classList.add('gone'); } };
-  stage.addEventListener('pointerdown', e => { if (e.target.closest('.gome,.goground,.godots,.gonew,.gorail,.gomood,.gowhen')) return; cancelAnimationFrame(anim); drag = { a: ang(e), rot, m: 0, t: e.target.closest('.oit'), last: performance.now(), v: 0 }; try { stage.setPointerCapture(e.pointerId); } catch { /* ignore */ } });
+  stage.addEventListener('pointerdown', e => { if (e.target.closest('.gome,.goground,.godots,.gonew,.gorail,.gomood,.gowhen,.gopop,.popscrim')) return; cancelAnimationFrame(anim); drag = { a: ang(e), rot, m: 0, t: e.target.closest('.oit'), last: performance.now(), v: 0 }; try { stage.setPointerCapture(e.pointerId); } catch { /* ignore */ } });
   stage.addEventListener('pointermove', e => { if (!drag) return; let dd = ang(e) - drag.a; if (dd > 180) dd -= 360; if (dd < -180) dd += 360;
     const now = performance.now(), nr = drag.rot + dd; drag.v = (nr - rot) / Math.max(1, now - drag.last); drag.last = now; rot = nr; drag.m = Math.max(drag.m, Math.abs(dd)); place(); if (drag.m > 6) hint(); });
   const end = () => { if (!drag) return; const d0 = drag; drag = null;
+    if (d0.m < 3 && d0.t && +d0.t.dataset.i === cur) { hint(); acts['gos-open'](); return; }
     if (d0.m < 3 && d0.t) { let to = -(+d0.t.dataset.i) * STEP; while (to - rot > P / 2) to -= P; while (rot - to > P / 2) to += P; hint(); return glide(to, 340); }
     const v = performance.now() - d0.last > 80 ? 0 : d0.v; rot += Math.max(-90, Math.min(90, v * 110)); glide(Math.round(rot / STEP) * STEP, 280); };
   stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
@@ -4395,7 +4541,15 @@ const acts = {
   },
   csub: t => { S.csub = t.dataset.t; render(); if (S.csub !== 'night') ensureTab(); if (S.csub === 'suggest') loadRecs(); },
   'go-page': t => guard(() => { const pages = goPages(), a = pages.indexOf(goPageNow()), b = pages.indexOf(t.dataset.id); return goPage(t.dataset.id, b > a ? 'next' : 'prev'); }),
-  'gos-open': () => { S.goSheet = S.orbKey; S.goSheetShown = false; render(); requestAnimationFrame(() => requestAnimationFrame(() => { S.goSheetShown = true; const g = $('#gos'); if (g) g.classList.add('open'); })); },
+  'pop-close': () => { S.goPop = null; renderSoft(); },
+  'pop-film': t => { S.popIn = false; S.draft.movie = t.dataset.id; renderSoft(); },
+  'pop-vote': () => {
+    const d = S.data, needVenue = d.venue && d.venue.allow_home, slot = S.draft.slot || (d.my_vote && d.my_vote.slot_id) || (d.slots.length === 1 && d.slots[0].id);
+    if (!slot || (needVenue && !S.draft.venue && !(d.my_vote && d.my_vote.venue))) { S.goPop = null; acts.go({ dataset: { v: 'cinema' } }); return; }
+    S.draft.slot = slot; if (needVenue && !S.draft.venue) S.draft.venue = d.my_vote.venue;
+    S.goPop = null; acts.vote();
+  },
+  'gos-open': () => { if (S.orbKey === 'clap' && S.data && S.data.round && S.data.round.phase !== 'cancelled' && !S.allMode && !S.newPage) { S.goPop = 'clap'; S.popIn = true; renderSoft(); S.popIn = false; return; } S.goSheet = S.orbKey; S.goSheetShown = false; render(); requestAnimationFrame(() => requestAnimationFrame(() => { S.goSheetShown = true; const g = $('#gos'); if (g) g.classList.add('open'); })); },
   'gos-close': () => { const g = $('#gos'); if (g) g.classList.remove('open'); S.goSheetShown = false; setTimeout(() => { if (!S.goSheetShown) { S.goSheet = null; const b = $('.gosbody'); if (b) b.innerHTML = ''; } }, 320); },
   'gos-groups': () => { S.goSheet = null; S.goSheetShown = false; S.modal = { type: 'gpick' }; render(); },
   'all-mode': () => { S.modal = null; S.newPage = false; S.allMode = true; S.view = 'home'; loadOverview(); render(); window.scrollTo(0, 0); },
@@ -4807,6 +4961,7 @@ document.addEventListener('click', e => {
   if (t.classList.contains('scrim') && e.target !== t) return;
   if (t.tagName === 'INPUT' && t.type === 'checkbox') { const fn = acts[t.dataset.act]; if (fn) fn(t, e); return; }
   if (S.goSheet && t.closest('.gosheet') && GOS_LEAVE.has(t.dataset.act)) { S.goSheet = null; S.goSheetShown = false; }
+  if (S.goPop && t.closest('.gopop') && t.dataset.act === 'go') S.goPop = null;
   const fn = acts[t.dataset.act]; if (fn) { e.preventDefault(); fn(t, e); }
 });
 // actions inside the GO sheet that take you somewhere else close the sheet first
