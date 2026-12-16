@@ -1032,6 +1032,26 @@ img.poster,.mv img{filter:none}
 .olbl span{position:absolute;inset:0;transition:opacity .18s}.olbl span.out{opacity:0}
 .ome{position:absolute;left:-26px;top:-17px;width:52px;pointer-events:none}.ome svg{width:100%;height:auto;display:block}
 .ognd{position:absolute;left:-20px;top:45px;width:40px;height:7px;border-radius:50%;background:rgba(19,19,22,.08);pointer-events:none}
+.gos{position:relative;height:calc(100dvh - 230px);min-height:430px;margin:0 -16px}
+.gosgrp{position:absolute;top:2px;left:50%;transform:translateX(-50%);z-index:2;height:30px;padding:0 12px;border:0;background:none;font:inherit;font-size:.8rem;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:7px;white-space:nowrap}
+.gosgrp:after{content:"";width:6px;height:6px;border-left:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg) translateY(-2px)}
+.gostage{position:absolute;inset:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;overflow:hidden}
+.gohub{position:absolute;left:50%;top:54%;width:0;height:0}
+.gohalo{position:absolute;left:-29px;top:-151px;width:58px;height:58px;border-radius:50%;background:#fff;box-shadow:0 8px 22px -8px rgba(19,19,22,.18),0 0 0 1px var(--line);pointer-events:none}
+.gos .oit{width:48px;height:48px;margin:-24px 0 0 -24px}.gos .oit .ico{width:26px;height:26px;filter:grayscale(1) opacity(.32)}.gos .oit.on .ico{filter:none}
+.gos .oit u{top:9px;right:8px}
+.gome{position:absolute;left:-30px;top:-36px;width:60px;border:0;background:none;padding:0;cursor:pointer}.gome svg{width:100%;height:auto;display:block;pointer-events:none}.gome:active{transform:scale(.96)}
+.gos .ognd{left:-22px;top:36px;width:44px}
+.gosay{position:absolute;left:-150px;width:300px;top:62px;height:64px;text-align:center;pointer-events:none}
+.gosay div{position:absolute;inset:0;transition:opacity .18s,transform .22s}.gosay div.out{opacity:0;transform:translateY(4px)}
+.gosay b{display:block;font-size:1.05rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ivory)}
+.gosay small{display:block;font-size:.8rem;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gosay i{font-style:normal;color:#F06A3E}
+.gohint{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:.7rem;font-weight:600;color:#b9b9c0;pointer-events:none;transition:opacity .4s}.gohint.gone{opacity:0}
+.goscrim{position:fixed;inset:0;background:rgba(19,19,22,.18);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.gosheet{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;max-height:80dvh;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -10px 40px rgba(19,19,22,.12);transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);padding:0 18px calc(env(safe-area-inset-bottom,0px) + 22px);overflow:auto;z-index:41}
+.gos.open .goscrim{opacity:1;pointer-events:auto}.gos.open .gosheet{transform:none}
+.gograb{position:sticky;top:0;height:26px;background:#fff;z-index:1;margin:0 -18px;cursor:pointer}.gograb:after{content:"";position:absolute;left:50%;top:10px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#e2e2e7}
+.gosbody>h2:first-child,.gosbody>.ghead:first-child{margin-top:0}
 .emo{filter:grayscale(1)}
 </style>
 </head>
@@ -2376,7 +2396,7 @@ function header() {
   const first = (d.member.name || '').trim().split(/\s+/)[0];
   return `<header class="top" style="display:flex;align-items:center;gap:10px">
     <div class="hello"><h1>أهلاً ${esc(first)} 👋</h1>
-      <button class="gbrand" data-act="groups" aria-label="تبديل المجموعة"><span class="brand">${esc(g.name)}</span><span class="kind">${KIND[g.kind][0]}</span><span class="caret">▾</span></button>
+      <button class="gbrand" data-act="${((S.xov && S.xov.groups) || (S.me && S.me.groups) || []).length > 1 ? 'gos-groups' : 'groups'}" aria-label="تبديل المجموعة"><span class="brand">${esc(g.name)}</span><span class="kind">${KIND[g.kind][0]}</span><span class="caret">▾</span></button>
       ${S.view === 'home' ? `<p class="status">${esc(statusLine(d))}</p>` : ''}</div>
     ${admin ? `<button class="iconbtn" data-act="toggle-admin" aria-label="الإدارة" aria-pressed="${S.view === 'admin'}">${ico('gear', 'hdrico')}</button>` : ''}
     <button class="avbtn" data-act="open-profile" aria-label="حسابي">${av(d.member.avatar, d.member.name)}</button></header>
@@ -2408,6 +2428,10 @@ function modalView() {
   const m = S.modal; if (!m) return '';
   if (m.type === 'movie') return movieModal(m);
   if (m.type === 'poll') return pollModal(m);
+  if (m.type === 'gpick') { const gs = (S.xov && S.xov.groups) || (S.me && S.me.groups) || [];
+    return `<div class="scrim" data-act="close-modal"><div class="sheet"><h3>مجموعاتي</h3><div class="glist" style="margin-top:10px">
+      <button type="button" class="grow" data-act="all-mode"><span class="gic">🗂️</span><span class="gtx"><b>الكل</b><small>مواعيدي ومطلوباتي وفلوسي في كل المجموعات</small></span></button>
+      ${gs.map(g => `<button type="button" class="grow" data-act="pick-group" data-id="${g.id}"><span class="gic">${KIND[g.kind] ? KIND[g.kind][1] : ''}</span><span class="gtx"><b>${esc(g.name)}</b><small>${g.todo ? `${n(g.todo)} مطلوب منك` : 'لا شيء مطلوب منك'}</small></span>${g.id === S.gid && !S.allMode ? '<span class="gtag">الحالية</span>' : ''}</button>`).join('')}</div><button type="button" class="btn block" style="margin-top:12px" data-act="groups">إدارة المجموعات / مجموعة جديدة</button></div></div>`; }
   if (m.type === 'chars') return charsModal(m);
   if (m.type === 'qc') return quickSheet();
   if (m.type === 'wheel') return wheelModal(m);
@@ -2500,7 +2524,7 @@ function render() {
   root.innerHTML = header() + body + modalView();
   greyEmoji(root);
   refreshFormWeek();
-  if (S.screen === 'app' && S.view === 'home' && !S.allMode) initOrbit();
+  if (S.screen === 'app' && S.view === 'home' && !S.allMode) initOrbit(); else { S.goSheet = null; S.goSheetShown = false; }
   if (S.modal && S.modal.type === 'wheel') initArc();
   if (S.modal && S.modal.type === 'chars') initChars();
   const latest = ((d.announcements || [])[0] || {}).created_at;
@@ -2995,7 +3019,7 @@ function champsCard() {
 }
 
 /* ----- GO scene: my character, with the activities circling above the head ----- */
-function orbitItems(d) {
+function orbitItemsRaw(d) {
   const h = homeData() || {}, todoIds = new Set((h.todo || []).map(x => x.id)), boss = can('create_round');
   const now = Date.now() + S.offset;
   const its = [];
@@ -3041,6 +3065,90 @@ function orbitItems(d) {
   }
   return its;
 }
+// the ring shows only what has something in it now; each item opens a sheet with all its details
+function evSheet(a) {
+  return `<div class="okick">${ico(a.ic)}<span>${esc(a.n)}</span><span class="opill${a.dot ? ' act' : ''}">${esc(a.st)}</span></div>
+    <div class="ottl">${esc(a.t)}</div><div class="ometa" style="height:auto;white-space:normal">${esc(a.m || '')}</div>
+    ${a.cd ? (() => { const [dd, hh, mm] = cdParts(a.cd); return `<div class="omid"><div class="ocd" data-cd="${esc(a.cd)}"><i><b>${n(dd)}</b><small>يوم</small></i><i><b>${n(hh)}</b><small>ساعة</small></i><i><b>${n(mm)}</b><small>دقيقة</small></i></div>${a.who ? `<div class="owho">${n(a.who)} ${a.ic === 'wheel' ? 'اختاروا' : 'رايحين'}</div>` : ''}</div>`; })() : a.who ? `<div class="omid"><span></span><div class="owho">${n(a.who)} ${a.ic === 'wheel' ? 'اختاروا' : 'رايحين'}</div></div>` : ''}
+    ${a.b.length ? `<div class="obtns" style="margin-top:16px">${a.b.map(([l, attr, p]) => `<button type="button" class="obtn${p ? ' p' : ''}" ${attr}>${esc(l)}</button>`).join('')}</div>` : ''}`;
+}
+function orbitItems(d) {
+  const h = homeData(), raw = orbitItemsRaw(d), out = [];
+  raw.forEach(a => {
+    if (a.ic === 'wheel') { out.push({ key: 'wheel', ic: 'wheel', n: a.n, t: a.t, s: a.m, dot: a.dot, sheet: () => moodCard() }); return; }
+    if (!a.b.length && a.ic !== 'plane') return;
+    const live = a.cd || a.who || /صوّت|تحدّد|مطلوب|التصويت/.test(a.st) || a.ic === 'plane';
+    if (!live || /^ابدأ/.test((a.b[0] || [])[0] || '')) return;
+    out.push({ key: a.ic, ic: a.ic, n: a.n, t: a.t, s: a.dot ? a.st + ' · ' + (a.m || '') : a.m, dot: a.dot, sheet: () => evSheet(a) });
+  });
+  { const td = todoItems(d, h);
+    if (td.length) out.push({ key: 'todo', ic: 'clipboard', n: 'مطلوب منك', t: td.length === 1 ? td[0].t : `${n(td.length)} أشياء مطلوبة منك`, s: td.length === 1 ? td[0].s : td.slice(0, 2).map(x => x.t).join(' · '), dot: true, sheet: () => todoCard(d) }); }
+  if (d.rating) out.push({ key: 'rate', ic: 'popcorn', n: 'قيّم السهرة', t: 'كيف كانت السهرة؟', s: 'قيّم الفيلم والحضور', dot: !d.rating.my_film, sheet: () => ratingCard(d) });
+  if (h) {
+    const owe = (h.owe || []).reduce((s, x) => s + +x.amount, 0), owed = (h.owed || []).reduce((s, x) => s + +x.amount, 0), cur = ((h.owe || [])[0] || (h.owed || [])[0] || {}).cur;
+    if (owe || owed) out.push({ key: 'money', ic: 'money', n: 'فلوسي', t: owed ? `لك ${money(owed, cur)}` : `عليك ${money(owe, cur)}`, s: owed && owe ? `وعليك ${money(owe, cur)}` : owe ? 'حوّل وسجّل التحويل' : 'لم يُحوَّل لك بعد', dot: owe > 0, sheet: () => moneyCard() });
+    const open = (h.polls || []).filter(p => !p.closed);
+    if (open.length) out.push({ key: 'poll', ic: 'ballot', n: 'سؤال سريع', t: open[0].q, s: `${n(open[0].total)} صوّتوا`, dot: open.some(p => p.my == null), sheet: () => pollsCard() });
+    if ((h.birthdays || []).length) { const b = h.birthdays[0]; out.push({ key: 'bday', ic: 'cake', n: 'عيد ميلاد', t: b.me ? 'عيد ميلادك' : b.n, s: b.days === 0 ? 'اليوم 🎉' : b.days === 1 ? 'غداً' : `بعد ${n(b.days)} أيام`, sheet: () => bdayCard() }); }
+    if (h.memory) out.push({ key: 'memory', ic: 'photo', n: 'ذكرى', t: h.memory.title, s: h.memory.years ? `قبل ${n(h.memory.years)} سنة في مثل هذا الأسبوع` : esc(fmt(h.memory.at)), sheet: () => memoryCard() });
+  }
+  if (h && (h.feed || []).length) out.push({ key: 'feed', ic: 'bell', n: 'آخر المستجدات', t: 'آخر المستجدات', s: `${n(h.feed.length)} تحديثات في المجموعة`, sheet: () => feedCard() });
+  const ann = (d.announcements || [])[0];
+  if (ann && Date.now() + S.offset - new Date(ann.created_at || ann.at || 0) < 4 * 864e5) out.push({ key: 'board', ic: 'megaphone', n: 'إعلان', t: (ann.body || ann.text || '').split('\n')[0].slice(0, 60), s: ago(ann.created_at || ann.at), sheet: () => boardView(d) });
+  if (region()) out.push({ key: 'pick', ic: 'ticket', n: 'فيلم الأسبوع', t: S.rec && S.rec.state === 'ok' && (S.rec.items || [])[0] ? S.rec.items[0].title : 'فيلم الأسبوع لكم', s: 'مختار على ذوق مجموعتك', sheet: () => pickCard() });
+  { const mem = (S.stats && S.stats.members) || []; if (mem.some(m => (m.badges || []).length)) out.push({ key: 'champs', ic: 'trophy', n: 'الأبطال', t: 'أبطال المجموعة', s: Object.keys(BADGES).map(k => { const m = mem.find(x => (x.badges || []).includes(k)); return m ? m.n : null; }).filter(Boolean).slice(0, 3).join(' · '), sheet: () => champsCard() }); }
+  if (!S.taste && !S.tasteDismissed) out.push({ key: 'taste', ic: 'target', n: 'ذوقك', t: 'أخبرنا بذوقك في الأفلام', s: 'أسئلة سريعة بالضغط فقط', sheet: () => `<div class="ottl">ذوقك في الأفلام</div><p class="ometa" style="height:auto;white-space:normal">أسئلة سريعة بالضغط فقط، وتصير الاقتراحات على ذوق مجموعتك.</p><div class="obtns" style="margin-top:16px"><button type="button" class="obtn p tastebar" data-act="open-taste">ابدأ</button></div>` });
+  if (!presetOf(S.me && S.me.avatar)) out.push({ key: 'char', ic: 'profile', n: 'شخصيتك', t: 'اختر شخصيتك', s: 'شخصية واحدة لك في المجموعة', dot: true, sheet: () => `<div class="ottl">اختر شخصيتك</div><p class="ometa" style="height:auto;white-space:normal">لكل عضو شخصية واحدة لا تتكرر في المجموعة.</p><div class="obtns" style="margin-top:16px"><button type="button" class="obtn p avnudge" data-act="char-pick">اختر الآن</button></div>` });
+  out.push({ key: 'new', ic: 'plus', n: 'جديد', t: 'خطّطوا شيئاً جديداً', s: can('create_round') ? 'سهرة، كشتة، مطعم، كويز أو سؤال' : 'اسأل المجموعة سؤالاً سريعاً', sheet: () => `<div class="ottl" style="margin-bottom:12px">جديد</div>${quickCreate()}${aiCard()}` });
+  return out;
+}
+function goScene(d) {
+  const its = orbitItems(d), N = its.length;
+  let cur = its.findIndex(x => x.key === S.orbKey);
+  if (cur < 0) { const f = its.findIndex(x => x.dot); cur = f >= 0 ? f : 0; S.orbKey = its[cur].key; }
+  const me = S.me || {}, gs = (S.xov && S.xov.groups) || (S.me && S.me.groups) || [];
+  const sh = S.goSheet && its.find(x => x.key === S.goSheet);
+  const meSvg = presetOf(me.avatar) ? charSvgP(presetCode(presetOf(me.avatar)), 'full', 'gome') : noCharSvg(me.name || '', 'full');
+  return `<section class="gos${sh && S.goSheetShown && !S.modal ? ' open' : ''}" id="gos" aria-label="GO">
+    <div class="gostage" id="ostage" data-n="${N}"><div class="gohub" id="ohub"><div class="gohalo"></div>
+      <div class="oring">${its.map((a, i) => `<button type="button" class="oit${i === cur ? ' on' : ''}" data-i="${i}" data-key="${a.key}" aria-label="${esc(a.n)}">${ico(a.ic)}${a.dot ? '<u></u>' : ''}</button>`).join('')}</div>
+      <div class="ognd"></div><button type="button" class="gome" data-act="gos-open" aria-label="التفاصيل">${meSvg}</button>
+      <div class="gosay">${its.map((a, i) => `<div class="${i === cur ? '' : 'out'}"><b>${esc(a.t)}</b><small>${a.dot ? '<i>● </i>' : ''}${esc(a.s || '')}</small></div>`).join('')}</div></div>
+      ${S.goHinted ? '' : '<div class="gohint">لفّ الرموز · اضغط على شخصيتك للتفاصيل</div>'}</div>
+    <div class="goscrim" data-act="gos-close"></div>
+    <div class="gosheet" role="dialog" aria-label="${sh ? esc(sh.n) : ''}"><div class="gograb" data-act="gos-close"></div><div class="gosbody">${sh ? sh.sheet() : ''}</div></div>
+  </section>`;
+}
+function initOrbit() {
+  const stage = $('#ostage'); if (!stage || stage.dataset.ready) return; stage.dataset.ready = '1';
+  const N = +stage.dataset.n, STEP = Math.max(360 / N, 36), P = N * STEP, R = Math.min(100, 60 + N * 5), hub = $('#ohub');
+  const items = [...stage.querySelectorAll('.oit')], says = [...stage.querySelectorAll('.gosay>div')];
+  let cur = Math.max(0, items.findIndex(e => e.classList.contains('on'))), rot = -cur * STEP, anim = null, drag = null;
+  const place = () => {
+    items.forEach((el, i) => { const deg = ((i * STEP + rot) % P + 1.5 * P) % P - P / 2, a = (deg - 90) * Math.PI / 180, dd = Math.abs(deg);
+      const s = 1 + Math.max(0, 1 - dd / STEP) * .45, o = dd <= 95 ? 1 : Math.max(0, 1 - (dd - 95) / 25);
+      el.style.transform = `translate(${(Math.cos(a) * R).toFixed(1)}px,${(Math.sin(a) * R - 20).toFixed(1)}px) scale(${s.toFixed(3)})`; el.style.opacity = o; el.style.pointerEvents = o > .5 ? '' : 'none'; });
+    const idx = ((Math.round(-rot / STEP) % N) + N) % N;
+    if (idx !== cur) { cur = idx; S.orbKey = items[idx].dataset.key;
+      items.forEach((e, i) => e.classList.toggle('on', i === idx)); says.forEach((e, i) => e.classList.toggle('out', i !== idx));
+      if (navigator.vibrate) try { navigator.vibrate(6); } catch { /* ignore */ } }
+  };
+  const glide = (to, ms) => { const f0 = rot, t0 = performance.now(); cancelAnimationFrame(anim);
+    const f = tt => { const k = Math.min(1, (tt - t0) / ms), e = 1 - Math.pow(1 - k, 3); rot = f0 + (to - f0) * e; place(); if (k < 1) anim = requestAnimationFrame(f); }; anim = requestAnimationFrame(f); };
+  const ang = e => { const r = hub.getBoundingClientRect(); return Math.atan2(e.clientY - r.top + 20, e.clientX - r.left) * 180 / Math.PI; };
+  const hint = () => { if (!S.goHinted) { S.goHinted = true; const h = $('.gohint'); if (h) h.classList.add('gone'); } };
+  stage.addEventListener('pointerdown', e => { if (e.target.closest('.gome')) return; cancelAnimationFrame(anim); drag = { a: ang(e), rot, m: 0, t: e.target.closest('.oit'), last: performance.now(), v: 0 }; try { stage.setPointerCapture(e.pointerId); } catch { /* ignore */ } });
+  stage.addEventListener('pointermove', e => { if (!drag) return; let dd = ang(e) - drag.a; if (dd > 180) dd -= 360; if (dd < -180) dd += 360;
+    const now = performance.now(), nr = drag.rot + dd; drag.v = (nr - rot) / Math.max(1, now - drag.last); drag.last = now; rot = nr; drag.m = Math.max(drag.m, Math.abs(dd)); place(); if (drag.m > 6) hint(); });
+  const end = () => { if (!drag) return; const d0 = drag; drag = null;
+    if (d0.m < 3 && d0.t) { let to = -(+d0.t.dataset.i) * STEP; while (to - rot > P / 2) to -= P; while (rot - to > P / 2) to += P; hint(); return glide(to, 340); }
+    const v = performance.now() - d0.last > 80 ? 0 : d0.v; rot += Math.max(-90, Math.min(90, v * 110)); glide(Math.round(rot / STEP) * STEP, 280); };
+  stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+  stage.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); glide(Math.round(rot / STEP) * STEP + (e.key === 'ArrowLeft' ? STEP : -STEP), 260); } });
+  const sheet = $('.gosheet'); let sy = null;
+  if (sheet) { sheet.addEventListener('pointerdown', e => { sy = sheet.scrollTop <= 0 ? e.clientY : null; }); sheet.addEventListener('pointerup', e => { if (sy != null && e.clientY - sy > 60) acts['gos-close'](); sy = null; }); }
+  place();
+}
 function orbitScene(d) {
   const its = orbitItems(d), N = its.length;
   if (S.orbIdx == null || S.orbIdx >= N) { const f = its.findIndex(x => x.dot); S.orbIdx = f >= 0 ? f : Math.max(0, its.findIndex(x => x.cd)); }
@@ -3059,7 +3167,7 @@ function orbitScene(d) {
       <div class="oring">${its.map((a, i) => `<button type="button" class="oit${i === cur ? ' on' : ''}" data-i="${i}" aria-label="${esc(a.n)}">${ico(a.ic)}${a.dot ? '<u></u>' : ''}</button>`).join('')}</div>
       <div class="ognd"></div><div class="ome">${meSvg}</div></div></div></section>`;
 }
-function initOrbit() {
+function initOrbitOld() {
   const stage = $('#ostage'); if (!stage || stage.dataset.ready) return; stage.dataset.ready = '1';
   const N = +stage.dataset.n, STEP = 360 / N, R = 84, hub = $('#ohub');
   const items = [...stage.querySelectorAll('.oit')], cards = [...document.querySelectorAll('.ocard')], labels = [...stage.querySelectorAll('.olbl span')];
@@ -3125,11 +3233,7 @@ function hubView(d) {
   const nudge = !S.taste && !S.tasteDismissed ? `<button type="button" class="tastebar" style="margin-top:14px" data-act="open-taste"><span>🎯</span><span><b>أخبرنا بذوقك في الأفلام</b><small>أسئلة سريعة بالضغط فقط: تايتنك؟ الفيل الأزرق؟</small></span><span>←</span></button>` : '';
   const cards = upcomingCards(d), boss = can('create_round');
   const avNudge = !presetOf(S.me && S.me.avatar) ? `<button type="button" class="tastebar avnudge" style="margin-top:14px" data-act="char-pick"><span class="avmini">${noCharSvg((S.me && S.me.name) || '')}</span><span><b>اختر شخصيتك</b><small>شخصية واحدة لك في المجموعة</small></span><span>←</span></button>` : '';
-  return groupChips() + orbitScene(d) + avNudge + nudge
-    + weekStrip('home') + quickCreate()
-    + moodCard() + aiCard() + todoCard(d) + ratingCard(d) + boardView(d)
-    + `<div id="polls">${pollsCard()}</div>` + feedCard()
-    + moneyCard() + bdayCard() + pickCard() + memoryCard() + champsCard();
+  return goScene(d);
 }
 
 /* ----- cinema (السهرة / الأفلام / الاقتراحات) ----- */
@@ -4006,8 +4110,11 @@ const acts = {
     if (v === 'outings' || v === 'quizzes') loadOutings().then(() => { if (S.view === v) render(); });
   },
   csub: t => { S.csub = t.dataset.t; render(); if (S.csub !== 'night') ensureTab(); if (S.csub === 'suggest') loadRecs(); },
-  'all-mode': () => { S.allMode = true; S.view = 'home'; loadOverview(); render(); window.scrollTo(0, 0); },
-  'pick-group': t => { S.allMode = false; if (t.dataset.id === S.gid) { render(); return; } return guard(() => openGroup(t.dataset.id)); },
+  'gos-open': () => { S.goSheet = S.orbKey; S.goSheetShown = false; render(); requestAnimationFrame(() => requestAnimationFrame(() => { S.goSheetShown = true; const g = $('#gos'); if (g) g.classList.add('open'); })); },
+  'gos-close': () => { const g = $('#gos'); if (g) g.classList.remove('open'); S.goSheetShown = false; setTimeout(() => { if (!S.goSheetShown) { S.goSheet = null; const b = $('.gosbody'); if (b) b.innerHTML = ''; } }, 320); },
+  'gos-groups': () => { S.goSheet = null; S.goSheetShown = false; S.modal = { type: 'gpick' }; render(); },
+  'all-mode': () => { S.modal = null; S.allMode = true; S.view = 'home'; loadOverview(); render(); window.scrollTo(0, 0); },
+  'pick-group': t => { S.modal = null; S.allMode = false; if (t.dataset.id === S.gid) { render(); return; } return guard(() => openGroup(t.dataset.id)); },
   'ov-open': t => guard(async () => { const { g, k, id } = t.dataset; S.allMode = false;
     if (g !== S.gid) await openGroup(g);
     if (k === 'round') { S.view = 'cinema'; render(); window.scrollTo(0, 0); } else { await openOuting(id); } }),
@@ -4414,8 +4521,11 @@ document.addEventListener('click', e => {
   const link = e.target.closest('a'); if (link && link !== t && t.contains(link)) return;
   if (t.classList.contains('scrim') && e.target !== t) return;
   if (t.tagName === 'INPUT' && t.type === 'checkbox') { const fn = acts[t.dataset.act]; if (fn) fn(t, e); return; }
+  if (S.goSheet && t.closest('.gosheet') && GOS_LEAVE.has(t.dataset.act)) { S.goSheet = null; S.goSheetShown = false; }
   const fn = acts[t.dataset.act]; if (fn) { e.preventDefault(); fn(t, e); }
 });
+// actions inside the GO sheet that take you somewhere else close the sheet first
+const GOS_LEAVE = new Set(['bday-plan', 'open-taste', 'char-pick', 'open-outing', 'go', 'qc', 'brk-plan', 'to-mood', 'ov-open', 'mood-use', 'ai-use', 'open-profile', 'to-rating', 'to-polls']);
 document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=radio][data-act]') && e.target.tagName !== 'BUTTON') { e.preventDefault(); e.target.click(); }
 });
