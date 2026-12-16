@@ -1085,22 +1085,29 @@ img.poster,.mv img{filter:none}
 .popscrim{position:fixed;inset:0;z-index:38;background:color-mix(in srgb,var(--velvet) 60%,transparent);animation:fadein .2s}
 @keyframes fadein{from{opacity:0}}
 .popscrim.still{animation:none}
-.gopop{position:absolute;left:50%;top:calc(54% - 118px);width:272px;margin-left:-136px;z-index:39;background:#fff;border:2.5px solid #121212;border-radius:22px;box-shadow:5px 6px 0 #121212;padding:12px 12px 11px;transform-origin:50% 100%;transform:translateY(-100%) rotate(-1.2deg);animation:popbob 3.2s ease-in-out .5s infinite}
-.gopop.in{animation:popin .42s cubic-bezier(.2,1.5,.4,1),popbob 3.2s ease-in-out .5s infinite}
-@keyframes popin{from{transform:translateY(-60%) scale(.2) rotate(-8deg);opacity:0}}
-@keyframes popbob{50%{transform:translateY(calc(-100% - 5px)) rotate(.8deg)}}
+.gopop{position:absolute;left:16px;right:16px;bottom:calc(14% + 170px);z-index:39;background:#fff;border:2.5px solid #121212;border-radius:24px;box-shadow:5px 6px 0 #121212;padding:16px 16px 14px;transform-origin:50% 100%}
+.gopop.in{animation:popin .42s cubic-bezier(.2,1.4,.4,1)}
+@keyframes popin{from{transform:translateY(40px) scale(.25);opacity:0}}
+/* while the box is open the character steps down and everything else steps aside */
+.gos.popping .gohub{top:86%;z-index:39;pointer-events:none}
+.gos.popping .gohub *{pointer-events:none!important}
+.gos.popping .oit:not(.on){opacity:0!important}
+.gos.pop-in .gohub{animation:hubdown .38s cubic-bezier(.2,.8,.2,1)}
+.gos.pop-out .gohub{animation:hubup .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes hubdown{from{top:54%}}@keyframes hubup{from{top:86%}}
+.gos.popping .oit:not(.on),.gos.popping .gosay,.gos.popping .gorail,.gos.popping .gowhen,.gos.popping .godots,.gos.popping .gohint,.gos.popping .goprop,.gos.popping .gomood{opacity:0;pointer-events:none;transition:opacity .2s}
 .gopop:after{content:"";position:absolute;left:50%;bottom:-12px;width:18px;height:18px;margin-left:-9px;background:#fff;border-right:2.5px solid #121212;border-bottom:2.5px solid #121212;transform:rotate(45deg);border-radius:0 0 5px 0}
 .ppk{display:flex;align-items:center;gap:6px;font-size:.75rem;font-weight:800;color:var(--muted,#8b8b94)}.ppk .ico{width:22px;height:22px}
 .ppst{margin-inline-start:auto;background:#ececf0;color:#131316;border-radius:10px;padding:2px 8px;font-size:.68rem}.ppst.act{background:#F06A3E;color:#fff}
-.ppt{font-size:1.06rem;font-weight:900;margin:4px 0 1px;color:#131316;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ppt{font-size:1.25rem;font-weight:900;margin:4px 0 1px;color:#131316;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ppm{font-size:.72rem;color:var(--muted,#8b8b94);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ppfilms{display:flex;gap:8px;margin:14px 0 9px}.ppfilms.one{justify-content:center}.ppfilms.one .ppfilm{flex:0 0 34%}
+.ppfilms{display:flex;gap:12px;margin:16px 0 12px}.ppfilms.one{justify-content:center}.ppfilms.one .ppfilm{flex:0 0 34%}
 .ppfilm{flex:1;min-width:0;position:relative;border:0;background:none;padding:0;font:inherit;text-align:center;cursor:pointer;transition:transform .25s cubic-bezier(.2,1.5,.4,1)}
 .ppfilm svg{width:100%;display:block;margin-bottom:2px}.ppfilm small{font-size:.64rem;font-weight:800;color:var(--muted,#8b8b94)}
 .ppfilm.on{transform:translateY(-4px) scale(1.06)}
-.ppfilm .ppt2{display:block;font-size:.66rem;font-weight:900;color:#131316;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ppfilm .ppt2{display:block;font-size:.76rem;font-weight:900;color:#131316;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ppfilm.on:before{content:"✓";position:absolute;top:-6px;left:-4px;z-index:2;width:20px;height:20px;border-radius:50%;background:#121212;color:#fff;font-size:11px;line-height:20px;border:2px solid #fff}
-.ppb{display:flex;gap:8px}.ppb button{flex:1;height:36px;border-radius:18px;border:2.5px solid #121212;background:#fff;color:#121212;font:inherit;font-weight:900;font-size:.8rem;cursor:pointer}
+.ppb{display:flex;gap:8px}.ppb button{flex:1;height:42px;border-radius:18px;border:2.5px solid #121212;background:#fff;color:#121212;font:inherit;font-weight:900;font-size:.8rem;cursor:pointer}
 .ppb button.p{background:#121212;color:#fff}.ppb button:disabled{opacity:.4}
 .ppwho{margin-top:8px;font-size:.72rem;color:var(--muted,#8b8b94);font-weight:700;text-align:center}
 .dposter{overflow:visible}
@@ -3537,7 +3544,8 @@ function goScene(d) {
   const empty = S.newPage ? `<div class="gosay"><div><b>مجموعة جديدة</b><small>ابدأ مجموعة لعائلتك أو أصدقائك أو زملائك</small></div></div><div class="gonew"><button type="button" class="obtn p" data-act="groups">＋ مجموعة جديدة أو انضمام برابط</button></div>`
     : S.allMode && !S.xov ? `<div class="gosay"><div><b>كل المجموعات</b><small>جارٍ التحميل…</small></div></div>`
     : S.allMode && !N ? `<div class="gosay"><div><b>كل المجموعات</b><small>لا شيء قادم في أي مجموعة</small></div></div>` : '';
-  return `<section class="gos${sh && S.goSheetShown && !S.modal ? ' open' : ''}${enter}" id="gos" aria-label="GO">
+  const popping = S.goPop === 'clap' && !S.allMode && !S.newPage, popAnim = popping && S.popIn ? ' pop-in' : !popping && S.popOut ? ' pop-out' : ''; S.popOut = false;
+  return `<section class="gos${sh && S.goSheetShown && !S.modal ? ' open' : ''}${enter}${popping ? ' popping' : ''}${popAnim}" id="gos" aria-label="GO">
     <div class="gostage" id="ostage" data-n="${N}"><div class="gohub" id="ohub">${N ? '<div class="gohalo"></div>' : ''}
       <div class="oring">${its.map((a, i) => `<button type="button" class="oit${i === cur ? ' on' : ''}" data-i="${i}" data-key="${a.key}" aria-label="${esc(a.n)}">${ico(a.ic)}${a.dot ? '<u></u>' : ''}</button>`).join('')}</div>
       <div class="ognd"></div>${propsHtml(d)}<button type="button" class="gome" ${N ? 'data-act="gos-open"' : ''} aria-label="التفاصيل">${meSvg}</button>
@@ -4560,7 +4568,7 @@ const acts = {
   },
   csub: t => { S.csub = t.dataset.t; render(); if (S.csub !== 'night') ensureTab(); if (S.csub === 'suggest') loadRecs(); },
   'go-page': t => guard(() => { const pages = goPages(), a = pages.indexOf(goPageNow()), b = pages.indexOf(t.dataset.id); return goPage(t.dataset.id, b > a ? 'next' : 'prev'); }),
-  'pop-close': () => { S.goPop = null; renderSoft(); },
+  'pop-close': () => { S.goPop = null; S.popOut = true; renderSoft(); },
   'pop-film': t => { S.popIn = false; S.draft.movie = t.dataset.id; renderSoft(); },
   'pop-vote': () => {
     const d = S.data, needVenue = d.venue && d.venue.allow_home, slot = S.draft.slot || (d.my_vote && d.my_vote.slot_id) || (d.slots.length === 1 && d.slots[0].id);
