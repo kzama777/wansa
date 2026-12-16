@@ -1103,6 +1103,7 @@ img.poster,.mv img{filter:none}
 .ppb button.p{background:#121212;color:#fff}.ppb button:disabled{opacity:.4}
 .ppwho{margin-top:8px;font-size:.72rem;color:var(--muted,#8b8b94);font-weight:700;text-align:center}
 .dposter{overflow:visible}
+.ppph{flex:1;aspect-ratio:66/86;border-radius:9px;border:2.5px dashed #d6d6dc;background:#f6f6f8}
 
 body{transition:background-color .45s ease}
 .gome{left:-26px;top:-58px;width:52px}.gome svg{overflow:visible}
@@ -3485,9 +3486,21 @@ function posterPal(m) {
   im.src = src;
 }
 const filmPoster = (m, seed) => { const a = FART[filmKey(m)]; return filmArtSvg(m.title, a, FPAL[filmKey(m)] || (a && a.pal), seed); };
+/* no movie night yet: the box shows films picked for this group's taste, as doodle posters */
+function cinemaIdlePop() {
+  const rec = S.rec, ok = rec && rec.state === 'ok', items = ok ? (rec.items || []).filter(x => x.title).slice(0, 3).map(x => ({ id: 'r' + x.id, tmdb_id: x.id, title: x.title, poster_url: x.poster_path || '' })) : [];
+  if (items.length) loadFilmArt(items);
+  const boss = can('create_round');
+  return `<div class="gopop${S.popIn ? ' in' : ''}" role="dialog" aria-label="سينما">
+    <div class="ppk">${ico('clap')}<span>سينما</span><span class="ppst">لا سهرة الآن</span></div>
+    <div class="ppt">أفلام تناسب ذوقكم</div><div class="ppm">${ok ? 'من السينما والمنصات، حسب ذوق المجموعة' : !region() ? 'حدّد بلدك من ملفك لنقترح أفلاماً' : rec && rec.state === 'error' ? 'تعذّر جلب الاقتراحات الآن' : 'جارٍ اختيار الأفلام…'}</div>
+    <div class="ppfilms">${items.length ? items.map((m, i) => `<button type="button" class="ppfilm" data-act="movie-info" data-tmdb="${m.tmdb_id}" aria-label="${esc(m.title)}">${filmPoster(m, 10 + i)}<small>${rec.items[i].match ? n(rec.items[i].match) + '٪ يناسبكم' : 'عن الفيلم'}</small></button>`).join('') : '<span class="ppph"></span><span class="ppph"></span><span class="ppph"></span>'}</div>
+    <div class="ppb">${boss ? '<button type="button" class="p" data-act="qc" data-k="cinema">ابدأ سهرة فيلم</button>' : ''}<button type="button" data-act="go" data-v="cinema">كل السينما</button></div>
+  </div>`;
+}
 /* the floating box that pops out of the cinema icon */
 function cinemaPop(d) {
-  const r = d.round; if (!r || r.phase === 'cancelled') return '';
+  const r = d.round; if (!r || r.phase === 'cancelled') return cinemaIdlePop();
   const voting = r.phase === 'voting', wm = !voting && d.movies.find(x => x.id === d.winner.movie_id), ws = !voting && nightSlot(d);
   const sel = S.draft.movie ?? (d.my_vote && d.my_vote.movie_id), mine = d.my_vote && d.my_vote.movie_id;
   const voters = new Set(); (d.slots || []).forEach(s => (s.voters || []).forEach(v => voters.add(v.n)));
@@ -4549,7 +4562,7 @@ const acts = {
     S.draft.slot = slot; if (needVenue && !S.draft.venue) S.draft.venue = d.my_vote.venue;
     S.goPop = null; acts.vote();
   },
-  'gos-open': () => { if (S.orbKey === 'clap' && S.data && S.data.round && S.data.round.phase !== 'cancelled' && !S.allMode && !S.newPage) { S.goPop = 'clap'; S.popIn = true; renderSoft(); S.popIn = false; return; } S.goSheet = S.orbKey; S.goSheetShown = false; render(); requestAnimationFrame(() => requestAnimationFrame(() => { S.goSheetShown = true; const g = $('#gos'); if (g) g.classList.add('open'); })); },
+  'gos-open': () => { if (S.orbKey === 'clap' && S.data && !S.allMode && !S.newPage) { if (!S.data.round || S.data.round.phase === 'cancelled') loadRecs(); S.goPop = 'clap'; S.popIn = true; renderSoft(); S.popIn = false; return; } S.goSheet = S.orbKey; S.goSheetShown = false; render(); requestAnimationFrame(() => requestAnimationFrame(() => { S.goSheetShown = true; const g = $('#gos'); if (g) g.classList.add('open'); })); },
   'gos-close': () => { const g = $('#gos'); if (g) g.classList.remove('open'); S.goSheetShown = false; setTimeout(() => { if (!S.goSheetShown) { S.goSheet = null; const b = $('.gosbody'); if (b) b.innerHTML = ''; } }, 320); },
   'gos-groups': () => { S.goSheet = null; S.goSheetShown = false; S.modal = { type: 'gpick' }; render(); },
   'all-mode': () => { S.modal = null; S.newPage = false; S.allMode = true; S.view = 'home'; loadOverview(); render(); window.scrollTo(0, 0); },
@@ -4961,7 +4974,7 @@ document.addEventListener('click', e => {
   if (t.classList.contains('scrim') && e.target !== t) return;
   if (t.tagName === 'INPUT' && t.type === 'checkbox') { const fn = acts[t.dataset.act]; if (fn) fn(t, e); return; }
   if (S.goSheet && t.closest('.gosheet') && GOS_LEAVE.has(t.dataset.act)) { S.goSheet = null; S.goSheetShown = false; }
-  if (S.goPop && t.closest('.gopop') && t.dataset.act === 'go') S.goPop = null;
+  if (S.goPop && t.closest('.gopop') && ['go', 'qc', 'movie-info'].includes(t.dataset.act)) S.goPop = null;
   const fn = acts[t.dataset.act]; if (fn) { e.preventDefault(); fn(t, e); }
 });
 // actions inside the GO sheet that take you somewhere else close the sheet first
