@@ -1003,6 +1003,35 @@ img.poster,.mv img{filter:none}
 .grow.clashrow{background:#fff7f4}
 .grow.static{cursor:default}
 .tgl{display:flex;gap:10px;align-items:flex-start;margin:0;cursor:pointer}.tgl input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#111}.tgl b{display:block;font-size:.9rem}.tgl small{display:block;color:var(--muted);font-size:.78rem;line-height:1.5}
+.oscene{margin-top:14px}
+.oinfo{position:relative;height:214px}
+.ocard{position:absolute;inset:0;background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:0 1px 2px rgba(19,19,22,.03),0 12px 32px -12px rgba(19,19,22,.10);padding:16px 18px 14px;display:flex;flex-direction:column;transition:opacity .2s ease,transform .28s cubic-bezier(.2,.7,.2,1)}
+.ocard.out{opacity:0;transform:translateY(6px) scale(.985);pointer-events:none;visibility:hidden;transition:opacity .2s,transform .28s,visibility 0s .28s}
+.okick{display:flex;align-items:center;gap:7px;height:22px;font-size:.8rem;font-weight:700;color:var(--muted)}.okick .ico{width:18px;height:18px;vertical-align:0}
+.opill{margin-inline-start:auto;display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:11px;background:#f4f4f6;font-size:.7rem;font-weight:700;color:#5d5d66;white-space:nowrap}
+.opill.act{background:#fff1ec;color:#c2461f}.opill.act:before{content:"";width:5px;height:5px;border-radius:50%;background:#F06A3E}
+.ottl{font-size:1.4rem;font-weight:800;line-height:1.3;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ivory)}
+.ometa{font-size:.84rem;color:var(--muted);margin-top:2px;height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.omid{display:flex;align-items:center;justify-content:space-between;height:40px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.ocd{display:flex;align-items:baseline;gap:10px}.ocd i{font-style:normal;display:inline-flex;align-items:baseline;gap:3px}.ocd b{font-size:1.15rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ivory)}.ocd small{font-size:.68rem;color:var(--muted);font-weight:600}
+.ocd.none{color:#d0d0d6}
+.owho{font-size:.75rem;color:var(--muted);font-weight:700}
+.obtns{display:flex;gap:8px;margin-top:auto}
+.obtn{flex:1;height:42px;border-radius:21px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:700;font-size:.88rem;color:var(--ivory)}
+.obtn.p{background:#111;border-color:#111;color:#fff}
+.ostage{position:relative;height:232px;touch-action:pan-y;cursor:grab;overflow:hidden;user-select:none;-webkit-user-select:none}
+.ohub{position:absolute;left:50%;top:146px;width:0;height:0}
+.oorbit{position:absolute;left:-84px;top:-84px;width:168px;height:168px;border-radius:50%;border:1px solid #e3e3e8;-webkit-mask-image:linear-gradient(#000 52%,transparent 80%);mask-image:linear-gradient(#000 52%,transparent 80%);pointer-events:none}
+.oslot{position:absolute;left:-25px;top:-109px;width:50px;height:50px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:0 6px 16px -6px rgba(19,19,22,.16);pointer-events:none}
+.oit{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;display:grid;place-items:center;will-change:transform,opacity}
+.oit .ico{width:24px;height:24px;vertical-align:0;filter:grayscale(1) opacity(.38);transition:filter .22s}
+.oit.on .ico{filter:none}
+.oit u{position:absolute;top:8px;right:7px;width:7px;height:7px;border-radius:50%;background:#F06A3E;border:1.5px solid var(--bg,#fbfbfc);transition:opacity .2s}
+.oit.on u{opacity:0}
+.olbl{position:absolute;left:-70px;width:140px;top:-136px;height:18px;text-align:center;font-size:.76rem;font-weight:800;pointer-events:none;color:var(--ivory)}
+.olbl span{position:absolute;inset:0;transition:opacity .18s}.olbl span.out{opacity:0}
+.ome{position:absolute;left:-26px;top:-17px;width:52px;pointer-events:none}.ome svg{width:100%;height:auto;display:block}
+.ognd{position:absolute;left:-20px;top:45px;width:40px;height:7px;border-radius:50%;background:rgba(19,19,22,.08);pointer-events:none}
 .emo{filter:grayscale(1)}
 </style>
 </head>
@@ -2471,6 +2500,7 @@ function render() {
   root.innerHTML = header() + body + modalView();
   greyEmoji(root);
   refreshFormWeek();
+  if (S.screen === 'app' && S.view === 'home' && !S.allMode) initOrbit();
   if (S.modal && S.modal.type === 'wheel') initArc();
   if (S.modal && S.modal.type === 'chars') initChars();
   const latest = ((d.announcements || [])[0] || {}).created_at;
@@ -2964,6 +2994,101 @@ function champsCard() {
   return ghead('أبطال المجموعة 🏆', '<button class="linkbtn" data-act="go" data-v="stats">الإحصائيات</button>') + `<div class="panel champs">${rows}</div>`;
 }
 
+/* ----- GO scene: my character, with the activities circling above the head ----- */
+function orbitItems(d) {
+  const h = homeData() || {}, todoIds = new Set((h.todo || []).map(x => x.id)), boss = can('create_round');
+  const now = Date.now() + S.offset;
+  const its = [];
+  // cinema
+  { const r = d.round && d.round.phase !== 'cancelled' ? d.round : null;
+    if (r) {
+      const wm = r.phase !== 'voting' && d.movies.find(x => x.id === d.winner.movie_id), ws = r.phase !== 'voting' && nightSlot(d);
+      const voters = new Set(); (d.slots || []).forEach(s => (s.voters || []).forEach(v => voters.add(v.n)));
+      const todo = r.phase === 'voting' && !d.my_vote;
+      its.push({ ic: 'clap', n: 'سينما', st: todo ? 'صوّت الآن' : r.phase === 'voting' ? 'التصويت مفتوح' : 'تحدّد الموعد', dot: todo,
+        t: wm ? wm.title : r.title, m: ws ? `${fmt(ws.starts_at)}${venueOf(d) === 'home' ? (d.host ? ' · في بيت ' + d.host.n : ' · في البيت') : (r.show_cinema || r.place ? ' · ' + (r.show_cinema || r.place) : '')}` : `يُغلق التصويت ${ago(r.vote_deadline)}`,
+        cd: ws && new Date(ws.starts_at) > now ? ws.starts_at : null, who: voters.size,
+        b: [[todo ? 'صوّت الآن' : 'التفاصيل', 'data-act="go" data-v="cinema"', 1]] });
+    } else its.push({ ic: 'clap', n: 'سينما', st: 'لا سهرة', t: 'سهرة فيلم', m: 'اختاروا فيلماً وموعداً وصوّتوا', b: boss ? [['ابدأ سهرة فيلم', 'data-act="qc" data-k="cinema"', 1]] : [['السينما', 'data-act="go" data-v="cinema"', 1]] });
+  }
+  // outings by kind: the nearest live one
+  const pick = k => (S.outings || []).filter(o => o.kind === k && !o.archived && o.phase !== 'cancelled')
+    .sort((a, b) => new Date(a.when || a.vote_deadline) - new Date(b.when || b.vote_deadline))[0];
+  [['kashta', 'tent', 'كشتة', 'بحر، بر، مقهى أو بيت'], ['restaurant', 'plate', 'مطعم', 'صوّتوا على المطعم والموعد ونظام الدفع'], ['quiz', 'brain', 'كويز', 'مسابقات للشلّة، أونلاين أو في تجمّع']].forEach(([k, ic, nm, sub]) => {
+    let o = pick(k);
+    if (!o && h.next && h.next.kind === k) { const x = h.next; o = { id: x.id, kind: k, title: x.title, when: x.when, place: x.place, going: (x.going || []).length, phase: 'done', me_going: true }; }
+    if (o) {
+      const todo = (o.phase === 'voting' && !o.me_going) || todoIds.has(o.id);
+      its.push({ ic, n: nm, st: o.phase === 'voting' ? (o.me_going ? 'صوّتّ ✓' : 'صوّت الآن') : todoIds.has(o.id) ? 'مطلوب منك' : 'تحدّدت', dot: todo,
+        t: o.title, m: o.when ? `${fmt(o.when)}${o.place ? ' · ' + o.place : ''}` : `يُغلق التصويت ${ago(o.vote_deadline)}`,
+        cd: o.when && new Date(o.when) > now ? o.when : null, who: o.going || 0,
+        b: [[o.phase === 'voting' && !o.me_going ? 'أنا معكم' : 'التفاصيل', `data-act="open-outing" data-id="${o.id}"`, 1]] });
+    } else its.push({ ic, n: nm, st: 'لا موعد', t: nm === 'كويز' ? 'ليلة كويز' : nm, m: sub, b: boss ? [[`ابدأ ${nm === 'كويز' ? 'ليلة كويز' : nm}`, `data-act="qc" data-k="${k}"`, 1]] : [['الطلعات', 'data-act="go" data-v="outings"', 1]] });
+  });
+  // holidays
+  { const br = upcomingBreaks(45)[0];
+    if (br) { const today = new Date(); today.setHours(0, 0, 0, 0); const inDays = Math.round((br.from - today) / 864e5);
+      its.push({ ic: 'plane', n: 'إجازة', st: inDays <= 0 ? 'الآن' : inDays === 1 ? 'غداً' : `بعد ${n(inDays)} ${inDays <= 10 ? 'أيام' : 'يوماً'}`,
+        t: br.names.join(' و'), m: `${br.len >= 3 ? `عطلة طويلة · ${n(br.len)} أيام` : 'إجازة رسمية'}${br.est ? ' · التاريخ تقريبي' : ''}`, cd: inDays > 0 ? br.from.toISOString() : null,
+        b: boss ? [['كشتة', `data-act="brk-plan" data-k="kashta" data-d="${dkey(br.from)}"`, 1], ['مطعم', `data-act="brk-plan" data-k="restaurant" data-d="${dkey(br.from)}"`]] : [] });
+    } else its.push({ ic: 'plane', n: 'إجازة', st: 'لا إجازة قريبة', t: 'الإجازات', m: 'تظهر هنا الإجازة الرسمية القادمة في دولتك', b: [] });
+  }
+  // what tomorrow?
+  { const st = moodData(), mine = st ? Object.keys(st.mine || {}).length : 0;
+    its.push({ ic: 'wheel', n: 'ايش بكرة؟', st: !st ? '…' : mine < 4 ? 'دورك' : st.done >= st.min ? 'اكتمل العدد' : 'اخترت ✓', dot: !!st && mine < 4,
+      t: st && st.plan ? st.plan.title : 'ايش بكرة؟', m: st ? (st.plan ? st.plan.idea : `اختار ${n(st.done)} من ${n(st.min)} مزاجهم لبكرة`) : 'لفّوا العجلات الأربع ونسة تخلط اختياراتكم',
+      who: st ? st.done : 0, b: [[mine < 4 ? 'اختر مزاجك' : 'التفاصيل', 'data-act="to-mood"', 1]] });
+  }
+  return its;
+}
+function orbitScene(d) {
+  const its = orbitItems(d), N = its.length;
+  if (S.orbIdx == null || S.orbIdx >= N) { const f = its.findIndex(x => x.dot); S.orbIdx = f >= 0 ? f : Math.max(0, its.findIndex(x => x.cd)); }
+  const me = S.me || {}, cur = S.orbIdx;
+  const cards = its.map((a, i) => `<div class="ocard${i === cur ? '' : ' out'}" aria-hidden="${i !== cur}">
+      <div class="okick">${ico(a.ic)}<span>${esc(a.n)}</span><span class="opill${a.dot ? ' act' : ''}">${esc(a.st)}</span></div>
+      <div class="ottl">${esc(a.t)}</div><div class="ometa">${esc(a.m || '')}</div>
+      <div class="omid">${a.cd ? (() => { const [dd, hh, mm] = cdParts(a.cd); return `<div class="ocd" data-cd="${esc(a.cd)}"><i><b>${n(dd)}</b><small>يوم</small></i><i><b>${n(hh)}</b><small>ساعة</small></i><i><b>${n(mm)}</b><small>دقيقة</small></i></div>`; })() : '<div class="ocd none">—</div>'}
+        ${a.who ? `<div class="owho">${n(a.who)} ${a.ic === 'wheel' ? 'اختاروا' : 'رايحين'}</div>` : ''}</div>
+      <div class="obtns">${a.b.map(([l, attr, p]) => `<button type="button" class="obtn${p ? ' p' : ''}" ${attr}>${esc(l)}</button>`).join('')}</div></div>`).join('');
+  const meSvg = presetOf(me.avatar) ? charSvgP(presetCode(presetOf(me.avatar)), 'full', 'gome') : noCharSvg(me.name || '', 'full');
+  return `<section class="oscene" aria-label="فعالياتك">
+    <div class="oinfo">${cards}</div>
+    <div class="ostage" id="ostage" data-n="${N}"><div class="ohub" id="ohub"><div class="oorbit"></div><div class="oslot"></div>
+      <div class="olbl">${its.map((a, i) => `<span class="${i === cur ? '' : 'out'}">${esc(a.n)}</span>`).join('')}</div>
+      <div class="oring">${its.map((a, i) => `<button type="button" class="oit${i === cur ? ' on' : ''}" data-i="${i}" aria-label="${esc(a.n)}">${ico(a.ic)}${a.dot ? '<u></u>' : ''}</button>`).join('')}</div>
+      <div class="ognd"></div><div class="ome">${meSvg}</div></div></div></section>`;
+}
+function initOrbit() {
+  const stage = $('#ostage'); if (!stage || stage.dataset.ready) return; stage.dataset.ready = '1';
+  const N = +stage.dataset.n, STEP = 360 / N, R = 84, hub = $('#ohub');
+  const items = [...stage.querySelectorAll('.oit')], cards = [...document.querySelectorAll('.ocard')], labels = [...stage.querySelectorAll('.olbl span')];
+  let rot = -(S.orbIdx || 0) * STEP, cur = S.orbIdx || 0, anim = null, drag = null;
+  const place = () => {
+    items.forEach((el, i) => { const deg = ((i * STEP + rot) % 360 + 540) % 360 - 180, a = (deg - 90) * Math.PI / 180, d = Math.abs(deg);
+      const s = 1 + Math.max(0, 1 - d / STEP) * .5, o = d <= 100 ? 1 : Math.max(0, 1 - (d - 100) / 28);
+      el.style.transform = `translate(${(Math.cos(a) * R).toFixed(1)}px,${(Math.sin(a) * R).toFixed(1)}px) scale(${s.toFixed(3)})`; el.style.opacity = o; el.style.pointerEvents = o > .5 ? '' : 'none'; });
+    const idx = ((Math.round(-rot / STEP) % N) + N) % N;
+    if (idx !== cur) { cur = idx; S.orbIdx = idx;
+      items.forEach((e, i) => e.classList.toggle('on', i === idx)); cards.forEach((c, i) => { c.classList.toggle('out', i !== idx); c.setAttribute('aria-hidden', i !== idx); }); labels.forEach((c, i) => c.classList.toggle('out', i !== idx));
+      if (navigator.vibrate) try { navigator.vibrate(6); } catch { /* ignore */ } }
+  };
+  const glide = (target, ms) => { const from = rot, t0 = performance.now(); cancelAnimationFrame(anim);
+    const f = tt => { const k = Math.min(1, (tt - t0) / ms), e = 1 - Math.pow(1 - k, 3); rot = from + (target - from) * e; place(); if (k < 1) anim = requestAnimationFrame(f); }; anim = requestAnimationFrame(f); };
+  const snap = () => glide(Math.round(rot / STEP) * STEP, 280);
+  stage.addEventListener('pointerdown', e => { cancelAnimationFrame(anim); drag = { x: e.clientX, y: e.clientY, rot, moved: 0, axis: null, t: e.target.closest('.oit'), last: performance.now(), v: 0, id: e.pointerId }; });
+  stage.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.axis && Math.hypot(dx, dy) > 6) { drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (drag.axis === 'x') try { stage.setPointerCapture(drag.id); } catch { /* ignore */ } }
+    if (drag.axis !== 'x') return;
+    const now = performance.now(), nr = drag.rot - dx * .7; drag.v = (nr - rot) / Math.max(1, now - drag.last); drag.last = now; rot = nr; drag.moved = Math.abs(dx); place(); });
+  const end = () => { if (!drag) return; const d0 = drag; drag = null;
+    if (d0.axis !== 'x') { if (d0.t && !d0.axis) { let target = -(+d0.t.dataset.i) * STEP; while (target - rot > 180) target -= 360; while (rot - target > 180) target += 360; glide(target, 340); } return; }
+    const v = performance.now() - d0.last > 80 ? 0 : d0.v; rot += Math.max(-90, Math.min(90, v * 110)); snap(); };
+  stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', () => { drag = null; snap(); });
+  stage.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); glide(Math.round(rot / STEP) * STEP + (e.key === 'ArrowLeft' ? STEP : -STEP), 260); } });
+  place();
+}
+
 /* ----- GO: switch between my groups, or see them all together ----- */
 function groupChips() {
   const gs = (S.xov && S.xov.groups) || (S.me && S.me.groups) || [];
@@ -3000,16 +3125,11 @@ function hubView(d) {
   const nudge = !S.taste && !S.tasteDismissed ? `<button type="button" class="tastebar" style="margin-top:14px" data-act="open-taste"><span>🎯</span><span><b>أخبرنا بذوقك في الأفلام</b><small>أسئلة سريعة بالضغط فقط: تايتنك؟ الفيل الأزرق؟</small></span><span>←</span></button>` : '';
   const cards = upcomingCards(d), boss = can('create_round');
   const avNudge = !presetOf(S.me && S.me.avatar) ? `<button type="button" class="tastebar avnudge" style="margin-top:14px" data-act="char-pick"><span class="avmini">${noCharSvg((S.me && S.me.name) || '')}</span><span><b>اختر شخصيتك</b><small>شخصية واحدة لك في المجموعة</small></span><span>←</span></button>` : '';
-  return groupChips() + weekStrip('home') + quickCreate() + breakCard() + avNudge + nudge
-    + moodCard() + aiCard() + todoCard(d) + countdownCard(d) + ratingCard(d) + boardView(d)
+  return groupChips() + orbitScene(d) + avNudge + nudge
+    + weekStrip('home') + quickCreate()
+    + moodCard() + aiCard() + todoCard(d) + ratingCard(d) + boardView(d)
     + `<div id="polls">${pollsCard()}</div>` + feedCard()
-    + `<h2>القادم</h2>${cards.length ? `<div class="upcs">${cards.join('')}</div>` : `<div class="panel"><p class="gempty">${boss ? 'لا شيء قادم بعد. ابدأ من «إنشاء سريع» في الأعلى.' : 'لا شيء قادم بعد.'}</p></div>`}`
-    + moneyCard() + bdayCard() + pickCard() + memoryCard() + champsCard()
-    + `<h2>الأقسام</h2><div class="cats kinds">
-      <button type="button" class="cat c4" data-act="go" data-v="cinema"><b>سينما</b><small>سهرات الأفلام</small><span class="ill" aria-hidden="true">🎬</span></button>
-      <button type="button" class="cat c1" data-act="go" data-v="outings"><b>طلعات</b><small>كشتة ومطاعم</small><span class="ill" aria-hidden="true">🏕️</span></button>
-      <button type="button" class="cat c3" data-act="go" data-v="quizzes"><b>كويزات</b><small>ليالي المسابقات</small><span class="ill" aria-hidden="true">🧠</span></button>
-      <button type="button" class="cat c2" data-act="go" data-v="records"><b>الأرشيف</b><small>السهرات والإحصائيات</small><span class="ill" aria-hidden="true">🗂️</span></button></div>`;
+    + moneyCard() + bdayCard() + pickCard() + memoryCard() + champsCard();
 }
 
 /* ----- cinema (السهرة / الأفلام / الاقتراحات) ----- */
