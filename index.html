@@ -1032,7 +1032,7 @@ img.poster,.mv img{filter:none}
 .olbl span{position:absolute;inset:0;transition:opacity .18s}.olbl span.out{opacity:0}
 .ome{position:absolute;left:-26px;top:-17px;width:52px;pointer-events:none}.ome svg{width:100%;height:auto;display:block}
 .ognd{position:absolute;left:-20px;top:45px;width:40px;height:7px;border-radius:50%;background:rgba(19,19,22,.08);pointer-events:none}
-.gos{position:relative;height:calc(100dvh - 230px);min-height:430px;margin:0 -16px}
+.gos{position:relative;height:calc(100dvh - 150px);min-height:460px;margin:0 -20px}
 .gosgrp{position:absolute;top:2px;left:50%;transform:translateX(-50%);z-index:2;height:30px;padding:0 12px;border:0;background:none;font:inherit;font-size:.8rem;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:7px;white-space:nowrap}
 .gosgrp:after{content:"";width:6px;height:6px;border-left:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg) translateY(-2px)}
 .gostage{position:absolute;inset:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;overflow:hidden}
@@ -1052,6 +1052,14 @@ img.poster,.mv img{filter:none}
 .gos.open .goscrim{opacity:1;pointer-events:auto}.gos.open .gosheet{transform:none}
 .gograb{position:sticky;top:0;height:26px;background:#fff;z-index:1;margin:0 -18px;cursor:pointer}.gograb:after{content:"";position:absolute;left:50%;top:10px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#e2e2e7}
 .gosbody>h2:first-child,.gosbody>.ghead:first-child{margin-top:0}
+:root{--tab:0px}
+#root{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)}
+.backbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;margin:0 -20px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;background:rgba(251,251,252,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.backbar h1{flex:1;text-align:center;font-size:1rem;font-weight:800;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.backgo,.bbsp{flex:0 0 76px}
+.backgo{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px;border-radius:18px;border:0;background:#111;color:#fff;font:inherit;font-size:.8rem;font-weight:800;letter-spacing:.3px;direction:rtl;justify-content:center}
+.backgo span{font-size:1.2rem;line-height:1;margin-top:-2px}
+.gosall{display:block;margin:14px auto 0;font-size:.85rem}
 .emo{filter:grayscale(1)}
 </style>
 </head>
@@ -2391,7 +2399,13 @@ function statusLine(d) {
   const ws = nightSlot(d);
   return ws && new Date(ws.starts_at) > Date.now() ? `سهرتكم بعد ${left(ws.starts_at)} 🍿` : 'بانتظار السهرة القادمة';
 }
+const VTITLE = { cinema: 'السينما', outings: 'الطلعات', quizzes: 'الكويزات', outing: '', 'outing-new': 'جديد', records: 'الأرشيف', admin: 'الإدارة' };
+function backBar() {
+  const t = S.view === 'outing' ? ((S.outing && S.outing.title) || '') : VTITLE[S.view] || '';
+  return `<header class="backbar"><button type="button" class="backgo" data-act="go" data-v="home" aria-label="رجوع إلى GO"><span aria-hidden="true">›</span><b>GO</b></button><h1>${esc(t)}</h1><span class="bbsp"></span></header>`;
+}
 function header() {
+  if (S.view !== 'home') return backBar();
   const d = S.data, g = d.group, admin = canManage() || d.member.is_admin;
   const first = (d.member.name || '').trim().split(/\s+/)[0];
   return `<header class="top" style="display:flex;align-items:center;gap:10px">
@@ -2400,8 +2414,7 @@ function header() {
       ${S.view === 'home' ? `<p class="status">${esc(statusLine(d))}</p>` : ''}</div>
     ${admin ? `<button class="iconbtn" data-act="toggle-admin" aria-label="الإدارة" aria-pressed="${S.view === 'admin'}">${ico('gear', 'hdrico')}</button>` : ''}
     <button class="avbtn" data-act="open-profile" aria-label="حسابي">${av(d.member.avatar, d.member.name)}</button></header>
-    <nav class="nav tabbar" aria-label="الأقسام">${[['cinema', 'سينما', 'movies'], ['outings', 'طلعات', 'outings'], ['home', 'GO', null], ['quizzes', 'كويزات', 'quiz'], ['records', 'الأرشيف', 'archive']].map(([v, l, ic]) =>
-      `<button type="button" class="navbtn${ic ? '' : ' gobtn'}" data-act="go" data-v="${v}" ${ic ? '' : 'aria-label="الرئيسية"'} ${S.view === v || (/^outing/.test(S.view) && v === (inQuiz() ? 'quizzes' : 'outings')) ? 'aria-current="page"' : ''}>${ic ? `${ico({ movies: 'clap', outings: 'tent', quiz: 'brain', archive: 'archive' }[ic], 'navico')}<span>${l}</span>` : `<b>GO</b>`}</button>`).join('')}</nav>`;
+`;
 }
 function catCards(d) {
   const sug = (d.suggestions || []).length;
@@ -3079,7 +3092,8 @@ function orbitItems(d) {
     if (!a.b.length && a.ic !== 'plane') return;
     const live = a.cd || a.who || /صوّت|تحدّد|مطلوب|التصويت/.test(a.st) || a.ic === 'plane';
     if (!live || /^ابدأ/.test((a.b[0] || [])[0] || '')) return;
-    out.push({ key: a.ic, ic: a.ic, n: a.n, t: a.t, s: a.dot ? a.st + ' · ' + (a.m || '') : a.m, dot: a.dot, sheet: () => evSheet(a) });
+    const v = { clap: 'cinema', tent: 'outings', plate: 'outings', brain: 'quizzes' }[a.ic];
+    out.push({ key: a.ic, ic: a.ic, n: a.n, t: a.t, s: a.dot ? a.st + ' · ' + (a.m || '') : a.m, dot: a.dot, sheet: () => evSheet(a) + (v ? `<button type="button" class="linkbtn gosall" data-act="go" data-v="${v}">كل ${v === 'cinema' ? 'السينما' : v === 'quizzes' ? 'الكويزات' : 'الطلعات'} ‹</button>` : '') });
   });
   { const td = todoItems(d, h);
     if (td.length) out.push({ key: 'todo', ic: 'clipboard', n: 'مطلوب منك', t: td.length === 1 ? td[0].t : `${n(td.length)} أشياء مطلوبة منك`, s: td.length === 1 ? td[0].s : td.slice(0, 2).map(x => x.t).join(' · '), dot: true, sheet: () => todoCard(d) }); }
@@ -3099,6 +3113,13 @@ function orbitItems(d) {
   { const mem = (S.stats && S.stats.members) || []; if (mem.some(m => (m.badges || []).length)) out.push({ key: 'champs', ic: 'trophy', n: 'الأبطال', t: 'أبطال المجموعة', s: Object.keys(BADGES).map(k => { const m = mem.find(x => (x.badges || []).includes(k)); return m ? m.n : null; }).filter(Boolean).slice(0, 3).join(' · '), sheet: () => champsCard() }); }
   if (!S.taste && !S.tasteDismissed) out.push({ key: 'taste', ic: 'target', n: 'ذوقك', t: 'أخبرنا بذوقك في الأفلام', s: 'أسئلة سريعة بالضغط فقط', sheet: () => `<div class="ottl">ذوقك في الأفلام</div><p class="ometa" style="height:auto;white-space:normal">أسئلة سريعة بالضغط فقط، وتصير الاقتراحات على ذوق مجموعتك.</p><div class="obtns" style="margin-top:16px"><button type="button" class="obtn p tastebar" data-act="open-taste">ابدأ</button></div>` });
   if (!presetOf(S.me && S.me.avatar)) out.push({ key: 'char', ic: 'profile', n: 'شخصيتك', t: 'اختر شخصيتك', s: 'شخصية واحدة لك في المجموعة', dot: true, sheet: () => `<div class="ottl">اختر شخصيتك</div><p class="ometa" style="height:auto;white-space:normal">لكل عضو شخصية واحدة لا تتكرر في المجموعة.</p><div class="obtns" style="margin-top:16px"><button type="button" class="obtn p avnudge" data-act="char-pick">اختر الآن</button></div>` });
+  // the sections themselves live in the ring too (the app has no other pages)
+  const has = k => out.some(x => x.key === k);
+  const sec = (key, ic, nm, v, sub) => out.push({ key, ic, n: nm, t: nm, s: sub, sheet: () => `<div class="okick">${ico(ic)}<span>${esc(nm)}</span></div><div class="ottl">${esc(nm)}</div><p class="ometa" style="height:auto;white-space:normal">${esc(sub)}</p><div class="obtns" style="margin-top:16px"><button type="button" class="obtn p" data-act="go" data-v="${v}">افتح ${esc(nm)}</button></div>` });
+  if (!has('clap')) sec('sec-cinema', 'clap', 'السينما', 'cinema', 'أفلام السينما، الاقتراحات وسهرات الفيلم');
+  if (!has('tent') && !has('plate')) sec('sec-outings', 'tent', 'الطلعات', 'outings', 'كشتات، مطاعم وسفرات');
+  if (!has('brain')) sec('sec-quiz', 'brain', 'الكويزات', 'quizzes', 'ليالي المسابقات');
+  sec('sec-archive', 'archive', 'الأرشيف', 'records', 'السهرات والطلعات السابقة والإحصائيات');
   out.push({ key: 'new', ic: 'plus', n: 'جديد', t: 'خطّطوا شيئاً جديداً', s: can('create_round') ? 'سهرة، كشتة، مطعم، كويز أو سؤال' : 'اسأل المجموعة سؤالاً سريعاً', sheet: () => `<div class="ottl" style="margin-bottom:12px">جديد</div>${quickCreate()}${aiCard()}` });
   return out;
 }
