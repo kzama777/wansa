@@ -973,6 +973,36 @@ img.poster,.mv img{filter:none}
 .tabbar .navbtn[aria-current=page] .navico{filter:none;transform:translateY(-1px) scale(1.06)}
 .hdrico{width:26px;height:26px;vertical-align:middle}
 .cat .ill{filter:none !important}.cat .ill .ico{width:1em;height:1em}
+.paym{display:grid;gap:8px}
+.paymb{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;margin:0;padding:12px 14px;border-radius:16px;background:#f4f4f5;border:2px solid transparent;cursor:pointer}
+.paymb input{position:absolute;opacity:0;pointer-events:none}.paymb .ico{grid-row:span 2;width:30px;height:30px}
+.paymb b{font-size:.95rem}.paymb small{color:var(--muted);font-size:.78rem;line-height:1.4}
+.paymb:has(input:checked){border-color:#111;background:#fff}
+.paymode{display:flex;align-items:center;gap:10px}.paymode .ico{width:34px;height:34px}.paymode b{display:block}.paymode small{color:var(--muted);font-size:.8rem}
+.paymode select{flex:0 0 auto;width:auto;min-height:36px;padding:0 10px}
+.payprog{height:6px;border-radius:3px;background:#ececf0;margin:12px 0 4px;overflow:hidden}.payprog i{display:block;height:100%;background:#111;border-radius:3px;transition:width .3s}
+.payhost{display:flex;align-items:center;gap:10px}.payhost .ico{width:34px;height:34px}.payhost b{display:block}.payhost small{color:var(--muted);font-size:.8rem}
+.paybud{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:#111;color:#fff}.paybud b{font-size:1.05rem}
+.paysug{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border-radius:16px;border:2px solid #111}.paysug .ico{width:34px;height:34px}.paysug b{display:block}.paysug small{display:block;color:var(--muted);font-size:.78rem}
+.paysug.none{border-style:dashed;border-color:#c9c9cf}
+.addplace{margin-top:12px}
+.day.off{background:#f1f1f3}
+.day.hol{background:#f1f1f3;box-shadow:inset 0 0 0 1.5px #111}
+.day.off small,.day.hol small{color:#111;font-weight:700}
+.day.off.sel,.day.hol.sel,.days:not(:has(.sel)) .day.today.off,.days:not(:has(.sel)) .day.today.hol{background:var(--brass)}
+.day.sel small,.days:not(:has(.sel)) .day.today small{color:#fff}
+.breakcard{margin-top:14px}.brk{display:flex;align-items:center;gap:12px}.brk .ico{width:40px;height:40px}.brk b{display:block;font-size:1.05rem;line-height:1.4}.brk small{display:block;color:var(--muted);font-size:.78rem}
+.brkbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.brkbtns .qc{flex:1}
+.grpchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:14px -16px 0;padding:2px 16px}
+.grpchips::-webkit-scrollbar{display:none}
+.grpchip{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:#fff;font:inherit;font-size:.86rem;font-weight:700;color:var(--ivory);white-space:nowrap}
+.grpchip.on{background:#111;border-color:#111;color:#fff}
+.grpchip i{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#F06A3E;color:#fff;font-size:.68rem;display:grid;place-items:center}
+.gtag{flex:none;align-self:center;font-size:.7rem;font-weight:700;color:#5d5d66;background:#f1f1f3;border-radius:10px;padding:3px 8px;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.clash{font-size:.74rem;font-weight:700;color:#c2461f;margin-top:3px}.clash.soft{color:var(--muted);font-weight:600}
+.grow.clashrow{background:#fff7f4}
+.grow.static{cursor:default}
+.tgl{display:flex;gap:10px;align-items:flex-start;margin:0;cursor:pointer}.tgl input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#111}.tgl b{display:block;font-size:.9rem}.tgl small{display:block;color:var(--muted);font-size:.78rem;line-height:1.5}
 .emo{filter:grayscale(1)}
 </style>
 </head>
@@ -989,6 +1019,7 @@ const APP = 'ونسة';
 const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' } }) : null;
 
 const ERR = {
+  host_taken:'سبقك أحد بالعزيمة 👑', host_only:'العازم وحده يحدد الميزانية', no_mode:'اختر نظام الدفع أولاً', not_gulf:'العزيمة متاحة في النظام الخليجي فقط', not_kr:'تسجيل الطلبات في النظام الكوري فقط', bad_mode:'نظام دفع غير صحيح', bad_count:'العدد بين ١ و٥٠', voting_closed:'انتهى التصويت',
   char_taken:'هذه الشخصية مأخوذة في إحدى مجموعاتك، اختر غيرها',
   not_enough:'لم يكتمل عدد المشاركين بعد',
   ai_off:'المساعدة الذكية غير مفعّلة حالياً', ai_failed:'تعذّر على ونسة الاقتراح الآن، حاول مرة أخرى',
@@ -1072,10 +1103,10 @@ const BADGES = { regular:'الحاضر الدائم', critic:'الناقد', tas
 const COUNTRIES = [['SA','السعودية'],['AE','الإمارات'],['KW','الكويت'],['QA','قطر'],['BH','البحرين'],['OM','عُمان'],['EG','مصر'],['JO','الأردن'],
   ['LB','لبنان'],['IQ','العراق'],['MA','المغرب'],['TN','تونس'],['DZ','الجزائر'],['TR','تركيا'],['ES','إسبانيا'],['FR','فرنسا'],['DE','ألمانيا'],
   ['IT','إيطاليا'],['NL','هولندا'],['GB','بريطانيا'],['SE','السويد'],['US','أمريكا'],['CA','كندا'],['AU','أستراليا']];
-const KIND = { family: ['عائلة', '🏠'], friends: ['أصدقاء', '🎉'] };
+const KIND = { family: ['عائلة', '🏠'], friends: ['أصدقاء', '🎉'], work: ['زملاء', '💼'] };
 const can = p => { const m = S.data && S.data.member; return !!m && (m.is_admin || (m.is_assistant && (m.perms || []).includes(p))); };
 const canManage = () => ['create_round','control_round','members','remind','organize'].some(can);
-const kindWord = () => S.data && S.data.group.kind === 'friends' ? 'الأصدقاء' : 'العائلة';
+const kindWord = () => S.data && S.data.group.kind === 'friends' ? 'الأصدقاء' : S.data && S.data.group.kind === 'work' ? 'الزملاء' : 'العائلة';
 
 async function shrink(file, max = 640, q = 0.82) {
   let bmp;
@@ -1224,10 +1255,30 @@ async function guard(fn) {
 
 /* ---------- data ---------- */
 async function loadMe() { S.me = await rpc('get_me'); return S.me; }
+/* ----- across groups: my overview (only I see it) and who is busy elsewhere ----- */
+async function loadOverview() { try { S.xov = await rpc('my_overview'); S.ovAt = Date.now(); if (S.screen === 'app' && S.view === 'home') renderSoft(); } catch (e) { /* optional */ } }
+async function loadBusy() { if (!S.gid) return; try { S.busy = await grpc('group_busy'); } catch (e) { S.busy = null; } }
+function renderSoft() { const y = window.scrollY; render(); window.scrollTo(0, y); }
+const gName = id => { const g = ((S.xov && S.xov.groups) || []).find(x => x.id === id) || ((S.me && S.me.groups) || []).find(x => x.id === id); return g ? g.name : ''; };
+const gKind = id => { const g = ((S.xov && S.xov.groups) || []).find(x => x.id === id) || ((S.me && S.me.groups) || []).find(x => x.id === id); return g ? g.kind : 'family'; };
+const gTag = id => `<span class="gtag">${KIND[gKind(id)] ? KIND[gKind(id)][1] : ''} ${esc(gName(id))}</span>`;
+// my own events in OTHER groups within 3 hours of a time
+function myClash(iso) {
+  const t = new Date(iso).getTime();
+  return ((S.xov && S.xov.events) || []).filter(e => e.g !== S.gid && Math.abs(new Date(e.at).getTime() - t) < 3 * 36e5);
+}
+function clashLine(slotId, iso) {
+  const mine = myClash(iso);
+  if (mine.length) return `<div class="clash">⚠️ عندك «${esc(mine[0].title)}» مع ${esc(gName(mine[0].g))}</div>`;
+  const ppl = (S.busy && S.busy.slots && S.busy.slots[slotId] || []).filter(p => !p.me);
+  return ppl.length ? `<div class="clash soft">مشغول: ${ppl.slice(0, 3).map(p => esc(p.n)).join('، ')}${ppl.length > 3 ? ` و${n(ppl.length - 3)}` : ''}</div>` : '';
+}
 function homeExtras(force) { if (S.view !== 'home') return; loadHome(force); loadMood(); if (!S.stats || Date.now() - (S.statsAt || 0) > 600e3) loadStats(); loadRecs(); }
 async function load(forceHome) {
   await loadRepeats();
   homeExtras(forceHome);
+  if (!S.xov || forceHome || Date.now() - (S.ovAt || 0) > 60e3) loadOverview();
+  loadBusy();
   const [d] = await Promise.all([grpc('get_state'), loadOutings(), S.view === 'outing' && S.oid ? loadOuting().catch(() => null) : null]);
   S.offset = new Date(d.now).getTime() - Date.now();
   S.lastLoad = Date.now();
@@ -1274,7 +1325,7 @@ function resetGroupState() {
   S.data = null; S.key = null; S.view = 'home'; S.draft = {}; S.tab = 'round'; S.members = null; S.showForm = false; S.modal = null;
   S.confirmRm = null; S.confirmAnn = null; S.annAll = false; S.wk = 0; S.rdraft = {}; S.aratings = null; S.fwk = 0; S.annSeen = undefined;
   S.archive = null; S.stats = null; S.activity = null; S.prefill = []; S.confirmWd = false; S.confirmSg = null; S.seatFor = ''; S.pinMode = false; S.stEdit = false; S.stItems = null; S.stForm = null;
-  S.home = null; S.nwx = null; S.todoAll = false; S.outings = null; S.outing = null; S.oid = null; S.odraft = {}; S.csub = 'night'; S.weather = null; S.confirmOwd = false;
+  S.busy = null; S.home = null; S.nwx = null; S.todoAll = false; S.outings = null; S.outing = null; S.oid = null; S.odraft = {}; S.csub = 'night'; S.weather = null; S.confirmOwd = false;
 }
 function signedOut() {
   resetGroupState(); S.me = null; S.gid = null; S.screen = 'login'; render();
@@ -1307,7 +1358,7 @@ const fTime = new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { hour:'numeric', mi
 function slotTicket(s, selected) {
   const d = new Date(s.starts_at);
   return `<div class="ticket noposter" role="radio" tabindex="0" aria-checked="${selected}" data-act="pick-slot" data-id="${s.id}" aria-label="${esc(fmt(s.starts_at))}">
-    <div class="tmain"><div class="ttitle"><i class="tick"></i>${esc(fWeekday.format(d))} ${esc(fDayMonth.format(d))}</div><div class="sub">الساعة ${esc(fTime.format(d))}</div>${faces(s.voters)}</div>
+    <div class="tmain"><div class="ttitle"><i class="tick"></i>${esc(fWeekday.format(d))} ${esc(fDayMonth.format(d))}</div><div class="sub">الساعة ${esc(fTime.format(d))}</div>${clashLine(s.id, s.starts_at)}${faces(s.voters)}</div>
     <div class="stub"><b>${n(s.votes)}</b><small>صوت</small></div></div>`;
 }
 function banner() { return ''; }
@@ -1650,6 +1701,50 @@ function emptyView() {
 }
 
 /* ----- week strip, ratings, board ----- */
+/* ----- weekends & public holidays per country (holiday data: python-holidays, 2026–2028; Islamic dates are estimates) ----- */
+const HOL_DATA = {"SA":[["يوم التأسيس","عطلة عيد الفطر","عطلة عيد الفطر (يوم تعويضي)","يوم عرفة","عطلة عيد الأضحى","عطلة عيد الأضحى (يوم تعويضي)","اليوم الوطني","اليوم الوطني (يوم تعويضي)"],"260222.0 260319.1 260320.1 260321.1 260322.1 260323.2 260324.2 260526.3 260527.4 260528.4 260529.4 260531.5 260923.6 270222.0 270309.1 270310.1 270311.1 270312.1 270314.2 270515.3 270516.4 270517.4 270518.4 270519.5 270923.6 280222.0 280226.1 280227.1 280228.1 280229.1 280301.2 280504.3 280505.4 280506.4 280507.4 280508.5 280509.5 280923.6 280924.7"],"AE":[["رأس السنة الميلادية","عطلة عيد الفطر","عيد الفطر","وقفة عرفة","عيد الأضحى","عطلة عيد الأضحى","رأس السنة الهجرية","عيد المولد النبوي","اليوم الوطني","عيد الفطر (تقديري)","عطلة عيد الفطر (تقديري)","وقفة عرفة (تقديري)","عيد الأضحى (تقديري)","عطلة عيد الأضحى (تقديري)","رأس السنة الهجرية (تقديري)","عيد المولد النبوي (تقديري)"],"260101.0 260319.1 260320.2 260321.1 260322.1 260526.3 260527.4 260528.5 260529.5 260615.6 260828.7 261202.8 261203.8 270101.0 270309.9 270310.10 270311.10 270515.11 270516.12 270517.13 270518.13 270606.14 270814.15 271202.8 271203.8 280101.0 280226.9 280227.10 280228.10 280504.11 280505.12 280506.13 280507.13 280525.14 280803.15 281202.8 281203.8"],"KW":[["رأس السنة الميلادية","ليلة المعراج","اليوم الوطني","يوم التحرير","عطلة عيد الفطر","عيد الفطر","يوم عرفة","عيد الأضحى","عطلة عيد الأضحى","رأس السنة الهجرية","عيد المولد النبوي","ليلة المعراج (تقديري)","عيد الفطر (تقديري)","عطلة عيد الفطر (تقديري)","يوم عرفة (تقديري)","عيد الأضحى (تقديري)","عطلة عيد الأضحى (تقديري)","رأس السنة الهجرية (تقديري)","عيد المولد النبوي (تقديري)","عيد الفطر (تقديري)، يوم التحرير"],"260101.0 260118.1 260225.2 260226.3 260319.4 260320.5 260321.4 260322.4 260323.4 260526.6 260527.7 260528.8 260529.8 260531.8 260616.9 260827.10 270101.0 270105.11 270225.2 270226.3 270309.12 270310.13 270311.13 270515.14 270516.15 270517.16 270518.16 270606.17 270814.18 271225.11 280101.0 280225.2 280226.19 280227.13 280228.13 280504.14 280505.15 280506.16 280507.16 280525.17 280803.18 281214.11"],"QA":[["اليوم الوطني للرياضة","عيد الفطر","عيد الأضحى","اليوم الوطني لقطر","عيد الفطر (تقديري)","عيد الأضحى (تقديري)"],"260210.0 260320.1 260321.1 260322.1 260527.2 260528.2 260529.2 261218.3 270209.0 270309.4 270310.4 270311.4 270516.5 270517.5 270518.5 271218.3 280208.0 280226.4 280227.4 280228.4 280505.5 280506.5 280507.5 281218.3"],"BH":[["رأس السنة الميلادية","عيد الفطر","عيد العمال","عيد الأضحى","رأس السنة الهجرية","عاشوراء","المولد النبوي الشريف","العيد الوطني","عيد الفطر (تقديري)","عيد الأضحى (تقديري)","رأس السنة الهجرية (تقديري)","عاشوراء (تقديري)","المولد النبوي الشريف (تقديري)"],"260101.0 260320.1 260321.1 260322.1 260501.2 260527.3 260528.3 260529.3 260616.4 260625.5 260626.5 260825.6 261216.7 261217.7 270101.0 270309.8 270310.8 270311.8 270501.2 270516.9 270517.9 270518.9 270606.10 270614.11 270615.11 270814.12 271216.7 271217.7 280101.0 280226.8 280227.8 280228.8 280501.2 280505.9 280506.9 280507.9 280525.10 280602.11 280603.11 280803.12 281216.7 281217.7"],"OM":[["اليوم الوطني لتولي السلطان","الإسراء والمعراج","عيد الفطر","عيد الأضحى","رأس السنة الهجرية","مولد النبي","يوم وطني","الإسراء والمعراج (تقديري)","عيد الفطر (تقديري)","عيد الأضحى (تقديري)","رأس السنة الهجرية (تقديري)","مولد النبي (تقديري)"],"260115.0 260118.1 260319.2 260320.2 260321.2 260322.2 260526.3 260527.3 260528.3 260529.3 260618.4 260827.5 261125.6 261126.6 270105.7 270111.0 270308.8 270309.8 270310.8 270311.8 270515.9 270516.9 270517.9 270518.9 270606.10 270814.11 271120.6 271121.6 271225.7 280111.0 280225.8 280226.8 280227.8 280228.8 280504.9 280505.9 280506.9 280507.9 280525.10 280803.11 281120.6 281121.6 281214.7"],"EG":[["عيد الميلاد المجيد","ثورة ٢٥ يناير وعيد الشرطة (يوم تعويضي)","عيد الفطر المبارك","عيد شم النسيم","عيد تحرير سيناء","عيد العمال","وقفة عيد الأضحى المبارك (تقديري)","عيد الأضحى المبارك (تقديري)","رأس السنة الهجرية (يوم تعويضي تقديري)","عيد ثورة ٣٠ يونيو (يوم تعويضي)","عيد ثورة ٢٣ يوليو","المولد النبوي الشريف (تقديري)","عيد القوات المسلحة (يوم تعويضي)","عيد الفطر المبارك (تقديري)","عيد تحرير سيناء (يوم تعويضي)","عيد العمال (يوم تعويضي)، وقفة عيد الأضحى المبارك (تقديري)","رأس السنة الهجرية (تقديري)","عيد ثورة ٣٠ يونيو","عيد ثورة ٢٣ يوليو (يوم تعويضي)","عيد القوات المسلحة"],"260107.0 260129.1 260320.2 260321.2 260413.3 260425.4 260501.5 260526.6 260527.7 260528.7 260529.7 260618.8 260702.9 260723.10 260825.11 261008.12 270107.0 270128.1 270309.13 270310.13 270429.14 270501.5 270503.3 270515.6 270516.7 270517.7 270518.7 270610.8 270701.9 270723.10 270814.11 271007.12 280107.0 280127.1 280226.13 280227.13 280417.3 280427.14 280504.15 280505.7 280506.7 280507.7 280525.16 280630.17 280727.18 280803.11 281006.19"],"JO":[["رأس السنة الميلادية","ليلة المعراج (تقديري)","عيد الفطر (تقديري)","عطلة عيد الفطر (تقديري)","عيد العمال","عيد الاستقلال","يوم عرفة (تقديري)","عيد الأضحى (تقديري)","عطلة عيد الأضحى (تقديري)","رأس السنة الهجرية (تقديري)","عيد المولد النبوي (تقديري)","عيد الميلاد المجيد","عيد الميلاد المجيد، ليلة المعراج (تقديري)","رأس السنة الهجرية (تقديري)، عيد الاستقلال"],"260101.0 260116.1 260320.2 260321.3 260322.3 260501.4 260525.5 260526.6 260527.7 260528.8 260529.8 260616.9 260825.10 261225.11 270101.0 270105.1 270309.2 270310.3 270311.3 270501.4 270515.6 270516.7 270517.8 270518.8 270525.5 270606.9 270814.10 271225.12 280101.0 280226.2 280227.3 280228.3 280501.4 280504.6 280505.7 280506.8 280507.8 280525.13 280803.10 281214.1 281225.11"],"LB":[["رأس السنة الميلادية","عيد الميلاد عند الطوائف الارمنية الارثوذكسية","عيد مار مارون","عيد الفطر (تقديري)","عيد بشارة السيدة مريم العذراء","الجمعة العظيمة عند الطوائف الكاثوليكية","الجمعة العظيمة عند الطوائف الأرثوذكسية","عيد العمل","عيد الشهداء","عيد المقاومة والتحرير","عيد الأضحى (تقديري)","عيد رأس السنة الهجرية (تقديري)","عاشوراء (تقديري)","عيد انتقال العذراء","ذكرى المولد النبوي الشريف (تقديري)","ذكرى الاستقلال","عيد الميلاد","الجمعة العظيمة عند الطوائف الأرثوذكسية، الجمعة العظيمة عند الطوائف الكاثوليكية","سبت النور للطائفة الأرثوذكسية"],"260101.0 260106.1 260209.2 260320.3 260321.3 260325.4 260403.5 260410.6 260501.7 260503.8 260510.9 260527.10 260528.10 260616.11 260625.12 260815.13 260825.14 261122.15 261225.16 270101.0 270106.1 270209.2 270309.3 270310.3 270325.4 270326.5 270430.6 270501.7 270502.8 270509.9 270516.10 270517.10 270606.11 270615.12 270814.14 270815.13 271122.15 271225.16 280101.0 280106.1 280209.2 280226.3 280227.3 280325.4 280414.17 280415.18 280501.7 280505.10 280506.10 280507.8 280514.9 280525.11 280603.12 280803.14 280815.13 281122.15 281225.16"],"IQ":[["رأس السنة الميلادية","عيد الجيش","ذكرى جرائم البعث والأنفال والهجوم على حلبجة","عيد الفطر (تقديري)","عيد الفطر (تقديري)، عيد نوروز","عيد العمال العالمي","يوم عرفة (تقديري)","عيد الأضحى (تقديري)","عيد الغدير (تقديري)","رأس السنة الهجرية (تقديري)","عاشوراء (تقديري)","المولد النبوي الشريف (تقديري)","عيد نوروز"],"260101.0 260106.1 260316.2 260320.3 260321.4 260322.3 260501.5 260526.6 260527.7 260528.7 260529.7 260604.8 260616.9 260625.10 260825.11 270101.0 270106.1 270309.3 270310.3 270311.3 270316.2 270321.12 270501.5 270515.6 270516.7 270517.7 270518.7 270524.8 270606.9 270615.10 270814.11 280101.0 280106.1 280226.3 280227.3 280228.3 280316.2 280321.12 280501.5 280504.6 280505.7 280506.7 280507.7 280513.8 280525.9 280603.10 280803.11"],"MA":[["رأس السنة الميلادية","ذكرى تقديم وثيقة الاستقلال","رأس السنة الأمازيغية","عيد الفطر (تقديري)","عيد العمال","عيد الأضحى (تقديري)","رأس السنة الهجرية (تقديري)","عيد العرش","ذكرى استرجاع إقليم وادي الذهب","ذكرى ثورة الملك و الشعب","عيد الشباب","عيد المولد النبوي (تقديري)","عيد الوحدة","ذكرى المسيرة الخضراء","عيد الاستقلال","ذكرى استرجاع إقليم وادي الذهب، عيد المولد النبوي (تقديري)"],"260101.0 260111.1 260114.2 260320.3 260321.3 260501.4 260527.5 260528.5 260616.6 260730.7 260814.8 260820.9 260821.10 260825.11 260826.11 261031.12 261106.13 261118.14 270101.0 270111.1 270114.2 270309.3 270310.3 270501.4 270516.5 270517.5 270606.6 270730.7 270814.15 270815.11 270820.9 270821.10 271031.12 271106.13 271118.14 280101.0 280111.1 280114.2 280226.3 280227.3 280501.4 280505.5 280506.5 280525.6 280730.7 280803.11 280804.11 280814.8 280820.9 280821.10 281031.12 281106.13 281118.14"],"TN":[["رأس السنة الميلادية","عيد الاستقلال، عيد الفطر (تقديري)","عطلة عيد الفطر (تقديري)","عيد الشهداء","عيد العمال","يوم عرفة (تقديري)","عيد الأضحى (تقديري)","عطلة عيد الأضحى (تقديري)","رأس السنة الهجرية (تقديري)","عيد الجمهورية","عيد المرأة","عيد المولد النبوي (تقديري)","عيد الجلاء","عيد الثورة","عيد الفطر (تقديري)","عيد الاستقلال"],"260101.0 260320.1 260321.2 260322.2 260409.3 260501.4 260526.5 260527.6 260528.7 260529.7 260616.8 260725.9 260813.10 260825.11 261015.12 261217.13 270101.0 270309.14 270310.2 270311.2 270320.15 270409.3 270501.4 270515.5 270516.6 270517.7 270518.7 270606.8 270725.9 270813.10 270814.11 271015.12 271217.13 280101.0 280226.14 280227.2 280228.2 280320.15 280409.3 280501.4 280504.5 280505.6 280506.7 280507.7 280525.8 280725.9 280803.11 280813.10 281015.12 281217.13"],"DZ":[["رأس السنة الميلادية","رأس السنة الأمازيغية","عيد الفطر (تقديري)","عيد العمال","عيد الأضحى (تقديري)","رأس السنة الهجرية (تقديري)","عاشورة (تقديري)","عيد الاستقلال","عيد المولد النبوي (تقديري)","عيد الثورة"],"260101.0 260112.1 260320.2 260321.2 260322.2 260501.3 260527.4 260528.4 260529.4 260616.5 260625.6 260705.7 260825.8 261101.9 270101.0 270112.1 270309.2 270310.2 270311.2 270501.3 270516.4 270517.4 270518.4 270606.5 270615.6 270705.7 270814.8 271101.9 280101.0 280112.1 280226.2 280227.2 280228.2 280501.3 280505.4 280506.4 280507.4 280525.5 280603.6 280705.7 280803.8 281101.9"],"TR":[["رأس السنة الميلادية","عيد الفطر","يوم السيادة الوطنية والطفل","عيد العمال","يوم الشباب والرياضة","عيد الأضحى","يوم الديمقراطية والوحدة الوطنية","يوم النصر","يوم الجمهورية","يوم الشباب والرياضة، عيد الأضحى"],"260101.0 260320.1 260321.1 260322.1 260423.2 260501.3 260519.4 260527.5 260528.5 260529.5 260530.5 260715.6 260830.7 261029.8 270101.0 270309.1 270310.1 270311.1 270423.2 270501.3 270516.5 270517.5 270518.5 270519.9 270715.6 270830.7 271029.8 280101.0 280226.1 280227.1 280228.1 280423.2 280501.3 280505.5 280506.5 280507.5 280508.5 280519.4 280715.6 280830.7 281029.8"],"ES":[["رأس السنة الميلادية","عيد الغطاس","الجمعة العظيمة","عيد العمال","عيد انتقال العذراء","اليوم الوطني","عيد الحبل بلا دنس","عيد الميلاد","عيد جميع القديسين","يوم الدستور"],"260101.0 260106.1 260403.2 260501.3 260815.4 261012.5 261208.6 261225.7 270101.0 270106.1 270326.2 270501.3 271012.5 271101.8 271206.9 271208.6 271225.7 280101.0 280106.1 280414.2 280501.3 280815.4 281012.5 281101.8 281206.9 281208.6 281225.7"],"FR":[["رأس السنة الميلادية","اثنين الفصح","عيد العمال","يوم النصر","عيد الصعود","اثنين العنصرة","اليوم الوطني","عيد انتقال العذراء","عيد جميع القديسين","يوم الهدنة","عيد الميلاد"],"260101.0 260406.1 260501.2 260508.3 260514.4 260525.5 260714.6 260815.7 261101.8 261111.9 261225.10 270101.0 270329.1 270501.2 270506.4 270508.3 270517.5 270714.6 270815.7 271101.8 271111.9 271225.10 280101.0 280417.1 280501.2 280508.3 280525.4 280605.5 280714.6 280815.7 281101.8 281111.9 281225.10"],"DE":[["رأس السنة الميلادية","الجمعة العظيمة","اثنين الفصح","عيد العمال","عيد الصعود","اثنين العنصرة","يوم الوحدة الألمانية","عيد الميلاد","ثاني أيام الميلاد"],"260101.0 260403.1 260406.2 260501.3 260514.4 260525.5 261003.6 261225.7 261226.8 270101.0 270326.1 270329.2 270501.3 270506.4 270517.5 271003.6 271225.7 271226.8 280101.0 280414.1 280417.2 280501.3 280525.4 280605.5 281003.6 281225.7 281226.8"],"IT":[["رأس السنة الميلادية","عيد الغطاس","أحد الفصح","اثنين الفصح","يوم التحرير","عيد العمال","يوم الجمهورية","عيد انتقال العذراء","عيد القديس فرنسيس","عيد جميع القديسين، يوم الوحدة الوطنية","عيد الحبل بلا دنس","عيد الميلاد","عيد القديس إسطفانوس","عيد جميع القديسين","يوم الوحدة الوطنية"],"260101.0 260106.1 260405.2 260406.3 260425.4 260501.5 260602.6 260815.7 261004.8 261101.9 261208.10 261225.11 261226.12 270101.0 270106.1 270328.2 270329.3 270425.4 270501.5 270602.6 270815.7 271004.8 271101.13 271107.14 271208.10 271225.11 271226.12 280101.0 280106.1 280416.2 280417.3 280425.4 280501.5 280602.6 280815.7 281004.8 281101.13 281105.14 281208.10 281225.11 281226.12"],"NL":[["رأس السنة الميلادية","الجمعة العظيمة","أحد الفصح","اثنين الفصح","يوم الملك","عيد الصعود","عيد العنصرة","اثنين العنصرة","عيد الميلاد","ثاني أيام الميلاد"],"260101.0 260403.1 260405.2 260406.3 260427.4 260514.5 260524.6 260525.7 261225.8 261226.9 270101.0 270326.1 270328.2 270329.3 270427.4 270506.5 270516.6 270517.7 271225.8 271226.9 280101.0 280414.1 280416.2 280417.3 280427.4 280525.5 280604.6 280605.7 281225.8 281226.9"],"GB":[["رأس السنة الميلادية","الجمعة العظيمة","عطلة مايو","عطلة الربيع","عيد الميلاد","يوم الصناديق","يوم الصناديق (تعويضي)","عيد الميلاد (تعويضي)","رأس السنة الميلادية (تعويضي)"],"260101.0 260403.1 260504.2 260525.3 261225.4 261226.5 261228.6 270101.0 270326.1 270503.2 270531.3 271225.4 271226.5 271227.7 271228.6 280101.0 280103.8 280414.1 280501.2 280529.3 281225.4 281226.5"],"SE":[["رأس السنة الميلادية","عيد الغطاس","الجمعة العظيمة","أحد الفصح","اثنين الفصح","عطلة مايو","عيد الصعود","عيد العنصرة","اليوم الوطني","عيد منتصف الصيف","عيد جميع القديسين","عيد الميلاد","ثاني أيام الميلاد"],"260101.0 260106.1 260403.2 260405.3 260406.4 260501.5 260514.6 260524.7 260606.8 260620.9 261031.10 261225.11 261226.12 270101.0 270106.1 270326.2 270328.3 270329.4 270501.5 270506.6 270516.7 270606.8 270626.9 271106.10 271225.11 271226.12 280101.0 280106.1 280414.2 280416.3 280417.4 280501.5 280525.6 280604.7 280606.8 280624.9 281104.10 281225.11 281226.12"],"US":[["رأس السنة الميلادية","يوم مارتن لوثر كينغ","يوم الرؤساء","يوم الذكرى","يوم جونتينث","يوم الاستقلال (تعويضي)","يوم الاستقلال","عيد العمال","يوم كولومبوس","يوم المحاربين القدامى","عيد الشكر","عيد الميلاد","يوم جونتينث (تعويضي)","عيد الميلاد (تعويضي)","رأس السنة الميلادية (تعويضي)","يوم المحاربين القدامى (تعويضي)"],"260101.0 260119.1 260216.2 260525.3 260619.4 260703.5 260704.6 260907.7 261012.8 261111.9 261126.10 261225.11 270101.0 270118.1 270215.2 270531.3 270618.12 270619.4 270704.6 270705.5 270906.7 271011.8 271111.9 271125.10 271224.13 271225.11 271231.14 280101.0 280117.1 280221.2 280529.3 280619.4 280704.6 280904.7 281009.8 281110.15 281111.9 281123.10 281225.11"],"CA":[["رأس السنة الميلادية","الجمعة العظيمة","يوم كندا","عيد العمال","عيد الميلاد","عيد الميلاد (يوم تعويضي)","رأس السنة الميلادية (يوم تعويضي)"],"260101.0 260403.1 260701.2 260907.3 261225.4 270101.0 270326.1 270701.2 270906.3 271225.4 271227.5 280101.0 280103.6 280414.1 280701.2 280904.3 281225.4"],"AU":[["رأس السنة الميلادية","يوم أستراليا","الجمعة العظيمة","اثنين الفصح","يوم أنزاك","عيد الميلاد","يوم الصناديق"],"260101.0 260126.1 260403.2 260406.3 260425.4 261225.5 261226.6 270101.0 270126.1 270326.2 270329.3 270425.4 271225.5 271226.6 280101.0 280126.1 280414.2 280417.3 280425.4 281225.5 281226.6"]};
+const WEEKEND = {"SA": [5, 6], "AE": [0, 6], "KW": [5, 6], "QA": [5, 6], "BH": [5, 6], "OM": [5, 6], "EG": [5, 6], "JO": [5, 6], "LB": [0, 6], "IQ": [5, 6], "MA": [0, 6], "TN": [0, 6], "DZ": [5, 6], "TR": [0, 6], "ES": [0, 6], "FR": [0, 6], "DE": [0, 6], "IT": [0, 6], "NL": [0, 6], "GB": [0, 6], "SE": [0, 6], "US": [0, 6], "CA": [0, 6], "AU": [0, 6]};
+const myCC = () => (S.me && S.me.country) || 'SA';
+const _holc = {};
+function holMap(cc = myCC()) {
+  if (_holc[cc]) return _holc[cc];
+  const x = HOL_DATA[cc], m = {};
+  if (x) x[1].split(' ').forEach(t => { const [d, i] = t.split('.'); m[`20${d.slice(0, 2)}-${d.slice(2, 4)}-${d.slice(4, 6)}`] = x[0][+i]; });
+  return (_holc[cc] = m);
+}
+const holOf = d => holMap()[typeof d === 'string' ? d : dkey(d)] || null;
+const isWeekend = d => (WEEKEND[myCC()] || [5, 6]).includes(d.getDay());
+const isOff = d => isWeekend(d) || !!holOf(d);
+const addDays = (d, k) => { const x = new Date(d); x.setDate(x.getDate() + k); return x; };
+// next days off (weekend or holiday), starting `from` days ahead
+function nextOffDays(n = 2, from = 1) { const out = []; for (let k = from; out.length < n && k < 60; k++) { const d = addDays(new Date(), k); if (isOff(d)) out.push(d); } return out; }
+// next good nights: the evening before a day off
+function nextGoodNights(n = 2, from = 2) { const out = []; for (let k = from; out.length < n && k < 60; k++) { const d = addDays(new Date(), k); if (isOff(addDays(d, 1))) out.push(d); } return out; }
+// holidays within `days`, grouped into breaks with the weekend days around them
+function upcomingBreaks(days = 45) {
+  const res = []; let k = 0;
+  while (k <= days) {
+    const d = addDays(new Date(), k); const h = holOf(d);
+    if (!h) { k++; continue; }
+    let a = d, b = d; while (isOff(addDays(a, -1))) a = addDays(a, -1); while (isOff(addDays(b, 1))) b = addDays(b, 1);
+    const names = []; for (let x = new Date(a); x <= b; x = addDays(x, 1)) { const nm = holOf(x); if (nm) { const c = nm.replace(/ \((?:يوم )?(?:تعويضي|تقديري)(?: تقديري)?\)/g, '').replace(/^عطلة /, ''); if (!names.includes(c)) names.push(c); } }
+    res.push({ from: a, to: b, len: Math.round((b - a) / 864e5) + 1, names, est: /تقديري/.test(h) });
+    k = Math.round((b - new Date().setHours(0, 0, 0, 0)) / 864e5) + 1;
+  }
+  return res;
+}
+function calendarFor() { return { country: myCC(), weekend_days: (WEEKEND[myCC()] || [5, 6]).map(i => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][i]),
+  holidays: Array.from({ length: 46 }, (_, k) => addDays(new Date(), k)).filter(d => holOf(d)).map(d => ({ date: dkey(d), name: holOf(d) })) }; }
+function breakCard() {
+  const b = upcomingBreaks(45)[0]; if (!b) return '';
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const inDays = Math.round((b.from - today) / 864e5), boss = can('create_round');
+  const when = inDays <= 0 ? 'الآن' : inDays === 1 ? 'غداً' : `بعد ${n(inDays)} ${inDays <= 10 ? 'أيام' : 'يوماً'}`;
+  const span = b.len > 1 ? `${fWeekday.format(b.from)} ${fDayMonth.format(b.from)} – ${fWeekday.format(b.to)} ${fDayMonth.format(b.to)}` : `${fWeekday.format(b.from)} ${fDayMonth.format(b.from)}`;
+  return `<div class="panel breakcard"><div class="brk">${ico(b.len >= 3 ? 'plane' : 'event')}<div style="flex:1"><small>${b.len >= 3 ? `عطلة طويلة · ${n(b.len)} أيام` : 'إجازة رسمية'} · ${when}</small><b>${esc(b.names.join(' و'))}</b><small>${esc(span)}${b.est ? ' · التاريخ تقريبي' : ''}</small></div></div>
+    ${boss ? `<div class="brkbtns"><button type="button" class="qc" data-act="brk-plan" data-k="kashta" data-d="${dkey(b.from)}">🏕️ كشتة</button><button type="button" class="qc" data-act="brk-plan" data-k="restaurant" data-d="${dkey(b.from)}">🍽️ مطعم</button><button type="button" class="qc" data-act="brk-plan" data-k="cinema" data-d="${dkey(addDays(b.from, -1))}">🎬 سهرة</button></div>` : ''}</div>`;
+}
+
 function weekStrip(mode) {
   const form = mode === 'form', off = form ? S.fwk : S.wk, start = weekStart(off);
   const today = dkey(new Date()), marks = new Map(), nights = new Map();
@@ -1673,8 +1768,10 @@ function weekStrip(mode) {
     const d = new Date(start); d.setDate(start.getDate() + i);
     const k = dkey(d), past = k < today, night = nights.get(k);
     if (night) inWeek.push(night);
-    const cls = ['day', k === today && 'today', past && 'past', marks.has(k) && 'has', night && 'night', (k === sel || (form && marks.has(k))) && 'sel'].filter(Boolean).join(' ');
-    const label = `${w} ${fDayMonth.format(d)}${night ? `، سهرة ${night.title}` : marks.has(k) ? '، فيه موعد مقترح' : ''}`;
+    const hol = holOf(k), off = isWeekend(d);
+    if (hol && !form) inWeek.push({ hol, starts_at: d });
+    const cls = ['day', k === today && 'today', past && 'past', off && 'off', hol && 'hol', marks.has(k) && 'has', night && 'night', (k === sel || (form && marks.has(k))) && 'sel'].filter(Boolean).join(' ');
+    const label = `${w} ${fDayMonth.format(d)}${hol ? '، إجازة: ' + hol : off ? '، عطلة نهاية الأسبوع' : ''}${night ? `، سهرة ${night.title}` : marks.has(k) ? '، فيه موعد مقترح' : ''}`;
     const sticker = night ? `<span class="sticker" aria-hidden="true"${night.poster_url ? ` style="background-image:url(&quot;${esc(night.poster_url)}&quot;)"` : ''}>${night.poster_url ? '' : esc(night.title.trim().charAt(0))}</span>` : '<i class="dot"></i>';
     return `<button type="button" class="${cls}" data-act="${form ? 'add-slot-day' : 'pick-day'}" data-date="${k}" aria-label="${esc(label)}" ${form && past ? 'disabled' : ''}>
       <small>${w}</small><b>${fDay.format(d)}</b>${sticker}</button>`;
@@ -1684,7 +1781,7 @@ function weekStrip(mode) {
     <div class="wklabel">${name ? `${name}<small>${range}</small>` : range}</div>
     <button type="button" class="wknav${after ? ' hint' : ''}" data-act="wk" data-mode="${mode}" data-d="1" aria-label="الأسبوع التالي">‹</button></div>
     <div class="film"><div class="days">${tiles}</div></div>
-    ${!form && inWeek.length ? `<div class="wkcaption">${inWeek.map(x => `<span>${x.ic || (x.venue === 'home' ? '🛋️' : '🎟️')} ${esc(fmt(x.starts_at))}: <b>${esc(x.title)}</b></span>`).join('')}</div>` : ''}
+    ${!form && inWeek.length ? `<div class="wkcaption">${inWeek.sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at)).map(x => x.hol ? `<span>🎉 ${esc(fWeekday.format(x.starts_at))}: <b>${esc(x.hol)}</b></span>` : `<span>${x.ic || (x.venue === 'home' ? '🛋️' : '🎟️')} ${esc(fmt(x.starts_at))}: <b>${esc(x.title)}</b></span>`).join('')}</div>` : ''}
     ${form ? '<p class="muted wkhint">اضغط على يوم لإضافة موعد الساعة ٩ مساءً، ثم عدّل الوقت إن أردت.</p>' : ''}</section>`;
 }
 function refreshFormWeek() { const el = $('#fweek'); if (el) el.outerHTML = weekStrip('form'); }
@@ -1965,8 +2062,9 @@ function foodRow(v = '') {
 function roundForm(hasRound) {
   const now = new Date(), t1 = new Date(now), s = new Date(now);
   t1.setDate(t1.getDate() + 1); t1.setHours(20, 0, 0, 0);
-  s.setDate(s.getDate() + 4); s.setHours(21, 0, 0, 0);
-  const s2 = new Date(s); s2.setDate(s2.getDate() + 1);
+  const gn = S.slotHint ? [new Date(S.slotHint + 'T21:00'), addDays(new Date(S.slotHint + 'T21:00'), 1)] : nextGoodNights(2, 2);
+  s.setTime(gn[0].getTime()); s.setHours(21, 0, 0, 0);
+  const s2 = new Date(gn[1] || addDays(s, 1)); s2.setHours(21, 0, 0, 0);
   const tpls = (S.data && S.data.templates) || [];
   const pre = S.prefill || [], src = S.rrepeat;
   let slotsHtml = slotRow(toLocalInput(s)) + slotRow(toLocalInput(s2)), vdv = t1;
@@ -2195,7 +2293,7 @@ function groupsView() {
   const card = g => `<div style="position:relative"><button type="button" class="gcard" data-act="open-group" data-id="${g.id}">
       <span class="gicon">${KIND[g.kind][1]}</span><span class="gtxt"><b>${esc(g.name)}</b><small>${KIND[g.kind][0]} · ${n(g.members)} ${g.members > 10 || g.members < 3 ? 'عضو' : 'أعضاء'}${g.role === 'admin' ? ' · أنت الأدمن' : ''}</small></span>
       ${g.active ? '<span class="live">سهرة قادمة</span>' : ''}</button></div>`;
-  const fam = list.filter(g => g.kind === 'family'), fr = list.filter(g => g.kind === 'friends');
+  const fam = list.filter(g => g.kind === 'family'), fr = list.filter(g => g.kind === 'friends'), wk = list.filter(g => g.kind === 'work');
   const kind = S.gform || 'family';
   return `<header class="top"><div class="brand">${APP}</div>
       <button class="avbtn" data-act="open-profile" aria-label="حسابي">${av(me.avatar, me.name)}</button><span class="who">${esc(me.name)}</span></header>
@@ -2205,11 +2303,13 @@ function groupsView() {
     ${list.length ? '' : `<div class="panel" style="margin-top:16px"><p>أهلاً ${esc(me.name)} 👋 أنشئ مجموعة لعائلتك أو أصدقائك، أو انضم برمز دعوة.</p></div>`}
     ${fam.length ? `<h2>العائلة</h2>${fam.map(card).join('')}` : ''}
     ${fr.length ? `<h2>الأصدقاء</h2>${fr.map(card).join('')}` : ''}
+    ${wk.length ? `<h2>الزملاء</h2>${wk.map(card).join('')}` : ''}
     <h2>مجموعة جديدة</h2>
     <form class="panel" data-form="create-group">
       <div class="kindpick" role="radiogroup"><button type="button" class="opt" role="radio" aria-checked="${kind === 'family'}" data-act="gkind" data-k="family"><span>🏠</span>عائلة</button>
-        <button type="button" class="opt" role="radio" aria-checked="${kind === 'friends'}" data-act="gkind" data-k="friends"><span>🎉</span>أصدقاء</button></div>
-      <label for="gName">اسم المجموعة</label><input id="gName" name="name" maxlength="40" required placeholder="${kind === 'family' ? 'مثال: عائلة أبو أحمد' : 'مثال: شلة الخميس'}">
+        <button type="button" class="opt" role="radio" aria-checked="${kind === 'friends'}" data-act="gkind" data-k="friends"><span>🎉</span>أصدقاء</button>
+        <button type="button" class="opt" role="radio" aria-checked="${kind === 'work'}" data-act="gkind" data-k="work"><span>💼</span>زملاء</button></div>
+      <label for="gName">اسم المجموعة</label><input id="gName" name="name" maxlength="40" required placeholder="${kind === 'family' ? 'مثال: عائلة أبو أحمد' : kind === 'work' ? 'مثال: فريق التسويق' : 'مثال: شلة الخميس'}">
       <button class="btn primary block" style="margin-top:12px" type="submit">إنشاء المجموعة</button></form>
     <form class="panel" data-form="join-code"><h3>عندك رمز دعوة؟</h3>
       <div class="row" style="margin-top:8px"><input name="code" class="ltr" maxlength="8" placeholder="ABCD2345" required autocomplete="off" style="text-transform:uppercase;letter-spacing:.12em"><button class="btn" type="submit">انضمام</button></div></form>
@@ -2316,6 +2416,7 @@ function modalView() {
       <label>شخصيتك</label>
       <div class="avpick">${SINGLE_CHAR ? `<span class="avfull">${presetOf(me.avatar) ? charSvgP(presetCode(presetOf(me.avatar)), 'full', 'prof') : noCharSvg(me.name, 'full')}</span><button type="button" class="btn" style="flex:1" data-act="char-pick">${presetOf(me.avatar) ? 'تغيير شخصيتي' : '✨ اختر شخصيتك'}</button>` : isC3(me.avatar) || isC2(me.avatar) ? `<span class="avfull">${charAny(me.avatar, 'full', 'prof')}</span>` : `<span class="avmid">${av(me.avatar, me.name)}</span>`}${SINGLE_CHAR ? '' : `<button type="button" class="btn" style="flex:1" data-act="open-avatar">${isC3(me.avatar) ? '✂️ تغيير الشعر أو الوزن' : '✨ صمّم شخصيتك'}</button>`}</div>
       <div class="row" style="margin-top:14px"><button class="btn primary" style="flex:1" type="submit">حفظ</button><button type="button" class="btn" data-act="close-modal">إغلاق</button></div>
+      ${S.gid && S.data ? `<label class="tgl" style="margin-top:16px"><input type="checkbox" data-act-change="hide-busy" ${S.busy && S.busy.hide ? '' : 'checked'}><span><b>أظهر لـ«${esc(S.data.group.name)}» أني مشغول</b><small>إذا كان عندك موعد في مجموعة أخرى بنفس الوقت، يرون كلمة «مشغول» فقط، دون أي تفاصيل.</small></span></label>` : ''}
       <button type="button" class="btn block" style="margin-top:14px" data-act="open-taste">🎯 ذوقي في الأفلام</button>
       <div class="danger-zone"><button type="button" class="btn block" data-act="logout">تسجيل الخروج</button><p style="text-align:center;margin-top:10px;font-size:.82rem"><a href="privacy.html" target="_blank" rel="noopener" style="color:var(--muted)">سياسة الخصوصية</a></p>
         <button type="button" class="linkdanger" data-act="delete-account">${m.confirmDel ? 'تأكيد: احذف حسابي وكل بياناتي نهائياً' : 'حذف الحساب'}</button></div></form></div>`;
@@ -2519,7 +2620,7 @@ async function aiPlan() {
     const now = new Date(Date.now() + S.offset);
     const jwt = await token();
     const r = await fetch(`${SB_URL}/functions/v1/ai_plan`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ group: S.gid, mode: a.mode, films, now: toLocalInput(now), weekday: fWeekday.format(now) }) });
+      body: JSON.stringify({ group: S.gid, mode: a.mode, films, now: toLocalInput(now), weekday: fWeekday.format(now), calendar: calendarFor() }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.plan) throw fail(j.error || 'ai_failed');
     a.plan = j.plan; a.state = 'ok';
@@ -2672,7 +2773,7 @@ async function moodAi(reset) {
   try {
     if (reset) await grpc('mood_reset_plan', { p_day: moodDay() });
     const jwt = await token();
-    const r = await fetch(`${SB_URL}/functions/v1/mood_plan`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json' }, body: JSON.stringify({ group: S.gid, day: moodDay() }) });
+    const r = await fetch(`${SB_URL}/functions/v1/mood_plan`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json' }, body: JSON.stringify({ group: S.gid, day: moodDay(), calendar: calendarFor() }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.plan) throw fail(j.error || 'ai_failed');
     if (S.mood) S.mood.plan = j.plan;
@@ -2863,11 +2964,43 @@ function champsCard() {
   return ghead('أبطال المجموعة 🏆', '<button class="linkbtn" data-act="go" data-v="stats">الإحصائيات</button>') + `<div class="panel champs">${rows}</div>`;
 }
 
+/* ----- GO: switch between my groups, or see them all together ----- */
+function groupChips() {
+  const gs = (S.xov && S.xov.groups) || (S.me && S.me.groups) || [];
+  if (gs.length < 2) return '';
+  const tot = gs.reduce((s, g) => s + (g.todo || 0), 0);
+  return `<div class="grpchips" role="tablist" aria-label="مجموعاتي">
+    <button type="button" role="tab" class="grpchip${S.allMode ? ' on' : ''}" aria-selected="${!!S.allMode}" data-act="all-mode">الكل${tot ? `<i>${n(tot)}</i>` : ''}</button>
+    ${gs.map(g => `<button type="button" role="tab" class="grpchip${!S.allMode && g.id === S.gid ? ' on' : ''}" aria-selected="${!S.allMode && g.id === S.gid}" data-act="pick-group" data-id="${g.id}">${KIND[g.kind] ? KIND[g.kind][1] : ''} ${esc(g.name)}${g.todo ? `<i>${n(g.todo)}</i>` : ''}</button>`).join('')}</div>`;
+}
+function allView() {
+  const ov = S.xov;
+  if (!ov) return groupChips() + `<div class="panel">${gSkel(3)}</div>`;
+  const now = Date.now() + S.offset;
+  const ev = (ov.events || []).filter(e => new Date(e.at).getTime() > now - 3 * 36e5);
+  const clashIds = new Set();
+  ev.forEach((a, i) => ev.forEach((b, j) => { if (i < j && a.g !== b.g && Math.abs(new Date(a.at) - new Date(b.at)) < 3 * 36e5) { clashIds.add(a.id); clashIds.add(b.id); } }));
+  const kic = e => e.k === 'round' ? '🎬' : kindOf(e.kind).ic;
+  const evs = ev.length ? ev.slice(0, 12).map(e => `<button type="button" class="grow${clashIds.has(e.id) ? ' clashrow' : ''}" data-act="ov-open" data-g="${e.g}" data-k="${e.k}" data-id="${e.id}">
+      <span class="gic">${kic(e)}</span><span class="gtx"><b>${esc(e.title)}</b><small>${esc(fmt(e.at))}${e.decided ? '' : ' · لم يُحسم'}</small>${clashIds.has(e.id) ? '<small class="clash">⚠️ يتعارض مع موعد في مجموعة أخرى</small>' : ''}</span>${gTag(e.g)}</button>`).join('')
+    : '<p class="gempty">لا مواعيد قادمة انضممت لها.</p>';
+  const todoTxt = x => x.t === 'vote' || x.t === 'rvote' ? [`صوّت على «${x.title}»`, '🗳️'] : x.t === 'bring' ? [`أحضر ${x.item}`, '🧺'] : x.t === 'task' ? [x.item, '✅'] : x.t === 'book' ? [`احجز «${x.title}»`, '📞'] : x.t === 'pay' ? [`حوّل ${money(x.amount, x.cur)} لـ ${x.who}`, '💸'] : [x.title, '•'];
+  const td = (ov.todo || []).length ? ov.todo.slice(0, 10).map(x => { const [tt, ic] = todoTxt(x); return `<button type="button" class="grow" data-act="ov-open" data-g="${x.g}" data-k="${x.t === 'rvote' ? 'round' : 'outing'}" data-id="${x.id}"><span class="gic">${ic}</span><span class="gtx"><b>${esc(tt)}</b>${x.until ? `<small>يُغلق ${esc(ago(x.until))}</small>` : ''}</span>${gTag(x.g)}</button>`; }).join('')
+    : '<p class="gempty">لا شيء مطلوب منك في أي مجموعة 🎉</p>';
+  const mo = (ov.money || []).length ? `<div class="panel glist">${ov.money.map(m => `<div class="grow static"><span class="gic">💰</span><span class="gtx"><b>${esc(gName(m.g))}</b><small>${+m.owed ? `لك ${money(m.owed, m.cur)}` : ''}${+m.owed && +m.owe ? ' · ' : ''}${+m.owe ? `عليك ${money(m.owe, m.cur)}` : ''}</small></span></div>`).join('')}<p class="muted" style="font-size:.75rem;padding:8px 4px 0">يظهر لك وحدك، وكل مجموعة تُسوّى حساباتها داخلها.</p></div>` : '';
+  return groupChips()
+    + `<h2>مواعيدي في كل المجموعات</h2><div class="panel glist">${evs}</div>`
+    + `<h2>مطلوب مني${(ov.todo || []).length ? ` <span class="gcount">${n(ov.todo.length)}</span>` : ''}</h2><div class="panel glist">${td}</div>`
+    + (mo ? `<h2>فلوسي</h2>${mo}` : '')
+    + `<p class="muted" style="font-size:.78rem;margin:14px 4px 0">هذه الصفحة لك وحدك. لا ترى أي مجموعة شيئاً عن مجموعاتك الأخرى، إلا أنك «مشغول» في وقت ما إن سمحت بذلك.</p>`;
+}
+
 function hubView(d) {
+  if (S.allMode) return allView();
   const nudge = !S.taste && !S.tasteDismissed ? `<button type="button" class="tastebar" style="margin-top:14px" data-act="open-taste"><span>🎯</span><span><b>أخبرنا بذوقك في الأفلام</b><small>أسئلة سريعة بالضغط فقط: تايتنك؟ الفيل الأزرق؟</small></span><span>←</span></button>` : '';
   const cards = upcomingCards(d), boss = can('create_round');
   const avNudge = !presetOf(S.me && S.me.avatar) ? `<button type="button" class="tastebar avnudge" style="margin-top:14px" data-act="char-pick"><span class="avmini">${noCharSvg((S.me && S.me.name) || '')}</span><span><b>اختر شخصيتك</b><small>شخصية واحدة لك في المجموعة</small></span><span>←</span></button>` : '';
-  return weekStrip('home') + quickCreate() + avNudge + nudge
+  return groupChips() + weekStrip('home') + quickCreate() + breakCard() + avNudge + nudge
     + moodCard() + aiCard() + todoCard(d) + countdownCard(d) + ratingCard(d) + boardView(d)
     + `<div id="polls">${pollsCard()}</div>` + feedCard()
     + `<h2>القادم</h2>${cards.length ? `<div class="upcs">${cards.join('')}</div>` : `<div class="panel"><p class="gempty">${boss ? 'لا شيء قادم بعد. ابدأ من «إنشاء سريع» في الأعلى.' : 'لا شيء قادم بعد.'}</p></div>`}`
@@ -2924,17 +3057,67 @@ function quizzesView(d) {
 }
 const backTo = kind => isQuiz(kind) ? `<button class="linkbtn" style="margin-top:14px" data-act="go" data-v="quizzes">→ الكويزات</button>` : `<button class="linkbtn" style="margin-top:14px" data-act="go" data-v="outings">→ الطلعات</button>`;
 
+/* ----- restaurants: who pays (English / Korean / Gulf) ----- */
+const PAYM = {
+  en: ['إنجليزي', 'كل واحد يدفع عن نفسه، والميزانية الموحّدة = أقل ميزانية', 'money'],
+  kr: ['كوري', 'كل واحد يدفع ما طلبه بالضبط، بلا ميزانية موحّدة', 'plate'],
+  gulf: ['خليجي', 'واحد يعزم الكل، والبقية لا يدفعون شيئاً', 'trophy']
+};
+function payPick(sel = 'en', hc = 4) {
+  return `<label>نظام الدفع</label><div class="paym" role="radiogroup">${Object.entries(PAYM).map(([k, [l, d, ic]]) => `<label class="paymb"><input type="radio" name="paym" value="${k}" ${k === sel ? 'checked' : ''}>${ico(ic)}<b>${l}</b><small>${d}</small></label>`).join('')}</div>
+    <label for="ofH">كم شخص سيذهب؟</label><input id="ofH" name="hc" type="number" inputmode="numeric" min="1" max="50" value="${hc}" required style="max-width:120px">
+    <p class="muted" style="font-size:.8rem;margin-top:6px">حين يكتمل العدد يقترح التطبيق مطعماً من القائمة يناسب الميزانية ويفضّله الأكثر.</p>`;
+}
+function payCard(o) {
+  const p = o.pay || {}, d = S.data, org = p.can_setup, cur = o.currency, cnt = p.count || 0, hc = p.headcount;
+  if (!p.mode) return org ? `<h2>نظام الدفع 💳</h2><form class="panel" data-form="opay-setup">${payPick('en', 4)}<button class="btn primary block" style="margin-top:14px" type="submit">اعتماد</button></form>` : '';
+  const [ml, md, mic] = PAYM[p.mode];
+  const prog = hc ? `<div class="payprog"><i style="width:${Math.min(100, Math.round(cnt * 100 / hc))}%"></i></div><small class="muted">${p.mode === 'gulf' ? 'الحضور' : 'أدخلوا ميزانيتهم'}: ${n(cnt)} من ${n(hc)}</small>` : '';
+  let mine = '';
+  if (p.mode === 'gulf') {
+    mine = p.host ? (p.host_mine
+      ? `<div class="payhost">${ico('trophy')}<div><b>أنت العازم 👑</b><small>ميزانية البقية صفر تلقائياً</small></div></div>
+         <form data-form="opay-budget" class="row" style="margin-top:10px"><input name="amount" type="number" inputmode="decimal" min="1" step="1" placeholder="ميزانية العزيمة كلها" value="${p.host_budget != null ? esc(p.host_budget) : ''}" required style="flex:1"><button class="btn small primary" type="submit">حفظ</button></form>
+         ${p.budget != null ? `<p class="muted" style="font-size:.8rem;margin-top:6px">تقريباً ${money(p.budget, cur)} للشخص</p>` : ''}
+         <button type="button" class="linkdanger" data-act="opay" data-a="unhost">تراجع عن العزيمة</button>`
+      : `<div class="payhost">${av(p.host.a, p.host.n)}<div><b>${esc(p.host.n)} عازمكم 👑</b><small>ميزانيتك: ${money(0, cur)} · لا تدفع شيئاً</small></div></div>`)
+      : `<p class="muted" style="margin:0 0 10px">لم يتكفّل أحد بالعزيمة بعد. أول من يضغط يصبح العازم، وتصبح ميزانية البقية صفراً.</p><button type="button" class="btn primary block" data-act="opay" data-a="host">أنا عازمكم 👑</button>`;
+  } else {
+    const myB = p.my_budget, forced = p.mode === 'en' && myB != null && p.budget != null && +p.budget < +myB;
+    mine = `<form data-form="opay-budget" class="row"><input name="amount" type="number" inputmode="decimal" min="1" step="1" placeholder="ميزانيتك للشخص" value="${myB != null ? esc(myB) : ''}" required style="flex:1"><button class="btn small primary" type="submit">${myB != null ? 'تحديث' : 'حفظ'}</button></form>
+      ${p.mode === 'en' && p.budget != null ? `<div class="paybud"><span>الميزانية الموحّدة</span><b>${money(p.budget, cur)}</b></div>${forced ? `<p class="muted" style="font-size:.8rem;margin-top:4px">تعدّلت ميزانيتك تلقائياً من ${money(myB, cur)} إلى ${money(p.budget, cur)} لأنها أقل ميزانية في المجموعة.</p>` : ''}` : ''}
+      ${p.mode === 'kr' && p.budget != null ? `<p class="muted" style="font-size:.8rem;margin-top:6px">متوسط ميزانيات المجموعة ${money(p.budget, cur)}، وكل واحد يدفع طلبه فقط.</p>` : ''}`;
+  }
+  let sug = '';
+  if (p.complete) {
+    const sp = o.places.find(x => x.id === p.suggest);
+    sug = sp ? `<div class="paysug">${ico('target')}<div style="flex:1"><small>اقتراح ونسة · ضمن الميزانية ومفضّل من الأكثر</small><b>${esc(sp.name)}</b><small>${money(priceOf(o, sp.id), cur)} للشخص تقريباً · ${n(sp.votes)} صوت</small></div>${o.phase === 'voting' && S.odraft.place !== sp.id ? `<button type="button" class="btn small primary" data-act="opick-place" data-id="${sp.id}">اختره</button>` : ''}</div>`
+      : `<div class="paysug none">${ico('question')}<div><b>لا يوجد مطعم ضمن الميزانية</b><small>أضيفوا مطعماً بسعر أقل من ${p.budget != null ? money(p.budget, cur) : 'الميزانية'} للشخص.</small></div></div>`;
+  }
+  return `<h2>نظام الدفع 💳</h2><div class="panel paycard"><div class="paymode">${ico(mic)}<div style="flex:1"><b>النظام ${ml}</b><small>${md}</small></div>
+      ${org && o.phase === 'voting' ? `<select data-act-change="opay-mode" aria-label="تغيير النظام">${Object.entries(PAYM).map(([k, [l]]) => `<option value="${k}" ${k === p.mode ? 'selected' : ''}>${l}</option>`).join('')}</select>` : ''}</div>
+    ${prog}<div style="margin-top:12px">${mine}</div>${sug}</div>`;
+}
+const priceOf = (o, id) => { const x = o.pay && o.pay.prices && o.pay.prices[id]; return x ? x.price : null; };
+function addPlaceForm(o) {
+  return `<form data-form="oadd-place" class="panel addplace"><b>أضف مطعماً للقائمة</b>
+    <div class="row" style="margin-top:8px"><select name="pt" aria-label="نوع المطعم" style="flex:0 0 112px">${ptypesFor('restaurant').map(k => `<option value="${k}">${PTYPES[k][1]} ${PTYPES[k][0]}</option>`).join('')}</select><input name="pn" maxlength="80" placeholder="اسم المطعم" required style="flex:1"></div>
+    <div class="row" style="margin-top:8px"><input name="pr" type="number" inputmode="decimal" min="1" step="1" placeholder="سعر الشخص تقريباً" style="flex:1"><input name="pm" class="ltr" inputmode="url" placeholder="رابط الخريطة (اختياري)" style="flex:1.4"></div>
+    <button class="btn block" style="margin-top:10px" type="submit">إضافة</button></form>`;
+}
+
 /* ----- create outing ----- */
 function oPlaceRow(p = {}, kind = S.newKind) {
   return `<div class="oprow"><div class="row"><select name="pt" aria-label="نوع المكان" style="flex:0 0 112px">${ptypesFor(kind).map(k => [k, PTYPES[k]]).map(([k, v]) => `<option value="${k}" ${p.ptype === k ? 'selected' : ''}>${v[1]} ${v[0]}</option>`).join('')}</select>
     <input name="pn" placeholder="${isRest(kind) ? 'اسم المطعم' : 'اسم المكان'}" maxlength="80" value="${esc(p.name || '')}" style="flex:1"><button type="button" class="x" data-act="rm-orow" aria-label="حذف">✕</button></div>
-    <input name="pm" class="ltr" inputmode="url" placeholder="رابط الخريطة (اختياري) https://maps…" value="${esc(p.map_url || '')}"></div>`;
+    ${isRest(kind) ? `<div class="row"><input name="pr" type="number" inputmode="decimal" min="1" step="1" placeholder="سعر الشخص تقريباً" value="${esc(p.price || '')}" style="flex:1"><input name="pm" class="ltr" inputmode="url" placeholder="رابط الخريطة (اختياري)" value="${esc(p.map_url || '')}" style="flex:1.4"></div>` : `<input name="pm" class="ltr" inputmode="url" placeholder="رابط الخريطة (اختياري) https://maps…" value="${esc(p.map_url || '')}">`}</div>`;
 }
 function newOutingView() {
   const kind = S.newKind || 'kashta', k = kindOf(kind), rest = isRest(kind), quiz = isQuiz(kind), noBring = rest || quiz, src = S.orepeat && S.orepeat.kind === kind ? S.orepeat : null;
   const t1 = new Date(); t1.setDate(t1.getDate() + 1); t1.setHours(20, 0, 0, 0);
-  const s = new Date(); s.setDate(s.getDate() + ((5 - s.getDay() + 7) % 7 || 7)); s.setHours(rest ? 21 : 16, 0, 0, 0);
-  const s2 = new Date(s); s2.setDate(s2.getDate() + 1);
+  const od = S.slotHint ? [new Date(S.slotHint + 'T12:00'), addDays(new Date(S.slotHint + 'T12:00'), 1)] : rest ? nextGoodNights(2, 1) : nextOffDays(2, 1);
+  const s = new Date(od[0]); s.setHours(rest ? 21 : 16, 0, 0, 0);
+  const s2 = new Date(od[1] || addDays(s, 1)); s2.setHours(rest ? 21 : 16, 0, 0, 0);
   const cur = src && src.currency ? src.currency : (S.me && { SA: 'SAR', AE: 'AED', KW: 'KWD', QA: 'QAR', BH: 'BHD', OM: 'OMR', ES: 'EUR', FR: 'EUR', DE: 'EUR', IT: 'EUR', NL: 'EUR', US: 'USD' }[S.me.country]) || 'SAR';
   let slotsHtml = slotRow(toLocalInput(s)) + slotRow(toLocalInput(s2)), vd = t1;
   if (src) {
@@ -2951,7 +3134,8 @@ function newOutingView() {
     <form class="panel" data-form="create-outing" style="margin-top:12px">
       <label for="ofT">العنوان</label><input id="ofT" name="title" maxlength="60" required value="${esc(src ? src.title : S.newTitle || (rest ? 'عشاء المطعم' : quiz ? 'ليلة كويز' : k.name + ' الويكند'))}">
       <label for="ofN">${quiz ? 'الشروط (اختياري)' : 'ملاحظة (اختياري)'}</label><input id="ofN" name="note" maxlength="300" value="${esc(src && src.note || '')}" placeholder="${quiz ? 'مثال: فرق من شخصين، والخاسر يعزم الفائز' : rest ? 'مثال: نلبس رسمي، والحجز لـ ٨ أشخاص' : 'مثال: نجتمع عند بيت أبو أحمد الساعة ٣'}">
-      <label>${rest ? 'المطاعم المقترحة للتصويت' : quiz ? 'أين؟ أونلاين أو مكان التجمّع' : 'الأماكن المقترحة للتصويت'}</label><div id="oplaces">${places}</div>
+      ${rest ? payPick(src && src.pay_mode || 'en', src && src.headcount || 4) : ''}
+      <label>${rest ? 'المطاعم المقترحة (ويضيف الأعضاء غيرها)' : quiz ? 'أين؟ أونلاين أو مكان التجمّع' : 'الأماكن المقترحة للتصويت'}</label><div id="oplaces">${places}</div>
       <button type="button" class="btn small" data-act="add-oplace">+ ${rest ? 'مطعم' : 'مكان'}</button>
       <label>المواعيد المقترحة</label><div id="oslots">${slotsHtml}</div>
       <button type="button" class="btn small" data-act="add-oslot">+ موعد</button>
@@ -3014,14 +3198,15 @@ function outingView() {
       ${o.phase === 'cancelled' ? '' : `<div class="hclock"><small>${o.phase === 'voting' ? 'يُغلق التصويت' : 'الموعد'}</small><b id="oclock"></b></div>`}</div></section>
     ${rest || quiz ? '' : weatherCard()}
     ${wp && wp.map_url ? `<a class="btn block" style="margin-top:12px;text-decoration:none" href="${esc(wp.map_url)}" target="_blank" rel="noopener">📍 افتح الموقع في الخرائط</a>` : ''}`;
-  let body = '';
+  let body = rest && o.phase !== 'cancelled' ? payCard(o) : '';
   if (o.phase === 'voting') {
     const changed = !o.my_vote || o.my_vote.place_id !== dr.place || o.my_vote.slot_id !== dr.slot;
     body += `<h2>وين نروح؟</h2><div class="oplaces">${o.places.map(p => { const t = PTYPES[p.ptype]; return `<div class="oplace" role="radio" tabindex="0" aria-checked="${dr.place === p.id}" data-act="opick-place" data-id="${p.id}" style="--tint:${t[2]}">
-        <span class="opic">${t[1]}</span><span class="optx"><b>${esc(p.name)}</b><small>${t[0]}${p.map_url ? ` · <a href="${esc(p.map_url)}" target="_blank" rel="noopener" data-stop="1">الخريطة</a>` : ''}</small>${faces(p.voters)}</span>
+        <span class="opic">${t[1]}</span><span class="optx"><b>${esc(p.name)}</b><small>${t[0]}${rest && priceOf(o, p.id) ? ` · ${money(priceOf(o, p.id), o.currency)} للشخص${o.pay && o.pay.budget != null && o.pay.mode !== 'kr' ? (+priceOf(o, p.id) <= +o.pay.budget ? ' ✓' : ' · فوق الميزانية') : ''}` : ''}${p.map_url ? ` · <a href="${esc(p.map_url)}" target="_blank" rel="noopener" data-stop="1">الخريطة</a>` : ''}</small>${faces(p.voters)}</span>
         <span class="opv"><b>${n(p.votes)}</b><small>صوت</small></span></div>`; }).join('')}</div>
+      ${rest ? addPlaceForm(o) : ''}
       <h2>ومتى؟</h2><div class="slotgrid">${o.slots.map(s => { const dt = new Date(s.starts_at); return `<div class="ticket noposter" role="radio" tabindex="0" aria-checked="${dr.slot === s.id}" data-act="opick-slot" data-id="${s.id}">
-        <div class="tmain"><div class="ttitle"><i class="tick"></i>${esc(fWeekday.format(dt))} ${esc(fDayMonth.format(dt))}</div><div class="sub">الساعة ${esc(fTime.format(dt))}</div>${faces(s.voters)}</div>
+        <div class="tmain"><div class="ttitle"><i class="tick"></i>${esc(fWeekday.format(dt))} ${esc(fDayMonth.format(dt))}</div><div class="sub">الساعة ${esc(fTime.format(dt))}</div>${clashLine(s.id, s.starts_at)}${faces(s.voters)}</div>
         <div class="stub"><b>${n(s.votes)}</b><small>صوت</small></div></div>`; }).join('')}</div>
       ${going ? `<button type="button" class="linkdanger" data-act="owithdraw">${S.confirmOwd ? 'تأكيد: لن أحضر' : 'لن أستطيع الحضور'}</button>` : ''}
       <div class="dock"><button class="btn primary block" data-act="ovote" ${dr.place && dr.slot && changed && !d.member.paused ? '' : 'disabled'}>${!o.my_vote ? 'أنا معكم ✓' : changed ? 'تحديث اختياري' : 'تم تسجيل حضورك'}</button></div>`;
@@ -3061,13 +3246,14 @@ function outingView() {
     // expenses
     const myBal = o.settle.filter(s => s.from.id === d.member.id || s.to.id === d.member.id);
     body += `<h2>${rest ? 'الفاتورة 🧾' : 'التكاليف 💰'}</h2><div class="panel">
-      <div class="tiles mt" style="margin:0 0 12px"><div class="tile"><b>${money(o.total, o.currency)}</b><span>المجموع</span></div><div class="tile"><b>${o.share != null ? money(o.share, o.currency) : '—'}</b><span>نصيب كل شخص</span></div></div>
+      <div class="tiles mt" style="margin:0 0 12px"><div class="tile"><b>${money(o.total, o.currency)}</b><span>المجموع</span></div><div class="tile"><b>${o.share != null ? money(o.share, o.currency) : '—'}</b><span>${rest && o.pay && (o.pay.mode === 'kr' || o.pay.mode === 'gulf') ? 'نصيبك' : 'نصيب كل شخص'}</span></div></div>
+      ${rest && o.pay && o.pay.mode === 'kr' && going ? `<form data-form="opay-order" class="row" style="margin:0 0 12px"><input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="كم كان طلبك؟" value="${o.pay.my_order != null ? esc(o.pay.my_order) : ''}" style="flex:1"><button class="btn small" type="submit">${o.pay.my_order != null ? 'تحديث طلبي' : 'سجّل طلبي'}</button></form>` : ''}
       ${myBal.length ? myBal.map(s => s.from.id === d.member.id ? `<div class="settle out">ادفع لـ <b>${esc(s.to.n)}</b> <span>${money(s.amount, o.currency)}</span></div>` : `<div class="settle in"><b>${esc(s.from.n)}</b> يدفع لك <span>${money(s.amount, o.currency)}</span></div>`).join('')
         : o.total > 0 && going ? '<p class="muted">حسابك مسوّى ✓</p>' : ''}
       ${o.expenses.length ? `<details style="margin-top:10px"><summary class="muted">كل المصاريف (${n(o.expenses.length)})</summary>${o.expenses.map(e => `<div class="bring"><div class="bt"><b>${esc(e.title)}</b><small>دفعها ${esc(e.payer.n)}</small></div><b>${money(e.amount, o.currency)}</b>
         ${e.mine || org ? `<button type="button" class="x" data-act="odel-exp" data-id="${e.id}" aria-label="حذف">✕</button>` : ''}</div>`).join('')}</details>` : ''}
       ${going ? `<form data-form="oadd-exp" style="margin-top:12px"><b>دفعت شيئاً؟</b><div class="row" style="margin-top:8px"><input name="title" maxlength="60" placeholder="${rest ? 'مثال: الفاتورة' : 'مثال: فحم وحطب'}" required style="flex:1"><input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="المبلغ" required style="flex:0 0 96px"></div>
-        <button class="btn block" style="margin-top:10px" type="submit">تسجيل</button></form><p class="muted" style="font-size:.8rem;margin-top:6px">تُقسم التكاليف بالتساوي على الحاضرين، ويحسب التطبيق من يدفع لمن بأقل عدد تحويلات.</p>` : ''}</div>`;
+        <button class="btn block" style="margin-top:10px" type="submit">تسجيل</button></form><p class="muted" style="font-size:.8rem;margin-top:6px">${rest && o.pay && o.pay.mode === 'gulf' ? 'العزيمة على العازم: يدفع الفاتورة كاملة، ومن دفع شيئاً يسترده منه.' : rest && o.pay && o.pay.mode === 'kr' ? 'كل واحد يدفع طلبه: سجّلوا طلباتكم، وتوزّع الفاتورة (مع الضريبة والخدمة) بنسبة كل طلب.' : 'تُقسم التكاليف بالتساوي على الحاضرين'}، ويحسب التطبيق من يدفع لمن بأقل عدد تحويلات.</p>` : ''}</div>`;
     // tasks
     if (o.tasks.length || org) body += `<h2>المهام</h2><div class="panel">${o.tasks.map(t => `<div class="task${t.done ? ' done' : ''}">
         <button type="button" class="check" role="checkbox" aria-checked="${t.done}" data-act="otoggle-task" data-id="${t.id}" ${t.mine || org ? '' : 'disabled'}>${t.done ? '✓' : ''}</button>
@@ -3700,6 +3886,12 @@ const acts = {
     if (v === 'outings' || v === 'quizzes') loadOutings().then(() => { if (S.view === v) render(); });
   },
   csub: t => { S.csub = t.dataset.t; render(); if (S.csub !== 'night') ensureTab(); if (S.csub === 'suggest') loadRecs(); },
+  'all-mode': () => { S.allMode = true; S.view = 'home'; loadOverview(); render(); window.scrollTo(0, 0); },
+  'pick-group': t => { S.allMode = false; if (t.dataset.id === S.gid) { render(); return; } return guard(() => openGroup(t.dataset.id)); },
+  'ov-open': t => guard(async () => { const { g, k, id } = t.dataset; S.allMode = false;
+    if (g !== S.gid) await openGroup(g);
+    if (k === 'round') { S.view = 'cinema'; render(); window.scrollTo(0, 0); } else { await openOuting(id); } }),
+  'hide-busy': t => guard(async () => { await grpc('set_hide_busy', { p_hide: !t.checked }); await loadBusy(); toast(t.checked ? 'ستظهر «مشغول» لهذه المجموعة' : 'أُخفي انشغالك عن هذه المجموعة'); }),
   'open-outing': t => { const o = (S.outings || []).find(x => x.id === t.dataset.id); if (o) S.newKind = o.kind; return guard(() => openOuting(t.dataset.id)); },
   'new-outing': t => { S.newKind = t.dataset.k; S.orepeat = null; S.newTitle = null; S.view = 'outing-new'; render(); window.scrollTo(0, 0); },
   'add-oplace': () => $('#oplaces').insertAdjacentHTML('beforeend', oPlaceRow({ ptype: isRest(S.newKind) ? 'r_arabic' : 'other' })),
@@ -3898,6 +4090,10 @@ const acts = {
       slots: (d.slots || []).map(x => x.starts_at), foods: (d.food || []).map(x => x.title), freq: rp ? rp.freq : '' };
     S.showForm = true; S.fwk = 0; render(); const f = $('form[data-form=create-round]'); if (f) f.scrollIntoView({ behavior: 'smooth' }); },
   'o-again': () => { const o = S.outing, rp = repeatOf(o.id); S.orepeat = { ...o, freq: rp ? rp.freq : '' }; S.newKind = o.kind; S.view = 'outing-new'; render(); window.scrollTo(0, 0); },
+  'brk-plan': t => { S.slotHint = t.dataset.d; const k = t.dataset.k;
+    if (k === 'cinema') { S.view = 'admin'; S.showForm = true; S.fwk = 0; S.rrepeat = null; render(); S.slotHint = null; window.scrollTo(0, 0); return; }
+    S.newKind = k; S.orepeat = null; S.newTitle = null; S.view = 'outing-new'; render(); S.slotHint = null; window.scrollTo(0, 0); },
+  opay: t => guard(async () => { await grpc('outing_pay', { p_outing: S.oid, p_action: t.dataset.a }); await loadOuting(); render(); if (t.dataset.a === 'host') toast('أنت العازم 👑 حدّد الميزانية'); }),
   obook: t => guard(async () => { await grpc('outing_booking', { p_outing: S.oid, p_action: t.dataset.a }); await loadOuting(); render(); if (t.dataset.a === 'claim') toast('شكراً! أكّد بعد ما تحجز 📞'); }),
   wk: t => { const dl = +t.dataset.d; if (t.dataset.mode === 'form') { S.fwk += dl; refreshFormWeek(); } else { S.wk += dl; render(); } },
   'pick-day': t => {
@@ -4007,7 +4203,14 @@ const forms = {
     if (!slots.length) throw fail('need_one_slot');
     const items = f.elements.extra ? [...f.querySelectorAll('#opreset .gchip[aria-pressed=true]')].map(b => b.textContent.trim()).concat(val(f, 'extra').split(/[,،]/).map(x => x.trim()).filter(Boolean)) : [];
     const freq = (f.querySelector('[name=rep]:checked') || {}).value || '';
+    const prices = [...f.querySelectorAll('#oplaces .oprow')].filter(r => r.querySelector('[name=pn]').value.trim()).map(r => { const x = r.querySelector('[name=pr]'); return x && +x.value > 0 ? +x.value : null; });
+    const paym = (f.querySelector('[name=paym]:checked') || {}).value, hc = f.elements.hc ? +f.elements.hc.value : null;
     const id = await grpc('create_outing', { p_kind: S.newKind || 'kashta', p_title: val(f, 'title'), p_note: val(f, 'note'), p_deadline: new Date(val(f, 'vd')).toISOString(), p_places: places, p_slots: slots, p_items: items, p_currency: val(f, 'cur') });
+    if (paym) {
+      await grpc('outing_pay', { p_outing: id, p_action: 'setup', p_mode: paym, p_headcount: hc || null });
+      if (prices.some(Boolean)) { const oo = await grpc('get_outing', { p_outing: id });
+        for (const [i, pl] of oo.places.entries()) if (prices[i]) await grpc('outing_place', { p_outing: id, p_action: 'price', p_place: pl.id, p_price: prices[i] }); }
+    }
     if (freq) await grpc('set_repeat', { p_kind: 'outing', p_src: id, p_freq: freq });
     S.orepeat = null; await loadRepeats(true); await loadOutings(); await openOuting(id); toast(freq ? 'فُتح التصويت · تتكرر ' + FREQ_TXT[freq] + ' 🔁' : 'فُتح التصويت 🎉');
   }),
@@ -4015,6 +4218,10 @@ const forms = {
   'ocar-offer': f => guard(async () => { await grpc('outing_car', { p_outing: S.oid, p_action: 'offer', p_seats: +val(f, 'seats'), p_depart: val(f, 'depart') }); await loadOuting(); render(); toast('عرضت سيارتك 🚗'); }),
   'oadd-exp': f => guard(async () => { await grpc('outing_expense', { p_outing: S.oid, p_action: 'add', p_title: val(f, 'title'), p_amount: +val(f, 'amount') }); await loadOuting(); render(); toast('سُجّل المبلغ'); }),
   'oadd-task': f => guard(async () => { await grpc('outing_task', { p_outing: S.oid, p_action: 'add', p_title: val(f, 'title'), p_assignee: val(f, 'who') || null }); await loadOuting(); render(); }),
+  'opay-setup': f => guard(async () => { await grpc('outing_pay', { p_outing: S.oid, p_action: 'setup', p_mode: (f.querySelector('[name=paym]:checked') || {}).value, p_headcount: +f.elements.hc.value || null }); await loadOuting(); render(); toast('اعتُمد نظام الدفع'); }),
+  'opay-budget': f => guard(async () => { await grpc('outing_pay', { p_outing: S.oid, p_action: 'budget', p_amount: +val(f, 'amount') }); await loadOuting(); render(); toast('حُفظت الميزانية'); }),
+  'opay-order': f => guard(async () => { const a = val(f, 'amount'); await grpc('outing_pay', { p_outing: S.oid, p_action: 'order', p_amount: a ? +a : null }); await loadOuting(); render(); toast('سُجّل طلبك'); }),
+  'oadd-place': f => guard(async () => { const url = val(f, 'pm').trim(); await grpc('outing_place', { p_outing: S.oid, p_action: 'add', p_name: val(f, 'pn'), p_ptype: val(f, 'pt'), p_price: +val(f, 'pr') || null, p_map_url: url || null }); await loadOuting(); render(); toast('أُضيف المطعم'); }),
   'obook-done': f => guard(async () => { await grpc('outing_booking', { p_outing: S.oid, p_action: 'done', p_note: val(f, 'note') }); await loadOuting(); render(); toast('تم تأكيد الحجز ✅'); }),
   'poll-create': f => guard(async () => {
     const opts = [...f.querySelectorAll('[name=o]')].map(x => x.value.trim()).filter(Boolean);
@@ -4101,6 +4308,8 @@ document.addEventListener('change', e => {
   if (i.id === 'moodMin') { guard(async () => { await grpc('set_mood_min', { p_min: +i.value }); await loadMood(); render(); toast('حُفظ الحد الأدنى'); }); return; }
   if (i.id === 'repSel') { guard(async () => { await grpc('set_repeat', { p_kind: i.dataset.kind, p_src: i.dataset.id, p_freq: i.value || 'off' }); await loadRepeats(true); render(); toast(i.value ? 'تتكرر ' + FREQ_TXT[i.value] + ' 🔁' : 'أُوقف التكرار'); }); return; }
   if (i.id === 'seatFor') { S.seatFor = i.value; render(); if (i.value) toast('اضغط الآن على المقعد'); return; }
+  if (i.dataset.actChange === 'hide-busy') { acts['hide-busy'](i); return; }
+  if (i.dataset.actChange === 'opay-mode') { guard(async () => { await grpc('outing_pay', { p_outing: S.oid, p_action: 'setup', p_mode: i.value, p_headcount: (S.outing.pay || {}).headcount || null }); await loadOuting(); render(); toast('تغيّر نظام الدفع'); }); return; }
   if (i.matches('input[name=sl]')) { refreshFormWeek(); return; }
   if (i.matches('input[name=stimg]')) {
     const file = i.files[0]; if (!file) return;
