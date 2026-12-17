@@ -1238,6 +1238,17 @@ img.poster,.mv img{filter:none}
 .gopop .recrow>*{flex:1 1 30%;min-width:0}
 .gopop img,.gopop svg,.gopop .seatwrap{max-width:100%}
 .gopop .seatwrap{overflow:visible}
+/* «ذوقي» page: one card per kind of taste */
+.tpg h3{margin:4px 0 2px;font-size:1.25rem}.tpg .tsub{color:#6b6b74;font-size:.8rem;font-weight:700;margin:0 0 12px}
+.tbar{height:8px;border-radius:4px;background:#ececf0;overflow:hidden;margin:0 0 14px}.tbar i{display:block;height:100%;background:#121212;border-radius:4px}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow-y:auto;max-height:62dvh;padding:2px 2px 6px}
+.tcard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:118px;padding:12px;border:2.5px solid #121212;border-radius:18px;background:#fff;font:inherit;text-align:start;color:#131316;cursor:pointer;box-shadow:3px 4px 0 #121212}
+.tcard.todo{border-style:dashed;border-color:#b9b9c2;box-shadow:none}
+.tcard .ico{width:30px;height:30px}
+.tcard b{font-size:.86rem;font-weight:900}
+.tcard .tch{display:flex;flex-wrap:wrap;gap:4px}.tcard .tch span{font-size:.64rem;font-weight:800;padding:2px 7px;border-radius:9px;background:#f1f1f4}
+.tcard .tgo{margin-top:auto;font-size:.68rem;font-weight:900;padding:4px 10px;border-radius:12px;background:#121212;color:#fff}
+.tcard .tedit{margin-top:auto;font-size:.64rem;font-weight:800;color:#8b8b94}
 .ppnew{margin-top:10px}
 /* the bubbles around the character */
 .menuscrim{position:fixed;inset:0;z-index:38;background:color-mix(in srgb,var(--velvet) 55%,transparent);animation:fadein .2s}
@@ -2810,6 +2821,8 @@ function modalView() {
   if (m.type === 'taste') return tasteModal(m);
   if (m.type === 'quiz') return quizModal(m);
   if (m.type === 'fquiz') return fquizModal(m);
+  if (m.type === 'tastes') return tastesModal();
+  if (m.type === 'tq') return tqModal(m);
   if (m.type === 'avatar') return avatarModal(m);
   if (m.type === 'layout') return layoutEditor(m);
   if (m.type === 'ticket') {
@@ -4015,6 +4028,112 @@ function fquizModal(m) {
   return `<div class="scrim" data-act="close-modal"><div class="sheet quiz">${head}<h3 class="qq">${esc(title)}</h3><div class="qbody">${body}</div><div class="qfoot">${foot}</div></div></div>`;
 }
 
+/* ----- «ذوقي»: every kind of taste, each with its own multiple-choice questions (private; groups see totals only) ----- */
+const TQR = (id, q, ic, l) => ({ id, t: 'rate', q, ic, l });
+const TQC = (id, q, opts) => ({ id, t: 'choice', q, opts });
+const TQM = (id, q, opts, neg) => ({ id, t: 'multi', q, opts, neg });
+const TQ = {
+  trip: { n: 'السفرات', ic: 'plane', qs: [
+    TQC('a', 'بحر ولا جبل؟', [['sea', 'بحر', '🏖️'], ['mountain', 'جبل', '⛰️'], ['sea+mountain', 'الاثنين', '😄']]),
+    TQC('b', 'مدينة ولا طبيعة؟', [['city', 'مدينة', '🏙️'], ['nature', 'طبيعة', '🌿'], ['city+nature', 'الاثنين', '😄']]),
+    TQC('c', 'قريبة ولا بعيدة؟', [['near', 'قريبة بالسيارة', '🚗'], ['far', 'بعيدة بالطيارة', '✈️'], ['near+far', 'حسب الوقت', '🤷']]),
+    TQC('d', 'وين تحب تسكن؟', [['hotel', 'فندق', '🏨'], ['chalet', 'شاليه أو استراحة', '🏡'], ['camp', 'مخيم', '⛺']]),
+    TQC('e', 'كم يوم؟', [['short', 'ويكند', '📆'], ['mid', '٣ إلى ٥ أيام', '🗓️'], ['long', 'أسبوع وأكثر', '🧳']]),
+    TQR('shopping', 'تسوّق؟', '🛍️', 'تسوّق'), TQR('adventure', 'مغامرات وأنشطة؟', '🧗', 'مغامرات'), TQR('history', 'متاحف وأماكن تاريخية؟', '🏛️', 'تاريخ'), TQR('relax', 'منتجعات واسترخاء؟', '🧖', 'استرخاء'),
+    TQM('avoid', 'شي ما تحبه في السفر؟', [['cold', 'البرد', '🥶'], ['heat', 'الحر', '🥵'], ['crowd', 'الزحمة', '👥'], ['longflight', 'الرحلات الطويلة', '😮‍💨']], true)] },
+  out: { n: 'الطلعات', ic: 'tent', qs: [
+    TQC('a', 'بر ولا بحر؟', [['desert', 'بر', '🏜️'], ['beach', 'بحر', '🏖️'], ['desert+beach', 'الاثنين', '😄']]),
+    TQC('b', 'مقهى ولا بيت؟', [['cafe', 'مقهى', '☕'], ['home', 'بيت', '🏠'], ['cafe+home', 'الاثنين', '😄']]),
+    TQC('c', 'كم ناس تحب؟', [['small', 'شوي', '👥'], ['big', 'كثير', '🎉'], ['small+big', 'ما يفرق', '🤷']]),
+    TQR('bbq', 'شوي ومشويات؟', '🍖', 'شوي'), TQR('cards', 'بلوت وألعاب ورق؟', '🃏', 'بلوت'), TQR('sport', 'رياضة مثل بادل أو كورة؟', '⚽', 'رياضة'), TQR('late', 'سهرة لين متأخر؟', '🌙', 'سهر'),
+    TQC('d', 'السيارة؟', [['driver', 'أنا أوصّل', '🚙'], ['rider', 'أركب مع أحد', '🙋'], ['driver+rider', 'حسب', '🤷']])] },
+  series: { n: 'المسلسلات والمنصات', ic: 'popcorn', qs: [
+    TQM('has', 'أي منصات عندك؟', [['netflix', 'نتفليكس', '🔴'], ['shahid', 'شاهد', '🟢'], ['osn', 'OSN+', '🟣'], ['prime', 'برايم', '🔵'], ['disney', 'ديزني+', '✨'], ['apple', 'آبل TV+', '🍏'], ['youtube', 'يوتيوب', '▶️']]),
+    TQR('khaleeji', 'مسلسلات خليجية؟', '🎭', 'خليجي'), TQR('korean', 'كوري؟', '🇰🇷', 'كوري'), TQR('turkish', 'تركي؟', '🇹🇷', 'تركي'), TQR('american', 'أمريكي؟', '🇺🇸', 'أمريكي'), TQR('docs', 'وثائقيات؟', '🎥', 'وثائقي'), TQR('anime', 'أنمي؟', '🐉', 'أنمي'),
+    TQC('a', 'كيف تتابع؟', [['binge', 'كله مرة وحدة', '🍿'], ['weekly', 'حلقة حلقة', '📅']])] },
+  cafe: { n: 'المقاهي', ic: 'coffee', qs: [
+    TQC('a', 'وش تشرب؟', [['specialty', 'قهوة مختصة', '🫘'], ['classic', 'قهوة عادية', '☕'], ['tea', 'شاي', '🫖']]),
+    TQC('b', 'أي جلسة؟', [['quiet', 'هادئة', '📖'], ['lively', 'حيوية', '🎶']]),
+    TQC('c', 'داخل ولا برّا؟', [['indoor', 'داخل', '🛋️'], ['outdoor', 'برّا', '🌤️'], ['indoor+outdoor', 'الاثنين', '😄']]),
+    TQR('sweets', 'حلا مع القهوة؟', '🍰', 'حلا'), TQR('view', 'مقاهي بإطلالة؟', '🌅', 'إطلالة'), TQR('work', 'مقاهي للشغل والدراسة؟', '💻', 'شغل')] },
+  quiz: { n: 'الكويزات', ic: 'brain', qs: [
+    TQR('sport', 'أسئلة رياضة؟', '⚽', 'رياضة'), TQR('history', 'تاريخ؟', '🏛️', 'تاريخ'), TQR('movies', 'أفلام ومسلسلات؟', '🎬', 'أفلام'), TQR('music', 'أغاني؟', '🎵', 'أغاني'),
+    TQR('geo', 'جغرافيا ودول؟', '🌍', 'جغرافيا'), TQR('science', 'علوم؟', '🔬', 'علوم'), TQR('general', 'معلومات عامة؟', '🧠', 'عامة'),
+    TQC('a', 'الصعوبة؟', [['easy', 'سهلة', '😌'], ['hard', 'صعبة', '🤓'], ['mixed', 'مخلوطة', '🎲']]),
+    TQC('b', 'تحب تلعب؟', [['teams', 'فرق', '👥'], ['solo', 'كل واحد لحاله', '🏆']])] },
+  events: { n: 'الفعاليات', ic: 'party', qs: [
+    TQR('concerts', 'حفلات غنائية؟', '🎤', 'حفلات'), TQR('matches', 'مباريات؟', '⚽', 'مباريات'), TQR('expos', 'معارض؟', '🖼️', 'معارض'), TQR('theater', 'مسرح؟', '🎭', 'مسرح'),
+    TQR('comedy', 'ستاند أب كوميدي؟', '😂', 'كوميدي'), TQR('games', 'ألعاب وترفيه؟', '🎮', 'ألعاب'), TQR('festivals', 'مهرجانات وأسواق؟', '🎪', 'مهرجانات'),
+    TQC('a', 'سعر التذكرة؟', [['cheap', 'الأرخص أحسن', '🪙'], ['worth', 'ما يهم إذا تستاهل', '🎟️']])] },
+  times: { n: 'أوقاتي', ic: 'calendar', qs: [
+    TQC('a', 'صباحي ولا ليلي؟', [['morning', 'صباحي', '🌅'], ['night', 'ليلي', '🌙'], ['morning+night', 'حسب اليوم', '🤷']]),
+    TQM('days', 'أي أيام تناسبك للطلعات؟', [['d_thu', 'الخميس', '📅'], ['d_fri', 'الجمعة', '📅'], ['d_sat', 'السبت', '📅'], ['d_sun', 'الأحد', '📅'], ['d_mon', 'الإثنين', '📅'], ['d_tue', 'الثلاثاء', '📅'], ['d_wed', 'الأربعاء', '📅']]),
+    TQC('b', 'كم مرة بالأسبوع؟', [['once', 'مرة', '1️⃣'], ['twice', 'مرتين', '2️⃣'], ['more', 'أكثر', '🔥']]),
+    TQC('c', 'تحب نبلغك قبلها بكم؟', [['sameday', 'نفس اليوم', '⚡'], ['dayb', 'قبلها بيوم', '📅'], ['weekb', 'قبلها بأسبوع', '🗓️']])] },
+  budget: { n: 'الميزانية', ic: 'money', qs: [
+    TQC('a', 'ميزانيتك للطلعات عادة؟', [['eco', 'اقتصادي', '🪙'], ['mid', 'متوسط', '💵'], ['lux', 'فخم', '💎']]),
+    TQC('b', 'إذا الطلعة غالية؟', [['skip', 'أعتذر بلطف', '🙅'], ['stretch', 'أمشّيها إذا تستاهل', '🤝']]),
+    TQC('c', 'الفاتورة؟', [['equal', 'بالتساوي', '➗'], ['each', 'كل واحد حسابه', '🧾'], ['treat', 'أحب أعزم', '🫶']])] }
+};
+const TQ_ORDER = ['film', 'food', 'trip', 'out', 'series', 'cafe', 'quiz', 'events', 'times', 'budget'];
+function tqLabels(cat) {
+  const L = {}; (TQ[cat] ? TQ[cat].qs : []).forEach(q => { if (q.t === 'rate') L[q.id] = q.l; else (q.opts || []).forEach(([k, l]) => { if (!k.includes('+')) L[k] = l; }); }); return L;
+}
+function tqResult(cat, ans) {
+  const sc = {}, add = (k, x) => { if (!k || k[0] === '_') return; sc[k] = Math.round(((sc[k] || 0) + x) * 10) / 10; };
+  TQ[cat].qs.forEach(q => {
+    const a = ans[q.id]; if (a == null) return;
+    if (q.t === 'choice') { const ks = String(a).split('+'); ks.forEach(k => add(k, 2 / ks.length)); }
+    else if (q.t === 'rate') add(q.id, a === 'love' ? 2 : a === 'ok' ? .5 : -1.5);
+    else (a || []).forEach(k => add(k, q.neg ? -3 : 2));
+  });
+  const ks = Object.keys(sc);
+  return { scores: sc, likes: ks.filter(k => sc[k] >= .9).sort((a, b) => sc[b] - sc[a]), dislikes: ks.filter(k => sc[k] <= -1) };
+}
+function tqPrep(m) { const q = TQ[m.cat].qs[m.i]; if (q && q.t === 'multi') m.multi = (m.ans[q.id] || []).slice(); }
+function tqModal(m) {
+  const def = TQ[m.cat], total = def.qs.length, done = m.i >= total, q = def.qs[m.i];
+  const head = `<div class="qhead"><button type="button" class="iconbtn ghost" data-act="tastes-open" aria-label="رجوع لذوقي">✕</button>
+    <div class="qbar"><i style="width:${Math.round(Math.min(m.i, total) / total * 100)}%"></i></div><span class="qstep">${done ? '✓' : `${n(m.i + 1)}/${n(total)}`}</span></div>`;
+  let title, body, foot;
+  if (done) {
+    const r = tqResult(m.cat, m.ans), L = tqLabels(m.cat);
+    title = def.n + ' ✓';
+    body = `<div class="qsum"><p class="q">يناسبك:</p><div class="gchips">${r.likes.length ? r.likes.slice(0, 8).map(k => `<span class="gchip on">${esc(L[k] || k)}</span>`).join('') : '<span class="muted">لم يتضح بعد</span>'}</div>
+      ${r.dislikes.length ? `<p class="q">ما يناسبك:</p><div class="gchips">${r.dislikes.map(k => `<span class="gchip">${esc(L[k] || k)}</span>`).join('')}</div>` : ''}
+      <p class="muted" style="margin-top:12px">لا يرى أحد إجاباتك. المجموعة ترى مجموع الأذواق فقط.</p></div>`;
+    foot = `<button type="button" class="btn" data-act="tq-back">رجوع</button><button type="button" class="btn primary" style="flex:1" data-act="tq-save">حفظ</button>`;
+  } else {
+    title = q.q; const a = m.ans[q.id];
+    if (q.t === 'choice') body = `<div class="qopts">${q.opts.map(([v, l, ic]) => `<button type="button" class="qopt" aria-pressed="${a === v}" data-act="tq-ans" data-v="${v}"><span>${ic}</span>${esc(l)}</button>`).join('')}</div>`;
+    else if (q.t === 'rate') body = `<div class="fqbig" aria-hidden="true">${q.ic}</div><div class="qopts">${FRATE.map(([v, l, ic]) => `<button type="button" class="qopt" aria-pressed="${a === v}" data-act="tq-ans" data-v="${v}"><span>${ic}</span>${l}</button>`).join('')}</div>`;
+    else body = `<div class="gchips qmulti">${q.opts.map(([g, l, ic]) => `<button type="button" class="gchip" aria-pressed="${m.multi.includes(g)}" data-act="tq-multi" data-g="${g}">${ic} ${esc(l)}</button>`).join('')}</div>
+      <p class="muted" style="margin-top:12px">اختر ما يناسبك، ثم «التالي».</p>`;
+    foot = `<button type="button" class="btn" data-act="tq-back" ${m.i ? '' : 'disabled'}>رجوع</button>${q.t === 'multi' ? `<button type="button" class="btn primary" style="flex:1" data-act="tq-next">التالي</button>` : `<button type="button" class="btn" style="flex:1" data-act="tq-next">تخطَّ</button>`}`;
+  }
+  return `<div class="scrim" data-act="close-modal"><div class="sheet quiz">${head}<h3 class="qq">${esc(title)}</h3><div class="qbody">${body}</div><div class="qfoot">${foot}</div></div></div>`;
+}
+function tasteCard(cat) {
+  let name, ic, chips = [], done;
+  if (cat === 'film') { name = 'الأفلام'; ic = 'clap'; const t = S.taste; done = !!(t && ((t.genres || []).length || t.answers)); chips = ((t && t.genres) || []).slice(0, 3).map(g => (GENRES.find(x => x[0] === g) || [0, ''])[1]); }
+  else if (cat === 'food') { name = 'الأكل'; ic = 'plate'; const t = S.ftaste; done = !!t; chips = ((t && t.likes) || []).slice(0, 3).map(k => (PTYPES[k] || [k])[0]); }
+  else { const d = TQ[cat], t = (S.tastes || {})[cat], L = tqLabels(cat); name = d.n; ic = d.ic; done = !!t; chips = ((t && t.likes) || []).slice(0, 3).map(k => L[k] || k); }
+  return `<button type="button" class="tcard${done ? '' : ' todo'}" data-act="taste-cat" data-c="${cat}">${ico(ic)}<b>${esc(name)}</b>
+    ${done ? `<span class="tch">${chips.filter(Boolean).map(c => `<span>${esc(c)}</span>`).join('')}</span><span class="tedit">تعديل</span>` : '<span class="tgo">ابدأ</span>'}</button>`;
+}
+function tastesModal() {
+  const doneN = TQ_ORDER.filter(c => c === 'film' ? !!(S.taste && ((S.taste.genres || []).length || S.taste.answers)) : c === 'food' ? !!S.ftaste : !!(S.tastes || {})[c]).length;
+  return `<div class="scrim" data-act="close-modal"><div class="sheet tpg"><div class="qhead"><button type="button" class="iconbtn ghost" data-act="close-modal" aria-label="إغلاق">✕</button></div>
+    <h3>ذوقي</h3><p class="tsub">اكتمل ذوقك ${n(doneN)} من ${n(TQ_ORDER.length)}، وإجاباتك لك وحدك</p>
+    <div class="tbar"><i style="width:${Math.round(doneN / TQ_ORDER.length * 100)}%"></i></div>
+    <div class="tgrid">${S.tastesLoading ? TQ_ORDER.map(() => '<span class="tcard todo"></span>').join('') : TQ_ORDER.map(tasteCard).join('')}</div></div></div>`;
+}
+async function openTastes() {
+  S.modal = { type: 'tastes' }; S.tastesLoading = !S.tastes; render();
+  const [t, f, all] = await Promise.all([S.taste || rpc('get_taste').catch(() => null), S.ftaste !== undefined ? S.ftaste : rpc('my_food_taste').catch(() => null), rpc('my_tastes').catch(() => ({}))]);
+  S.taste = t; S.ftaste = f || null; S.tastes = all || {}; S.tastesLoading = false;
+  if (S.modal && S.modal.type === 'tastes') render();
+}
 /* ----- the restaurant box: the vote on top (places, who voted, when), then the group's taste and three picks ----- */
 function foodActive() {
   const list = (S.outings || []).filter(o => o.kind === 'restaurant' && !o.archived && o.phase !== 'cancelled');
@@ -5228,7 +5347,7 @@ const acts = {
   'fq-save': () => guard(async () => {
     const m = S.modal, r = fqResult(m.ans);
     await rpc('save_food_taste', { p_scores: r.scores, p_likes: r.likes, p_dislikes: r.dislikes, p_spice: r.spice, p_vibe: r.vibe, p_answers: m.ans });
-    S.ftaste = { ...r, answers: m.ans }; S.modal = null; render(); toast('حُفظ ذوقك في الأكل 🍽️');
+    S.ftaste = { ...r, answers: m.ans }; S.modal = m.back ? { type: 'tastes' } : null; render(); toast('حُفظ ذوقك في الأكل 🍽️');
   }),
   'fpop-place': t => { const fb = S.fbox, o = fb && fb.o; if (!o) return; S.goPop = null; S.newKind = 'restaurant'; S.odraft = { id: o.id, place: t.dataset.id, slot: o.my_vote ? o.my_vote.slot_id : (o.slots.length === 1 ? o.slots[0].id : undefined) }; return guard(() => openOuting(o.id)); },
   'fpick-add': t => guard(async () => { const fb = S.fbox, p = (S.fpicksShown || [])[+t.dataset.i]; if (!fb || !fb.o || !p) return;
@@ -5306,7 +5425,22 @@ const acts = {
   }),
   'mv-tab': t => { S.mv.tab = t.dataset.t; render(); ensureTab(); },
   'rec-refresh': () => loadRecs(true),
-  'open-taste': () => guard(openQuiz),
+  'open-taste': () => guard(openTastes),
+  'tastes-open': () => guard(openTastes),
+  'taste-cat': t => { const c = t.dataset.c;
+    if (c === 'film') return guard(async () => { await openQuiz(); if (S.modal && S.modal.type === 'quiz') S.modal.back = 'tastes'; });
+    if (c === 'food') { acts['fq-open'](); S.modal.back = 'tastes'; return; }
+    const prev = (S.tastes || {})[c]; S.modal = { type: 'tq', cat: c, i: 0, ans: { ...((prev && prev.answers) || {}) }, multi: [] };
+    const q0 = TQ[c].qs[0]; if (q0.t === 'multi') S.modal.multi = ((prev && prev.answers && prev.answers[q0.id]) || []).slice(); render(); },
+  'tq-ans': t => { const m = S.modal, q = TQ[m.cat].qs[m.i], i = m.i; m.ans[q.id] = t.dataset.v; render(); setTimeout(() => { if (S.modal === m && m.i === i) { m.i++; tqPrep(m); render(); } }, 230); },
+  'tq-multi': t => { const m = S.modal, g = t.dataset.g; m.multi = m.multi.includes(g) ? m.multi.filter(x => x !== g) : [...m.multi, g]; render(); },
+  'tq-next': () => { const m = S.modal, q = TQ[m.cat].qs[m.i]; if (q && q.t === 'multi') m.ans[q.id] = m.multi.slice(); m.i++; tqPrep(m); render(); },
+  'tq-back': () => { const m = S.modal; if (m.i > 0) { m.i--; tqPrep(m); render(); } },
+  'tq-save': () => guard(async () => {
+    const m = S.modal, r = tqResult(m.cat, m.ans);
+    await rpc('save_taste_cat', { p_cat: m.cat, p_scores: r.scores, p_likes: r.likes, p_dislikes: r.dislikes, p_answers: m.ans });
+    S.tastes = { ...(S.tastes || {}), [m.cat]: { ...r, answers: m.ans } }; S.modal = { type: 'tastes' }; render(); toast('حُفظ ✓');
+  }),
   'open-avatar': () => openAvatar(),
   'av-dice': () => { const m = S.modal, r = n => Math.floor(Math.random() * n);
     m.v = m.edit ? { ...m.v, h: r(PN.h), w: r(PN.w) } : randP(); m.confirm = false; render(); },
@@ -5328,7 +5462,7 @@ const acts = {
   'q-save': () => guard(async () => {
     const m = S.modal, r = quizResult(m.ans);
     await rpc('save_taste', { p_genres: r.genres, p_favorites: r.favorites, p_dislikes: r.dislikes, p_lang: r.lang, p_era: r.era, p_answers: m.ans });
-    S.taste = { ...r, answers: m.ans }; S.modal = null; render(); toast('حُفظ ذوقك 🎯');
+    S.taste = { ...r, answers: m.ans }; S.modal = m.back ? { type: 'tastes' } : null; render(); toast('حُفظ ذوقك 🎯');
     if (S.gid) loadRecs(true);
   }),
   'taste-genre': t => { const m = S.modal, id = +t.dataset.id; m.genres = m.genres.includes(id) ? m.genres.filter(x => x !== id) : [...m.genres, id]; render(); },
