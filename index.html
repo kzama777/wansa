@@ -1283,6 +1283,16 @@ img.poster,.mv img{filter:none}
 .rgoo.pour .gd{animation:pour 1.15s cubic-bezier(.45,0,.75,.6) 3 both}
 @keyframes pour{0%{opacity:1;translate:0 0;scale:.7}85%{opacity:1;scale:1}100%{opacity:1;translate:var(--tx) var(--ty);scale:.6}}
 .gohub{z-index:4}
+.rlink{position:absolute;left:-240px;top:-620px;width:480px;height:720px;filter:url(#goo2);pointer-events:none;opacity:0;transition:opacity .3s}
+.rlink.on{opacity:1}
+.rlink i{position:absolute;display:block}
+.rlink .lh{left:calc(240px - 34px);top:calc(620px - 102px - 34px);width:68px;height:68px;border-radius:50%;background:#131316;scale:.6;transition:scale .4s}
+.rlink.on .lh{scale:1}
+.rlink .ls{left:calc(240px + var(--x));top:calc(620px + var(--y) - 3.5px);width:var(--l);height:7px;border-radius:4px;transform-origin:0 50%;rotate:var(--a);background:linear-gradient(90deg,#131316 18%,var(--kc));scale:0 1;transition:scale .2s}
+.rlink.on .ls{scale:1 1;transition:scale .55s cubic-bezier(.5,0,.3,1) var(--d)}
+.rlink .le{left:calc(240px + var(--x) - 9px);top:calc(620px + var(--y) - 9px);width:18px;height:18px;border-radius:50%;background:var(--kc);scale:0;transition:scale .15s}
+.rlink.on .le{scale:1;transition:scale .4s cubic-bezier(.3,1.6,.5,1) var(--d)}
+.gos.popping .rlink,.gos.menuing .rlink{opacity:0}
 .rbub.main{overflow:hidden;isolation:isolate}
 .rbub.main>*{position:relative;z-index:1}
 .rbub .wt{position:absolute!important;z-index:0!important;left:0;right:0;bottom:0;height:100%;background:var(--kc);opacity:.3;transition:height 1.6s ease-in-out;animation:wtin .6s ease-out both}
@@ -3640,6 +3650,22 @@ function paintHalo(o) {
   h.classList.toggle('mix', !!m); if (m) h.style.setProperty('--mix', m);
 }
 // the bubbles for a day: the first thing in full (what, when, who), any others as small circles, or «+» on a free day to come
+// «+» in the middle: liquid strands run from the middle circle to every day ahead that already holds something
+function linkHtml(g) {
+  const HY = -102, seen = new Set(); let h = `<i class="lh"></i>`, i = 0;
+  railEvents().filter(e => e.off >= 0).sort((a, b) => a.off - b.off).forEach(e => {
+    if (seen.has(e.off)) return; seen.add(e.off);
+    const [x, y] = railPt(g, railAng(e.off)), dx = x, dy = y - HY, L = Math.hypot(dx, dy), a = Math.atan2(dy, dx) * 180 / Math.PI, c = kcol(e), d = (i++ * .12).toFixed(2);
+    h += `<i class="ls" style="--x:0px;--y:${HY}px;--l:${L.toFixed(1)}px;--a:${a.toFixed(1)}deg;--kc:${c};--d:${d}s"></i><i class="le" style="--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;--kc:${c};--d:${(+d + .35).toFixed(2)}s"></i>`;
+  });
+  return seen.size ? h : '';
+}
+function linkSync() {
+  const box = $('.rlink'), on = $('.oit.on'), r = $('#gorail'); if (!box || !r) return;
+  const yes = !!on && on.dataset.clip === 'new';
+  if (yes && !box.classList.contains('on')) { box.innerHTML = linkHtml(railGeom(r)); void box.offsetWidth; }
+  box.classList.toggle('on', yes);
+}
 function pourSync() {
   const goo = $('.rgoo'), on = $('.oit.on'); if (!goo) return;
   const yes = !!goo.dataset.clip && !!on && on.dataset.clip === goo.dataset.clip;
@@ -3690,7 +3716,7 @@ function railHtml() {
   for (let o = RAIL_PAST; o <= RAIL_FUT; o++) { const es = evs.filter(e => e.off === o), k = dkey(dayAt(o));
     t += `<i class="rd${isOff(dayAt(o)) ? ' off' : ''}${es.length ? ' has' : ''}${es.some(e => need.has(e.id)) ? ' need' : ''}${o < 0 ? ' past' : ''}${isAwayDay(S.mySt, k) && !es.length ? ' away' : ''}" data-o="${o}"${es.length ? ` style="--kc:${kcol(es[0])}"` : ''}>${myFree(k).length ? '<b class="fr"></b>' : ''}</i>`; }
   return `<div class="gorail" id="gorail" role="slider" aria-label="الأيام" aria-valuemin="${RAIL_PAST}" aria-valuemax="${RAIL_FUT}" aria-valuenow="${sel}" aria-valuetext="${esc(dayName(sel))}" tabindex="0">
-    <svg aria-hidden="true"><defs><filter id="goo" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="8"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"/></filter></defs><path class="trk"/><path class="hit"/></svg>${t}<span class="now"></span><span class="knob"></span><span class="klab">${esc(dayName(sel))}</span><div class="rbubs"></div></div>`;
+    <svg aria-hidden="true"><defs><filter id="goo2" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="3"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"/></filter><filter id="goo" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="8"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"/></filter></defs><path class="trk"/><path class="hit"/></svg>${t}<span class="now"></span><span class="knob"></span><span class="klab">${esc(dayName(sel))}</span><div class="rlink"></div><div class="rbubs"></div></div>`;
 }
 // the arc: an upper half-ellipse around the ring's centre; the past on the right, the future to the left (Arabic reads right to left)
 const RAIL_A0 = 12, RAIL_A1 = 168;
@@ -3735,7 +3761,7 @@ function initRail() {
     r.querySelectorAll('svg path').forEach(p => p.setAttribute('d', path));
     r.querySelectorAll('.rd').forEach(e => { const [x, y] = railPt(g, railAng(+e.dataset.o)); e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; });
     const [nx, ny] = railPt(g, railAng(0)); r.querySelector('.now').style.transform = `translate(${(nx + 1).toFixed(1)}px,${(ny + 1).toFixed(1)}px)`;
-    bubO = null; show(cur); r.classList.add('ready');
+    bubO = null; show(cur); r.classList.add('ready'); const lb = r.querySelector('.rlink'); if (lb && lb.classList.contains('on')) lb.innerHTML = linkHtml(g); else linkSync();
   };
   const show = (o, deg) => {
     const [x, y] = railPt(g, deg != null ? deg : railAng(o));
@@ -4454,7 +4480,7 @@ function initOrbit() {
       el.style.transform = `translate(${(Math.cos(a) * R).toFixed(1)}px,${(Math.sin(a) * R - 20).toFixed(1)}px) scale(${s.toFixed(3)})`; el.style.opacity = o; el.style.pointerEvents = o > .5 ? '' : 'none'; });
     const idx = ((Math.round(-rot / STEP) % N) + N) % N;
     if (idx !== cur) { cur = idx; S.orbKey = items[idx].dataset.key; const clip = $('.goclip'); if (clip) { const k = items[idx].dataset.clip; clip.dataset.k = k; clearTimeout(clip._e); clip.classList.remove('on'); if (CLIP_LIVE && CLIP_LIVE.node === clip) CLIP_LIVE = null; clipQ(!!k); }
-      items.forEach((e, i) => e.classList.toggle('on', i === idx)); pourSync(); says.forEach((e, i) => e.classList.toggle('out', i !== idx));
+      items.forEach((e, i) => e.classList.toggle('on', i === idx)); pourSync(); linkSync(); says.forEach((e, i) => e.classList.toggle('out', i !== idx));
       if (navigator.vibrate) try { navigator.vibrate(6); } catch { /* ignore */ } }
   };
   const glide = (to, ms) => { const f0 = rot, t0 = performance.now(); cancelAnimationFrame(anim);
