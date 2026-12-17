@@ -1132,6 +1132,20 @@ img.poster,.mv img{filter:none}
 .ppb button.p{background:#121212;color:#fff}.ppb button:disabled{opacity:.4}
 .ppwho{margin-top:8px;font-size:.72rem;color:var(--muted,#8b8b94);font-weight:700;text-align:center}
 .dposter{overflow:visible}
+.ppsteps{display:flex;gap:6px;margin:10px 0 6px}.ppsteps button,.pptabs button{flex:1;height:30px;border-radius:15px;border:2px solid #d6d6dc;background:#fff;font:inherit;font-size:.74rem;font-weight:800;color:#131316;cursor:pointer}
+.ppsteps button.on,.pptabs button.on{border-color:#121212;background:#121212;color:#fff}
+.pptabs{display:flex;gap:6px;margin:6px 0 4px}.pptabs button{height:28px;font-size:.68rem}
+.ppfilms.sm{margin:10px 0 4px}.ppfilms.sm .ppfilm{flex:0 0 28%}
+.hvsec{margin:14px 0 6px;font-size:.8rem;font-weight:900;color:#131316}
+.hvlist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.hvrow{display:flex;align-items:center;gap:8px;padding:8px;border:2px solid #ececf0;border-radius:14px}.hvrow.on{border-color:#121212}
+.hvrow .gic .av{width:32px;height:32px}.hvtx{flex:1;min-width:0;display:flex;flex-direction:column}.hvtx b{font-size:.84rem}.hvtx small{font-size:.66rem;color:var(--muted,#8b8b94);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hvvote{min-width:46px;height:32px;border-radius:16px;border:2px solid #121212;background:#fff;font:inherit;font-weight:900;font-size:.78rem;cursor:pointer}.hvvote[aria-pressed=true]{background:#121212;color:#fff}
+.hvform{margin-top:10px;padding:10px;border:2px dashed #d6d6dc;border-radius:14px}.hvform .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.hvform .row span{min-width:0}.hvform label{display:block;font-size:.68rem;font-weight:800;margin-bottom:2px}.hvform input[type=number],.hvform input[type=time]{width:100%;min-width:0;box-sizing:border-box;height:36px;padding:0 6px;font-size:.8rem}
+.hvplat{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.hvp input{display:none}.hvp span{display:inline-block;padding:4px 9px;border-radius:12px;border:2px solid #d6d6dc;font-size:.66rem;font-weight:800;cursor:pointer}.hvp input:checked+span{border-color:#121212;background:#121212;color:#fff}
+.hvbring{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #ececf0;font-size:.8rem}.hvbring span{flex:1;font-weight:800}.hvbring small{color:var(--muted,#8b8b94);font-size:.68rem}
+.hvbring button,.hvadd button{height:28px;padding:0 10px;border-radius:14px;border:2px solid #121212;background:#fff;font:inherit;font-size:.7rem;font-weight:900;cursor:pointer}
+.hvadd{display:flex;gap:6px;margin-top:8px}.hvadd input{flex:1;min-width:0;height:32px}
 .rposter{display:block;position:relative;aspect-ratio:2/3;border:2.5px solid #121212;border-radius:10px;overflow:hidden;background:#ececf0;box-shadow:3px 4px 0 #121212;transform:rotate(var(--r,0deg));margin-bottom:6px}
 .rposter img{width:100%;height:100%;object-fit:cover;display:block}
 .rposter b{position:absolute;inset:0;display:grid;place-items:center;padding:6px;font-size:.72rem;font-weight:900;color:#121212;text-align:center;line-height:1.3}
@@ -3542,6 +3556,39 @@ function cinemaIdlePop() {
   </div>`;
 }
 /* the floating box that pops out of the cinema icon */
+const PLATFORMS = ['Netflix', 'Shahid', 'OSN+', 'Disney+', 'Prime Video', 'Apple TV+', 'STARZPLAY'];
+const isHomeRound = d => !!(d.round && (d.round.allow_home || d.round.venue === 'home' || venueOf(d) === 'home'));
+async function loadHomeBox() {
+  try { const [h, p] = await Promise.all([grpc('home_state'), grpc('film_picks').catch(() => null)]); S.hst = h; S.fpicks = p; } catch { S.hst = S.hst || { volunteers: [] }; }
+  if (S.goPop) renderSoft();
+}
+function homeStep(d) {
+  const hs = S.hst, vols = (hs && hs.volunteers) || [], me = vols.find(v => v.mine), lead = vols[0] && vols[0].votes ? vols[0] : null;
+  const hh = x => `${n(+x.slice(0, 2) % 12 || 12)}:${n(+x.slice(3, 5)).padStart(2, n(0))}${+x.slice(0, 2) < 12 ? 'ص' : 'م'}`, tm = (a, b) => a && b ? `من ${hh(a)} إلى ${hh(b)}` : '';
+  const form = S.hostForm ? `<form data-form="offer-host" class="hvform">
+      <div class="row"><span style="flex:1"><label for="hvC">يتسع لـ</label><input id="hvC" name="cap" type="number" min="1" max="60" inputmode="numeric" value="${esc((me && me.capacity) || 6)}"></span>
+      <span style="flex:1"><label for="hvF">من</label><input id="hvF" name="from" type="time" value="${esc((me && me.from) || '20:00')}"></span>
+      <span style="flex:1"><label for="hvT">إلى</label><input id="hvT" name="to" type="time" value="${esc((me && me.to) || '23:30')}"></span></div>
+      <div class="hvplat">${PLATFORMS.map(p => `<label class="hvp"><input type="checkbox" name="plat" value="${esc(p)}" ${me && (me.platforms || []).includes(p) ? 'checked' : ''}><span>${esc(p)}</span></label>`).join('')}</div>
+      <div class="ppb" style="margin-top:10px"><button class="p" type="submit">حفظ</button><button type="button" data-act="host-form">إلغاء</button></div></form>` : '';
+  const bring = (d.bring || []).length || me || can('organize') ? `<div class="hvsec">من يجيب ماذا؟</div>
+      ${(d.bring || []).map(b => `<div class="hvbring"><span>${esc(b.title)}</span><small>${b.who ? (b.mine ? 'أنت' : esc(b.who.n)) : ''}</small>${!b.who || b.mine ? `<button type="button" data-act="claim" data-id="${b.id}">${b.mine ? 'تراجع' : 'أجيبه'}</button>` : ''}</div>`).join('') || '<p class="ppm" style="white-space:normal">لا شيء بعد.</p>'}
+      ${me || can('organize') ? `<form data-form="add-bring" class="hvadd"><input name="title" maxlength="60" placeholder="مثال: فشار، مشروبات" required><button type="submit">إضافة</button></form>` : ''}` : '';
+  return `<div class="ppt">أي بيت؟</div><div class="ppm">${hs ? (vols.length ? `${n(vols.length)} ${vols.length === 1 ? 'بيت متاح' : 'بيوت متاحة'} · صوّت لواحد` : 'لم يعرض أحد بيته بعد') : 'جارٍ التحميل…'}</div>
+    <div class="hvlist">${vols.map(v => `<div class="hvrow${hs.my_vote === v.id ? ' on' : ''}"><span class="gic">${av(v.a, v.n)}</span><span class="hvtx"><b>${esc(v.mine ? 'بيتي' : v.n)}</b><small>${[v.capacity ? `يتسع ${n(v.capacity)}` : '', tm(v.from, v.to), (v.platforms || []).join('، ')].filter(Boolean).map(esc).join(' · ')}</small></span>
+      <button type="button" class="hvvote" data-act="host-vote" data-id="${v.id}" aria-pressed="${hs.my_vote === v.id}">${hs.my_vote === v.id ? '✓ ' : ''}${n(v.votes || 0)}</button></div>`).join('')}</div>
+    ${form || `<div class="ppb" style="margin-top:8px"><button type="button" data-act="host-form">${me ? 'عدّل بيتي' : 'بيتي متاح'}</button>${me ? '<button type="button" data-act="host-off">ألغِ عرضي</button>' : ''}</div>`}
+    ${lead && can('control_round') && venueOf(d) === 'home' && (!d.host || d.host.id !== lead.id) ? `<div class="ppb" style="margin-top:8px"><button type="button" class="p" data-act="host-pick" data-id="${lead.id}">اعتمد ${esc(lead.mine ? 'بيتي' : 'بيت ' + lead.n)}</button></div>` : ''}
+    ${bring}
+    <div class="ppb" style="margin-top:12px"><button type="button" class="p" data-act="pop-step" data-s="films">التالي: الفيلم ←</button></div>`;
+}
+function picksRow() {
+  const p = S.fpicks; if (!p) return '';
+  const tabs = [['trending', 'رائج في ونسة'], ['mine', 'من مجموعاتي'], ['similar', 'ذوق قريب']], cur = S.pickTab || 'trending', list = (p[cur] || []).slice(0, 3);
+  return `<div class="hvsec">ترشيحات</div><div class="pptabs">${tabs.map(([k, l]) => `<button type="button" class="${k === cur ? 'on' : ''}" data-act="pick-tab" data-k="${k}">${l}</button>`).join('')}</div>
+    ${list.length ? `<div class="ppfilms sm">${list.map((m, i) => `<button type="button" class="ppfilm" data-act="pick-suggest" data-i="${i}" aria-label="${esc(m.title)}">${filmPoster(m, 20 + i)}<span class="ppt2">${esc(m.title)}</span><small>${(S.picked || {})[m.tmdb_id] ? 'اقترحته ✓' : cur === 'trending' ? `في ${n(m.n)} مجموعات` : cur === 'similar' ? `تقييم ${n(m.avg)}` : 'يظهر لك فقط'}</small></button>`).join('')}</div>`
+      : `<p class="ppm" style="white-space:normal;margin:6px 0 10px">${cur === 'mine' ? 'لم تقيّم أفلاماً عالياً في مجموعاتك الأخرى بعد.' : 'لا توجد ترشيحات كافية بعد. تظهر عندما تتفق مجموعتان أو أكثر على فيلم.'}</p>`}`;
+}
 function cinemaPop(d) {
   const r = d.round; if (!r || r.phase === 'cancelled') return cinemaIdlePop();
   const voting = r.phase === 'voting', wm = !voting && d.movies.find(x => x.id === d.winner.movie_id), ws = !voting && nightSlot(d);
@@ -3552,12 +3599,18 @@ function cinemaPop(d) {
   const place = venueOf(d) === 'home' ? (d.host ? 'في بيت ' + d.host.n : 'في البيت') : (r.show_cinema || r.place || '');
   const meta = ws ? `${fmt(ws.starts_at)}${place ? ' · ' + place : ''}` : `${place ? place + ' · ' : ''}يُغلق التصويت ${ago(r.vote_deadline)}`;
   const st = voting ? (d.my_vote ? 'صوّتّ ✓' : '● صوّت الآن') : 'تحدّد الموعد';
-  return `<div class="gopop${S.popIn ? ' in' : ''}" role="dialog" aria-label="سينما">
-    <div class="ppk">${ico('clap')}<span>سينما</span><span class="ppst${voting && !d.my_vote ? ' act' : ''}">${st}</span></div>
-    <div class="ppt">${esc(wm ? wm.title : r.title)}</div><div class="ppm">${esc(meta)}</div>
+  const home = voting && isHomeRound(d);
+  if (home && !S.popStep) S.popStep = S.hst && (S.hst.my_vote || (S.hst.volunteers || []).some(v => v.mine)) ? 'films' : 'home';
+  const step = home ? S.popStep : 'films';
+  const steps = home ? `<div class="ppsteps">${[['home', '١ البيت'], ['films', '٢ الفيلم']].map(([k, l]) => `<button type="button" class="${k === step ? 'on' : ''}" data-act="pop-step" data-s="${k}">${l}</button>`).join('')}</div>` : '';
+  const body = step === 'home' ? homeStep(d) : `<div class="ppt">${esc(wm ? wm.title : r.title)}</div><div class="ppm">${esc(meta)}</div>
     ${films.length ? `<div class="ppfilms${films.length === 1 ? ' one' : ''}">${films.map((m, i) => `<button type="button" class="ppfilm${voting && sel === m.id ? ' on' : ''}" ${voting ? `data-act="pop-film" data-id="${m.id}"` : 'data-act="go" data-v="cinema"'} aria-label="${esc(m.title)}">${filmPoster(m, i)}<span class="ppt2">${esc(m.title)}</span><small>${voting ? (mine === m.id ? 'صوتك ✓' : `${n(m.votes || 0)} ${(m.votes || 0) === 1 ? 'صوت' : 'أصوات'}`) : 'الفيلم'}</small></button>`).join('')}</div>` : ''}
     <div class="ppb">${voting ? `<button type="button" class="p" data-act="pop-vote" ${sel ? '' : 'disabled'}>${d.my_vote && sel === mine ? 'غيّر الموعد' : 'تأكيد صوتي'}</button>` : ''}<button type="button" data-act="go" data-v="cinema">التفاصيل</button></div>
     ${voters.size ? `<div class="ppwho">${n(voters.size)}${total ? ' من ' + n(total) : ''} ${voting ? 'صوّتوا' : 'رايحين'}</div>` : ''}
+    ${voting ? picksRow() : ''}`;
+  return `<div class="gopop${S.popIn ? ' in' : ''}" role="dialog" aria-label="سينما">
+    <div class="ppk">${ico(step === 'home' ? 'house' : 'clap')}<span>${step === 'home' ? 'سهرة في البيت' : 'سينما'}</span><span class="ppst${voting && !d.my_vote ? ' act' : ''}">${st}</span></div>
+    ${steps}${body}
   </div>`;
 }
 
@@ -4666,6 +4719,18 @@ const acts = {
   csub: t => { S.csub = t.dataset.t; render(); if (S.csub !== 'night') ensureTab(); if (S.csub === 'suggest') loadRecs(); },
   'go-page': t => guard(() => { const pages = goPages(), a = pages.indexOf(goPageNow()), b = pages.indexOf(t.dataset.id); return goPage(t.dataset.id, b > a ? 'next' : 'prev'); }),
   'pop-close': () => { S.goPop = null; S.popOut = true; renderSoft(); },
+  'pop-step': t => { S.popIn = false; S.popStep = t.dataset.s; S.hostForm = false; renderSoft(); const p = $('.gopop'); if (p) p.scrollTop = 0; },
+  'host-form': () => { S.popIn = false; S.hostForm = !S.hostForm; renderSoft(); },
+  'host-off': () => guard(async () => { await grpc('offer_host', { p_on: false, p_capacity: null, p_from: null, p_to: null, p_platforms: [] }); S.popIn = false; await loadHomeBox(); toast('ألغيت عرض بيتك'); }),
+  'host-vote': t => guard(async () => { const id = t.dataset.id, again = S.hst && S.hst.my_vote === id; await grpc('vote_host', { p_host: again ? null : id }); S.popIn = false; await loadHomeBox(); }),
+  'host-pick': t => guard(async () => { await grpc('set_host', { p_user: t.dataset.id }); S.popIn = false; await reload('اعتُمد المضيف'); await loadHomeBox(); }),
+  'pick-tab': t => { S.popIn = false; S.pickTab = t.dataset.k; renderSoft(); },
+  'pick-suggest': t => guard(async () => {
+    const m = ((S.fpicks || {})[S.pickTab || 'trending'] || [])[+t.dataset.i]; if (!m) return;
+    if ((S.picked || {})[m.tmdb_id]) return;
+    await grpc('add_suggestion', { p_title: m.title, p_note: null, p_tmdb_id: m.tmdb_id, p_poster_url: m.poster_url || null, p_source: 'wansa', p_genres: m.genres || [] });
+    S.picked = { ...(S.picked || {}), [m.tmdb_id]: 1 }; S.popIn = false; renderSoft(); toast(`اقترحت «${m.title}» على المجموعة`);
+  }),
   'pop-film': t => { S.popIn = false; S.draft.movie = t.dataset.id; renderSoft(); },
   'pop-vote': () => {
     const d = S.data, needVenue = d.venue && d.venue.allow_home, slot = S.draft.slot || (d.my_vote && d.my_vote.slot_id) || (d.slots.length === 1 && d.slots[0].id);
@@ -4673,7 +4738,7 @@ const acts = {
     S.draft.slot = slot; if (needVenue && !S.draft.venue) S.draft.venue = d.my_vote.venue;
     S.goPop = null; acts.vote();
   },
-  'gos-open': () => { if (S.orbKey === 'clap' && S.data && !S.allMode && !S.newPage) { if (!S.data.round || S.data.round.phase === 'cancelled') loadRecs(); S.goPop = 'clap'; S.popIn = true; renderSoft(); S.popIn = false; return; } S.goSheet = S.orbKey; S.goSheetShown = false; render(); requestAnimationFrame(() => requestAnimationFrame(() => { S.goSheetShown = true; const g = $('#gos'); if (g) g.classList.add('open'); })); },
+  'gos-open': () => { if (S.orbKey === 'clap' && S.data && !S.allMode && !S.newPage) { if (!S.data.round || S.data.round.phase === 'cancelled') loadRecs(); else loadHomeBox(); S.popStep = null; S.hostForm = false; S.goPop = 'clap'; S.popIn = true; renderSoft(); S.popIn = false; return; } S.goSheet = S.orbKey; S.goSheetShown = false; render(); requestAnimationFrame(() => requestAnimationFrame(() => { S.goSheetShown = true; const g = $('#gos'); if (g) g.classList.add('open'); })); },
   'gos-close': () => { const g = $('#gos'); if (g) g.classList.remove('open'); S.goSheetShown = false; setTimeout(() => { if (!S.goSheetShown) { S.goSheet = null; const b = $('.gosbody'); if (b) b.innerHTML = ''; } }, 320); },
   'gos-groups': () => { S.goSheet = null; S.goSheetShown = false; S.modal = { type: 'gpick' }; render(); },
   'all-mode': () => { S.modal = null; S.newPage = false; S.allMode = true; S.view = 'home'; loadOverview(); render(); window.scrollTo(0, 0); },
@@ -5009,6 +5074,11 @@ const forms = {
   'oadd-exp': f => guard(async () => { await grpc('outing_expense', { p_outing: S.oid, p_action: 'add', p_title: val(f, 'title'), p_amount: +val(f, 'amount') }); await loadOuting(); render(); toast('سُجّل المبلغ'); }),
   'oadd-task': f => guard(async () => { await grpc('outing_task', { p_outing: S.oid, p_action: 'add', p_title: val(f, 'title'), p_assignee: val(f, 'who') || null }); await loadOuting(); render(); }),
   'opay-setup': f => guard(async () => { await grpc('outing_pay', { p_outing: S.oid, p_action: 'setup', p_mode: (f.querySelector('[name=paym]:checked') || {}).value, p_headcount: +f.elements.hc.value || null }); await loadOuting(); render(); toast('اعتُمد نظام الدفع'); }),
+  'offer-host': f => guard(async () => {
+    const plat = [...f.querySelectorAll('input[name=plat]:checked')].map(x => x.value);
+    await grpc('offer_host', { p_on: true, p_capacity: +val(f, 'cap') || null, p_from: val(f, 'from') || null, p_to: val(f, 'to') || null, p_platforms: plat });
+    S.hostForm = false; S.popIn = false; await loadHomeBox(); toast('عرضت بيتك للسهرة 🏠');
+  }),
   away: f => guard(async () => { const from = val(f, 'from'), to = val(f, 'to'); if (!from || !to || to < from) { toast('اختر تاريخين صحيحين', true); return; }
     await rpc('set_away', { p_from: from, p_to: to }); S.mySt = { ...(S.mySt || {}), away_from: from, away_to: to }; S.modal = null; loadMoods(); render(); toast('✈️ رحلة سعيدة'); }),
   'opay-budget': f => guard(async () => { await grpc('outing_pay', { p_outing: S.oid, p_action: 'budget', p_amount: +val(f, 'amount') }); await loadOuting(); render(); toast('حُفظت الميزانية'); }),
