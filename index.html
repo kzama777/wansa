@@ -1032,7 +1032,7 @@ img.poster,.mv img{filter:none}
 .olbl span{position:absolute;inset:0;transition:opacity .18s}.olbl span.out{opacity:0}
 .ome{position:absolute;left:-26px;top:-17px;width:52px;pointer-events:none}.ome svg{width:100%;height:auto;display:block}
 .ognd{position:absolute;left:-20px;top:45px;width:40px;height:7px;border-radius:50%;background:rgba(19,19,22,.08);pointer-events:none}
-.gos{position:relative;height:calc(100dvh - 150px);min-height:460px;margin:0 -20px}
+.gos{position:relative;height:calc(100dvh - 150px);min-height:420px;margin:0 -20px}
 .gosgrp{position:absolute;top:2px;left:50%;transform:translateX(-50%);z-index:2;height:30px;padding:0 12px;border:0;background:none;font:inherit;font-size:.8rem;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:7px;white-space:nowrap}
 .gosgrp:after{content:"";width:6px;height:6px;border-left:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg) translateY(-2px)}
 .gostage{position:absolute;inset:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;overflow:hidden}
@@ -3557,6 +3557,14 @@ function railDayInfo() {
   return { o, e, past: o < 0, props: [...new Set(es.map(railProp))].slice(0, 2), key: e ? (S.allMode ? 'ev' + e.id : railIc(e)) : 'new', ic: e ? railIc(e) : 'plus',
     t: e ? e.title : o < 0 ? 'لا شيء في هذا اليوم' : isAwayDay(S.mySt, dkey(dayAt(o))) ? 'أنت مو موجود ✈️' : 'يومك فاضي', s: freeLine(o) + (e ? `${S.allMode ? gName(e.g) + ' · ' : ''}${fmt(e.at)}${o < 0 ? ' · انتهى' : ''}${es.length > 1 ? ` · و${n(es.length - 1)} غيره` : ''}` : o < 0 ? '' : 'خطّطوا شيئاً من ＋'), dot: !!e && need.has(e.id) };
 }
+// GO always fills exactly what is left of the screen, so the character never ends up below the edge (iPhone viewers add their own space on top)
+function fitGos() {
+  const g = $('#gos'); if (!g) return;
+  const top = g.getBoundingClientRect().top + window.scrollY, h = Math.max(420, Math.round((window.visualViewport ? visualViewport.height : innerHeight) - top - 6));
+  if (Math.abs((parseFloat(g.style.height) || 0) - h) > 2) g.style.height = h + 'px';
+}
+addEventListener('resize', () => fitGos());
+if (window.visualViewport) visualViewport.addEventListener('resize', () => fitGos());
 function initRail() {
   const r = $('#gorail'); if (!r) return;
   const span = RAIL_FUT - RAIL_PAST, knob = r.querySelector('.knob'), lab = r.querySelector('.klab'), wh = $('#gowhen');
@@ -3989,7 +3997,7 @@ function initGround() {
 }
 function initOrbit() {
   const stage = $('#ostage'); if (!stage || stage.dataset.ready) return; stage.dataset.ready = '1';
-  initGround(); initRail();
+  initGround(); initRail(); fitGos();
   if (!+stage.dataset.n) return;
   const N = +stage.dataset.n, STEP = Math.max(360 / N, 36), P = N * STEP, R = Math.min(100, 60 + N * 5), hub = $('#ohub');
   const items = [...stage.querySelectorAll('.oit')], says = [...stage.querySelectorAll('.gosay>div')];
