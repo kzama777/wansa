@@ -1092,6 +1092,12 @@ img.poster,.mv img{filter:none}
 .goclip.on{opacity:1;transform:none;filter:none;pointer-events:auto;cursor:pointer}
 .goclip:not(.on) .plp,.goclip:not(.on) .plme,.goclip:not(.on) .plbub{animation-play-state:paused}
 .gos.popping .goclip,.gos.menuing .goclip{opacity:0}
+.goq{position:absolute;left:-11px;top:-180px;width:22px;height:22px;padding:0;border-radius:50%;border:2px solid #121212;background:#fff;color:#121212;font:900 .78rem/1 system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;z-index:3;transition:opacity .3s,scale .3s;animation:goqf 2.6s ease-in-out infinite}
+.goq.hide{opacity:0;scale:.4;pointer-events:none}
+.goq.pop{animation:goqin .4s cubic-bezier(.2,1.4,.4,1),goqf 2.6s ease-in-out .4s infinite}
+@keyframes goqf{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@keyframes goqin{from{scale:.3;opacity:0}to{scale:1;opacity:1}}
+.gos.popping .goq,.gos.menuing .goq{opacity:0;pointer-events:none}
 .plscene .dd{width:100%;height:auto;display:block;overflow:visible}
 .plp,.plme{position:absolute;bottom:2px;width:21px}
 .plp{left:var(--x);transform:scaleX(-1);animation:plgo 7s var(--d) 1 both}
@@ -3783,17 +3789,24 @@ function clipCast() {
   const c = [0, 1, 2, 3].map(i => { const x = ro[i]; return x ? (presetOf(x.a) ? ddSvg(presetOf(x.a).dd, 'full') : ddSvg(null, 'full', solidColor(x.n))) : ddSvg(fill[i], 'full'); });
   return { me: meK ? ddSvg(meK, 'full') : ddSvg(null, 'full', solidColor(me.name || '')), c, w: ddSvg(fill[4], 'full') };
 }
-// a scene plays once and fades away when it ends; choosing the icon again plays it again; a re-render neither cuts nor repeats it
-let CLIP_LIVE = null, CLIP_LAST = null;
-function clipFresh(k, again) { if (!k || (!again && k === CLIP_LAST)) return false; CLIP_LAST = k; return true; }
-function clipEnd(el, k) { CLIP_LIVE = { k, node: el }; clearTimeout(el._e); el._e = setTimeout(() => { el.classList.remove('on'); if (CLIP_LIVE && CLIP_LIVE.node === el) CLIP_LIVE = null; }, 7100); }
-// a tap on the scene makes it go away
-document.addEventListener('pointerdown', e => { const c = e.target.closest && e.target.closest('.goclip.on'); if (!c) return; e.stopPropagation(); clearTimeout(c._e); c.classList.remove('on'); if (CLIP_LIVE && CLIP_LIVE.node === c) CLIP_LIVE = null; }, true);
-function clipStart(k) { return `<div class="goclip" data-k="${k || ''}"></div>`; }
+// a small «?» floats above the chosen circle; tapping it plays that icon's scene once; when the scene ends (or is tapped) the «?» comes back
+let CLIP_LIVE = null;
+const clipQ = show => { const q = $('.goq'); if (q) { q.classList.toggle('hide', !show); if (show) { q.classList.remove('pop'); void q.offsetWidth; q.classList.add('pop'); } } };
+function clipStop(el) { clearTimeout(el._e); el.classList.remove('on'); if (CLIP_LIVE && CLIP_LIVE.node === el) CLIP_LIVE = null; clipQ(!!el.dataset.k); }
+function clipPlay() {
+  const el = $('.goclip'), k = el && el.dataset.k; if (!k) return;
+  el.innerHTML = goClip(k); void el.offsetWidth; el.classList.add('on'); clipQ(false);
+  CLIP_LIVE = { k, node: el }; clearTimeout(el._e); el._e = setTimeout(() => clipStop(el), 7100);
+}
+document.addEventListener('pointerdown', e => {
+  const t = e.target.closest && e.target.closest('.goq:not(.hide), .goclip.on'); if (!t) return;
+  e.stopPropagation(); e.preventDefault();
+  if (t.classList.contains('goq')) clipPlay(); else clipStop(t);
+}, true);
+function clipStart(k) { const live = CLIP_LIVE && CLIP_LIVE.k === k; return `<div class="goclip" data-k="${k || ''}"></div>${k ? `<button type="button" class="goq${live ? ' hide' : ''}" aria-label="ما هذا؟">?</button>` : ''}`; }
 function clipMount() {
   const el = $('.goclip'); if (!el) return; const k = el.dataset.k;
-  if (CLIP_LIVE && CLIP_LIVE.k === k && CLIP_LIVE.node !== el) { el.replaceWith(CLIP_LIVE.node); return; }
-  if (clipFresh(k)) { el.innerHTML = goClip(k); requestAnimationFrame(() => el.classList.add('on')); clipEnd(el, k); }
+  if (CLIP_LIVE && CLIP_LIVE.k === k && CLIP_LIVE.node !== el) el.replaceWith(CLIP_LIVE.node);
 }
 function goClip(k) {
   if (k === 'new') return newClip();
@@ -4193,7 +4206,7 @@ function initOrbit() {
       const s = 1 + Math.max(0, 1 - dd / STEP) * .45, o = dd <= 80 ? 1 : Math.max(0, 1 - (dd - 80) / 16);
       el.style.transform = `translate(${(Math.cos(a) * R).toFixed(1)}px,${(Math.sin(a) * R - 20).toFixed(1)}px) scale(${s.toFixed(3)})`; el.style.opacity = o; el.style.pointerEvents = o > .5 ? '' : 'none'; });
     const idx = ((Math.round(-rot / STEP) % N) + N) % N;
-    if (idx !== cur) { cur = idx; S.orbKey = items[idx].dataset.key; const clip = $('.goclip'); if (clip) { const k = items[idx].dataset.clip, me = idx; clip.classList.remove('on'); clearTimeout(clip._t); clip._t = setTimeout(() => { if (cur !== me || !clipFresh(k, true)) return; clip.innerHTML = goClip(k); clip.dataset.k = k; clip.classList.add('on'); clipEnd(clip, k); }, 260); }
+    if (idx !== cur) { cur = idx; S.orbKey = items[idx].dataset.key; const clip = $('.goclip'); if (clip) { const k = items[idx].dataset.clip; clip.dataset.k = k; clearTimeout(clip._e); clip.classList.remove('on'); if (CLIP_LIVE && CLIP_LIVE.node === clip) CLIP_LIVE = null; clipQ(!!k); }
       items.forEach((e, i) => e.classList.toggle('on', i === idx)); says.forEach((e, i) => e.classList.toggle('out', i !== idx));
       if (navigator.vibrate) try { navigator.vibrate(6); } catch { /* ignore */ } }
   };
