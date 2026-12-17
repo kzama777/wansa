@@ -3748,9 +3748,9 @@ function clipCast() {
   const c = [0, 1, 2, 3].map(i => { const x = ro[i]; return x ? (presetOf(x.a) ? ddSvg(presetOf(x.a).dd, 'full') : ddSvg(null, 'full', solidColor(x.n))) : ddSvg(fill[i], 'full'); });
   return { me: meK ? ddSvg(meK, 'full') : ddSvg(null, 'full', solidColor(me.name || '')), c, w: ddSvg(fill[4], 'full') };
 }
-// each scene plays once: when it ends it fades away and never comes back (until the app is opened again); a re-render keeps the scene that is playing
-const CLIP_SEEN = new Set(); let CLIP_LIVE = null;
-function clipFresh(k) { if (!k || CLIP_SEEN.has(k)) return false; CLIP_SEEN.add(k); return true; }
+// a scene plays once and fades away when it ends; choosing the icon again plays it again; a re-render neither cuts nor repeats it
+let CLIP_LIVE = null, CLIP_LAST = null;
+function clipFresh(k, again) { if (!k || (!again && k === CLIP_LAST)) return false; CLIP_LAST = k; return true; }
 function clipEnd(el, k) { CLIP_LIVE = { k, node: el }; clearTimeout(el._e); el._e = setTimeout(() => { el.classList.remove('on'); if (CLIP_LIVE && CLIP_LIVE.node === el) CLIP_LIVE = null; }, 7100); }
 function clipStart(k) { return `<div class="goclip" data-k="${k || ''}"></div>`; }
 function clipMount() {
@@ -4017,7 +4017,7 @@ function initOrbit() {
       const s = 1 + Math.max(0, 1 - dd / STEP) * .45, o = dd <= 80 ? 1 : Math.max(0, 1 - (dd - 80) / 16);
       el.style.transform = `translate(${(Math.cos(a) * R).toFixed(1)}px,${(Math.sin(a) * R - 20).toFixed(1)}px) scale(${s.toFixed(3)})`; el.style.opacity = o; el.style.pointerEvents = o > .5 ? '' : 'none'; });
     const idx = ((Math.round(-rot / STEP) % N) + N) % N;
-    if (idx !== cur) { cur = idx; S.orbKey = items[idx].dataset.key; const clip = $('.goclip'); if (clip) { const k = items[idx].dataset.clip, me = idx; clip.classList.remove('on'); clearTimeout(clip._t); clip._t = setTimeout(() => { if (cur !== me || !clipFresh(k)) return; clip.innerHTML = goClip(k); clip.dataset.k = k; clip.classList.add('on'); clipEnd(clip, k); }, 260); }
+    if (idx !== cur) { cur = idx; S.orbKey = items[idx].dataset.key; const clip = $('.goclip'); if (clip) { const k = items[idx].dataset.clip, me = idx; clip.classList.remove('on'); clearTimeout(clip._t); clip._t = setTimeout(() => { if (cur !== me || !clipFresh(k, true)) return; clip.innerHTML = goClip(k); clip.dataset.k = k; clip.classList.add('on'); clipEnd(clip, k); }, 260); }
       items.forEach((e, i) => e.classList.toggle('on', i === idx)); says.forEach((e, i) => e.classList.toggle('out', i !== idx));
       if (navigator.vibrate) try { navigator.vibrate(6); } catch { /* ignore */ } }
   };
