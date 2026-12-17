@@ -3528,7 +3528,9 @@ function orbitItems(d) {
       } }); }
   out.push({ key: 'sec-archive', ic: 'archive', n: 'الأرشيف', t: 'الأرشيف', s: 'السهرات والطلعات السابقة والإحصائيات', sheet: () => `<div class="okick">${ico('archive')}<span>الأرشيف</span></div><div class="ottl">الأرشيف</div><p class="ometa" style="height:auto;white-space:normal">السهرات والطلعات السابقة والإحصائيات.</p><div class="obtns" style="margin-top:16px"><button type="button" class="obtn p" data-act="go" data-v="records">افتح الأرشيف</button></div>` });
   out.push({ key: 'new', ic: 'plus', n: 'جديد', t: 'خطّطوا شيئاً جديداً', s: can('create_round') ? 'سهرة، كشتة، مطعم، كويز أو سؤال' : 'اسأل المجموعة سؤالاً سريعاً', sheet: () => `<div class="ottl" style="margin-bottom:12px">جديد</div>${quickCreate()}${aiCard()}` });
-  return out;
+  // only four tasks on the ring: food, games, movies, outings
+  const ONLY = ['plate', 'brain', 'clap', 'tent'];
+  return ONLY.map(k => out.find(x => x.key === k)).filter(Boolean);
 }
 /* things that build up beside the character: what is coming in this group (two at most) */
 function goProps(d) {
@@ -4421,7 +4423,7 @@ function initOrbit() {
   const stage = $('#ostage'); if (!stage || stage.dataset.ready) return; stage.dataset.ready = '1';
   initGround(); fitGos(); initRail(); clipMount();
   if (!+stage.dataset.n) return;
-  const N = +stage.dataset.n, STEP = Math.max(360 / N, 36), P = N * STEP, R = Math.min(100, 60 + N * 5), hub = $('#ohub');
+  const N = +stage.dataset.n, STEP = N <= 5 ? 40 : Math.max(360 / N, 36), P = N * STEP, R = 100, hub = $('#ohub');
   const items = [...stage.querySelectorAll('.oit')], says = [...stage.querySelectorAll('.gosay>div')];
   let cur = Math.max(0, items.findIndex(e => e.classList.contains('on'))), rot = -cur * STEP, anim = null, drag = null;
   const place = () => {
