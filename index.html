@@ -3545,6 +3545,7 @@ function goProps(d) {
 const PROP_BW = Object.fromEntries(Object.entries(PROP_DD).map(([k, v]) => [k, v.replace(/fill="#(?!121212)[0-9A-Fa-f]{3,6}"/g, 'fill="#fff"').replace(/stroke="#(?!121212)[0-9A-Fa-f]{3,6}"/g, 'stroke="#fff"')]));
 const PROP = { ...PROP_BW, suitcase: '<g stroke="#121212" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-4 25 40)"><rect x="12" y="24" width="27" height="22" rx="4" fill="#121212" stroke="none" transform="translate(1.5,1.3)"/><rect x="12" y="24" width="27" height="22" rx="4" fill="#fff" stroke-dasharray="40 4 70"/><path d="M20 24 V18 H31 V24" fill="none"/><path d="M12 33 H39" fill="none" stroke-width="2"/><circle cx="17" cy="48" r="2" fill="#121212"/><circle cx="34" cy="48" r="2" fill="#121212"/></g></g>' };
 function propsHtml(d) {
+  return '';   // nothing beside the character for now
   if (S.newPage) return '';
   const rd = railDayInfo(); if (S.allMode && !rd) return '';
   let ps = rd ? rd.props : goProps(d); if (awayNow(S.mySt) && S.mySt.away_kind === 'travel' && (!rd || rd.o === 0)) ps = ['suitcase', ...ps].slice(0, 2);
