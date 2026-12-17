@@ -1106,6 +1106,94 @@ img.poster,.mv img{filter:none}
 @keyframes plsay{0%,22%{opacity:0;transform:translateY(4px)}25%,44%{opacity:1;transform:none}47%,100%{opacity:0}}
 @keyframes plsay2{0%,33%{opacity:0;transform:translateY(4px)}36%,48%{opacity:1;transform:none}51%,100%{opacity:0}}
 @keyframes plsay3{0%,37%{opacity:0;transform:translateY(4px)}40%,49%{opacity:1;transform:none}52%,100%{opacity:0}}
+/* the little scene above the ring for every icon: side view, same sizes as «جديد», plays once */
+.ca{position:absolute;bottom:2px;left:var(--x);width:21px}
+.ca>svg{scale:1 1}.ca.r>svg{scale:-1 1}
+.ca.s{bottom:-3px}
+.ca.w .ddb{transform-box:fill-box;transform-origin:50% 100%;animation:plbob .32s ease-in-out var(--bd,0s) var(--bn,8) alternate}
+.ca.j>svg{animation:cjump .26s ease-in-out var(--t) var(--n,4) alternate both}
+@keyframes cjump{to{translate:0 -7px}}
+.cp{position:absolute;left:var(--x);bottom:var(--y,0px);width:var(--w)}
+.cp>svg,.cp>img{width:100%;height:auto;display:block;overflow:visible}
+.cb{position:absolute;left:var(--x);bottom:var(--y,40px);padding:2px 6px;line-height:0;border-radius:10px;border:2px solid #121212;background:#fff;opacity:0;animation:cbub 7s var(--t) 1 both}
+@keyframes cbub{0%{opacity:0;transform:translateY(4px)}3%,17%{opacity:1;transform:none}20%,100%{opacity:0}}
+.goclip:not(.on) *{animation-play-state:paused!important}
+/* cinema */
+.k-cin .cdim{position:absolute;inset:0;background:#121212;opacity:0;animation:cdim 7s 1 both;pointer-events:none}
+@keyframes cdim{0%,40%{opacity:0}55%,100%{opacity:.16}}
+.k-cin .scr i{position:absolute;inset:4px;background:#121212;opacity:0;animation:cflick .5s steps(2) 3.6s 6 both}
+@keyframes cflick{0%{opacity:.15}100%{opacity:.55}}
+.k-cin .me{animation:cinme 7s 1 both}
+@keyframes cinme{0%{left:118%;bottom:2px}34%{left:78%;bottom:2px}40%,100%{left:78%;bottom:-3px}}
+.k-cin .t2>svg{animation:cinturn 7s steps(1) 1 both}
+@keyframes cinturn{0%,22%{scale:1 1}23%,36%{scale:-1 1}37%,100%{scale:1 1}}
+.k-cin .pop{animation:cinpop 7s 1 both}
+@keyframes cinpop{0%,48%{left:68%;bottom:14px}58%,100%{left:80%;bottom:16px}}
+/* restaurant */
+.k-food .wt{animation:fdw 7s 1 both}
+@keyframes fdw{0%{left:118%}24%,36%{left:52%}100%{left:125%}}
+.k-food .wt>svg{animation:fdwt 7s steps(1) 1 both}
+@keyframes fdwt{0%,36%{scale:1 1}37%,100%{scale:-1 1}}
+.k-food .dish{animation:fdd 7s 1 both}
+@keyframes fdd{0%{left:120%;bottom:40px}24%{left:54%;bottom:40px}32%,100%{left:50%;bottom:21px}}
+.k-food .bill{opacity:0;animation:fdb 7s 1 both;transform-origin:50% 100%}
+@keyframes fdb{0%,66%{opacity:0;transform:scale(.3)}70%,100%{opacity:1;transform:none}}
+/* kashta */
+.k-kash .car{animation:kcar 7s 1 both}
+@keyframes kcar{0%{left:120%}20%,100%{left:64%}}
+.k-kash .car>img{animation:kbump .18s ease-in-out 6 alternate both}
+@keyframes kbump{to{translate:0 -2px}}
+.k-kash .out{opacity:0;animation:kout 7s 1 both}
+@keyframes kout{0%,22%{opacity:0;left:70%}25%{opacity:1;left:70%}45%,100%{opacity:1;left:var(--x)}}
+.k-kash .tent{transform-origin:50% 100%;animation:ktent 7s 1 both}
+@keyframes ktent{0%,46%{scale:1 0;rotate:0deg}54%,64%{scale:1 1;rotate:0deg}70%,80%{scale:1 .22;rotate:-8deg}88%,100%{scale:1 1;rotate:0deg}}
+/* quiz */
+.k-quiz .qm{opacity:0;transform-origin:50% 100%;animation:qq 7s 1 both}
+@keyframes qq{0%,14%{opacity:0;transform:scale(.2)}20%,46%{opacity:1;transform:none}52%,100%{opacity:0;transform:scale(.6)}}
+.k-quiz .bz i{position:absolute;left:3px;right:3px;top:2px;height:7px;border-radius:7px 7px 2px 2px;background:#121212;opacity:0}
+.k-quiz .bz.mine i{animation:qlit 7s 1 both}
+@keyframes qlit{0%,45%{opacity:0}47%,100%{opacity:1}}
+.k-quiz .bz{animation:qpress 7s 1 both;transform-origin:50% 100%}
+@keyframes qpress{0%,44%{scale:1 1}46%{scale:1 .7}50%,100%{scale:1 1}}
+/* todo */
+.k-todo .me{animation:tdme 7s 1 both}
+.k-todo .bx1{animation:tdb1 7s 1 both}
+.k-todo .bx2{animation:tdb2 7s 1 both}
+@keyframes tdme{0%{left:118%;rotate:0deg}34%{left:48%;rotate:0deg}44%{left:48%;rotate:0deg}47%{left:48%;rotate:-9deg}51%{left:48%;rotate:6deg}55%,60%{left:48%;rotate:0deg}100%{left:-30%}}
+@keyframes tdb1{0%{left:118%}34%,60%{left:48%}100%{left:-30%}}
+@keyframes tdb2{0%,36%{left:48%;bottom:96px;opacity:0}38%{opacity:1;bottom:96px}45%{bottom:44px}48%{bottom:49px}51%,60%{left:48%;bottom:44px;opacity:1}100%{left:-30%;bottom:44px;opacity:1}}
+/* money */
+.k-money .coin{opacity:0;animation:mcoin 7s 1 both}
+@keyframes mcoin{0%,24%{opacity:0;left:28%;bottom:20px}26%{opacity:1;left:28%;bottom:20px}36%{left:46%;bottom:62px;animation-timing-function:ease-in}46%{left:64%;bottom:24px;opacity:1;transform:none}52%,100%{left:66%;bottom:14px;opacity:0;transform:scale(.3)}}
+/* group bell */
+.k-grp .bell{transform-origin:50% 0;animation:gbell 7s 1 both}
+@keyframes gbell{0%{opacity:0;rotate:0deg}5%{opacity:1}10%{rotate:22deg}15%{rotate:-22deg}20%{rotate:18deg}25%{rotate:-14deg}30%{rotate:8deg}35%{rotate:0deg;opacity:1}42%,100%{opacity:0}}
+.k-grp .me{animation:gme 7s 1 both}
+@keyframes gme{0%,62%{left:62%}92%,100%{left:40%}}
+/* archive */
+.k-arc .mem{opacity:0;animation:amem 7s var(--t) 1 both}
+@keyframes amem{0%{opacity:0;bottom:22px;transform:scale(.4)}5%{opacity:1;transform:none}24%{opacity:1;bottom:58px}30%,100%{opacity:0;bottom:66px}}
+.k-arc .book{transform-origin:50% 100%;animation:abook 7s 1 both}
+@keyframes abook{0%,8%{scale:.2 1}14%,100%{scale:1 1}}
+/* mood wheel */
+.k-whl .wh>img{animation:wspin 7s 1 both}
+@keyframes wspin{0%,8%{rotate:0deg}60%,100%{rotate:1530deg;animation-timing-function:cubic-bezier(.1,.7,.2,1)}}
+.k-whl .wh>img{animation-timing-function:cubic-bezier(.15,.6,.25,1)}
+/* same film */
+.k-same .me>svg{animation:sflip 7s steps(1) 1 both}
+@keyframes sflip{0%,18%{scale:1 1}19%,36%{scale:-1 1}37%,54%{scale:1 1}55%,70%{scale:-1 1}71%,100%{scale:1 1}}
+/* event */
+.k-ev .note{opacity:0;animation:enote 2.2s ease-out var(--t) 2 both}
+@keyframes enote{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(10px,-34px)}}
+/* trip */
+.k-trip .plane{animation:tplane 7s 1 both}
+@keyframes tplane{0%,34%{left:-22%;bottom:40px}80%,100%{left:120%;bottom:70px}}
+.k-trip .me{animation:tme 7s 1 both}
+.k-trip .bag{animation:tbag 7s 1 both}
+@keyframes tme{0%{left:118%}30%,62%{left:44%}100%{left:-30%}}
+@keyframes tbag{0%{left:126%}30%,62%{left:52%}100%{left:-22%}}
+.k-trip .me>svg{animation:tlook 7s steps(1) 1 both}
+@keyframes tlook{0%,38%{scale:1 1}39%,58%{scale:-1 1}59%,100%{scale:1 1}}
 .ppnew{margin-top:10px}
 /* the bubbles around the character */
 .menuscrim{position:fixed;inset:0;z-index:38;background:color-mix(in srgb,var(--velvet) 55%,transparent);animation:fadein .2s}
@@ -3641,6 +3729,80 @@ function newClip() {
       <span class="plme">${meSvg}</span><span class="plbub me">${blah(34)}</span>
     </div>`;
 }
+// one short scene per icon, all from the side and at the same size as «جديد»
+const SVP = (vb, body) => `<svg viewBox="${vb}" aria-hidden="true"><g fill="#fff" stroke="#121212" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
+const CLIP_OF = { clap: 'cin', plate: 'food', tent: 'kash', brain: 'quiz', event: 'ev', plane: 'trip', wheel: 'whl', clipboard: 'todo', money: 'money', bell: 'grp', profile: 'grp', archive: 'arc', plus: 'new' };
+function clipKind(it) { return !it ? null : String(it.key).startsWith('fo') ? 'same' : CLIP_OF[it.ic] || null; }
+function clipCast() {
+  const me = S.me || {}, meK = presetOf(me.avatar) ? presetOf(me.avatar).dd : null;
+  const ro = ((S.data && S.data.roster) || []).filter(x => x.id !== (S.data && S.data.member && S.data.member.id)).slice(0, 4);
+  const fill = ['cap', 'hijab', 'grandpa', 'girl', 'curly', 'kid'];
+  const c = [0, 1, 2, 3].map(i => { const x = ro[i]; return x ? (presetOf(x.a) ? ddSvg(presetOf(x.a).dd, 'full') : ddSvg(null, 'full', solidColor(x.n))) : ddSvg(fill[i], 'full'); });
+  return { me: meK ? ddSvg(meK, 'full') : ddSvg(null, 'full', solidColor(me.name || '')), c, w: ddSvg(fill[4], 'full') };
+}
+function goClip(k) {
+  if (k === 'new') return newClip();
+  if (!k) return '';
+  const { me, c, w } = clipCast();
+  const A = (svg, x, cls = '', st = '') => `<span class="ca ${cls}" style="--x:${x}%;${st}">${svg}</span>`;
+  const B = (x, y, t, wd = 22) => `<span class="cb" style="--x:${x}%;--y:${y}px;--t:${t}s">${blah(wd)}</span>`;
+  const P = (x, wd, inner, cls = '', y = 0, st = '') => `<span class="cp ${cls}" style="--x:${x}%;--w:${wd}px;--y:${y}px;${st}">${inner}</span>`;
+  const I = n => `<img src="${ICO_IMG[n]}" alt="">`;
+  const chair = SVP('0 0 22 22', '<path d="M3 2 V20 M3 12 H18 V20"/>');
+  let h = '';
+  if (k === 'cin') {
+    h = P(2, 50, SVP('0 0 50 34', '<rect x="2" y="2" width="46" height="26" rx="2"/><path d="M14 28 L12 33 M36 28 L38 33"/>') + '<i></i>', 'scr', 30)
+      + [40, 52, 64, 78].map(x => P(x - 1, 20, chair)).join('')
+      + A(c[0], 40, 's') + A(c[1], 52, 's') + A(c[2], 64, 's t2')
+      + P(68, 11, I('popcorn'), 'pop', 14)
+      + A(me, 118, 'me w', '--bn:7') + B(56, 40, 1.7, 14) + `<span class="cdim"></span>`;
+  } else if (k === 'food') {
+    h = A(c[0], 24, 'r s') + A(c[1], 31, 'r s') + A(me, 66, 's') + A(c[2], 74, 's')
+      + P(37, 74, SVP('0 0 74 26', '<path d="M2 4 H72 M10 4 V25 M64 4 V25"/>'), '', 14)
+      + A(w, 118, 'wt w', '--bn:9') + P(120, 16, SVP('0 0 16 8', '<path d="M1 4 H15 M4 4 Q8 -1 12 4"/>'), 'dish', 40)
+      + P(53, 10, SVP('0 0 10 12', '<path d="M1 1 H9 V11 L7 9.5 L5 11 L3 9.5 L1 11 Z M3 4 H7 M3 7 H6"/>'), 'bill', 21)
+      + B(18, 40, 2.9) + B(60, 40, 3.2) + B(16, 40, 5.1, 12) + B(62, 40, 5.4, 12);
+  } else if (k === 'kash') {
+    h = P(3, 52, SVP('0 0 52 36', '<path d="M2 35 L26 3 L50 35 Z M26 3 V35 M20 35 L26 22 L32 35"/>'), 'tent')
+      + P(120, 46, I('car'), 'car')
+      + [[c[0], 30], [c[1], 38], [me, 46], [c[2], 54]].map(([sv, x], i) => A(sv, x, 'out w', `--bd:${(1.75 + i * .1).toFixed(2)}s;--bn:4;animation-delay:${(i * .12).toFixed(2)}s`)).join('')
+      + B(40, 40, 4.9);
+  } else if (k === 'quiz') {
+    const bz = cls => `<span class="cp bz ${cls}" style="--x:${cls ? 60 : 31}%;--w:14px">${SVP('0 0 14 22', '<path d="M2 9 Q7 0 12 9 Z M7 9 V21 M3 21 H11"/>')}<i></i></span>`;
+    h = A(c[0], 20, 'r') + A(me, 68, 'j', '--t:3.6s;--n:6') + bz('') + bz('mine')
+      + P(44, 22, I('question'), 'qm', 44) + B(10, 40, 4.3, 14) + B(58, 42, 4.6);
+  } else if (k === 'todo') {
+    const box = SVP('0 0 18 14', '<rect x="1" y="1" width="16" height="12" rx="1"/><path d="M1 5 H17 M9 1 V5"/>');
+    h = A(me, 118, 'me w', '--bn:26') + P(118, 18, box, 'bx1', 30) + P(48, 18, box, 'bx2', 96) + B(56, 58, 3.5, 12);
+  } else if (k === 'money') {
+    h = A(c[0], 20, 'r j', '--t:1.4s;--n:2') + A(me, 66, 'j', '--t:3.2s;--n:2')
+      + P(28, 10, SVP('0 0 10 10', '<circle cx="5" cy="5" r="4"/><path d="M5 3 V7"/>'), 'coin')
+      + B(10, 40, .5, 16) + B(58, 42, 4.1);
+  } else if (k === 'grp') {
+    h = A(c[0], 8, 'r j', '--t:3s;--n:4') + A(c[1], 17, 'r j', '--t:3.15s;--n:4') + A(c[2], 26, 'r j', '--t:3.3s;--n:4')
+      + A(me, 62, 'me w', '--bd:4.3s;--bn:7') + P(62, 18, I('bell'), 'bell', 42) + B(12, 40, 3.2) + B(22, 46, 3.6, 16);
+  } else if (k === 'arc') {
+    h = A(me, 60, 's') + P(50, 18, SVP('0 0 18 10', '<path d="M9 9 Q5 6 1 8 V2 Q5 0 9 3 Q13 0 17 2 V8 Q13 6 9 9 Z M9 3 V9"/>'), 'book', 12)
+      + ['clap', 'tent', 'plate'].map((n, i) => `<span class="cp mem" style="--x:${48 + i * 3}%;--w:15px;--t:${(1 + i * 1.6).toFixed(1)}s">${I(n)}</span>`).join('')
+      + A(c[0], 22, 'r') + B(12, 40, 5.6, 14);
+  } else if (k === 'whl') {
+    h = P(26, 34, I('wheel'), 'wh', 14) + P(31, 24, SVP('0 0 24 16', '<path d="M12 1 L4 15 H20 Z"/>')) + P(34.5, 8, SVP('0 0 8 8', '<path d="M4 7 L1 1 H7 Z" fill="#121212"/>'), '', 46)
+      + A(me, 64, 'j', '--t:4.3s;--n:4') + B(56, 42, 4.7);
+  } else if (k === 'same') {
+    h = A(c[0], 4, 'r') + A(c[1], 12, 'r') + A(c[2], 74, '') + A(c[3], 82, '')
+      + P(41, 22, SVP('0 0 22 30', '<rect x="1" y="1" width="20" height="28" rx="2"/><path d="M5 22 L9 15 L13 20 L15 17 L18 22 M7 7 H15"/>'), '', 44)
+      + A(me, 44, 'me j', '--t:5.1s;--n:2') + B(6, 40, 1.2) + B(72, 40, 2.4) + B(6, 40, 3.7, 14) + B(72, 40, 4.4, 14);
+  } else if (k === 'ev') {
+    h = P(2, 72, SVP('0 0 72 12', '<rect x="1" y="1" width="70" height="10" rx="1"/>')) + A(c[0], 12, 'r j', '--t:.6s;--n:18', 'bottom:12px')
+      + [0, 1, 2].map(i => `<span class="cp note" style="--x:${16 + i * 5}%;--w:9px;--y:44px;--t:${(.8 + i * .7).toFixed(1)}s">${SVP('0 0 9 12', '<path d="M3 10 V2 L8 1 V8" fill="none"/><circle cx="2.5" cy="10" r="1.6" fill="#121212"/>')}</span>`).join('')
+      + A(c[1], 46, 'j', '--t:2.2s;--n:8') + A(me, 56, 'j', '--t:2.4s;--n:8') + A(c[2], 66, 'j', '--t:2.6s;--n:8') + A(c[3], 76, 'j', '--t:2.3s;--n:8') + B(60, 40, 4.6);
+  } else if (k === 'trip') {
+    h = A(c[0], 80, 'j', '--t:3.2s;--n:4') + A(c[1], 88, 'j', '--t:3.35s;--n:4')
+      + A(me, 118, 'me w', '--bn:7') + P(126, 12, SVP('0 0 12 16', '<rect x="1" y="4" width="10" height="11" rx="1.5"/><path d="M4 4 V1 H8 V4"/>'), 'bag')
+      + P(-22, 26, I('plane'), 'plane', 40) + B(38, 40, 3.1) + B(78, 40, 3.6, 14);
+  }
+  return `<div class="plscene k-${k}" aria-hidden="true">${h}</div>`;
+}
 function newPop() {
   const me = S.me || {}, meK = presetOf(me.avatar) ? presetOf(me.avatar).dd : null;
   const ro = ((S.data && S.data.roster) || []).filter(x => x.id !== (S.data && S.data.member && S.data.member.id)).slice(0, 4);
@@ -3799,8 +3961,8 @@ function goScene(d) {
   const menuing = S.meMenu && !S.newPage, popping = !!S.goPop && !S.allMode && !S.newPage, popAnim = popping && S.popIn ? ' pop-in' : !popping && S.popOut ? ' pop-out' : ''; S.popOut = false;
   return `<section class="gos${sh && S.goSheetShown && !S.modal ? ' open' : ''}${enter}${popping ? ' popping' : ''}${menuing ? ' menuing' : ''}${popAnim}" id="gos" aria-label="GO">
     <div class="gostage" id="ostage" data-n="${N}"><div class="gohub" id="ohub">${N ? '<div class="gohalo"></div>' : ''}
-      <div class="oring">${its.map((a, i) => `<button type="button" class="oit${i === cur ? ' on' : ''}" data-i="${i}" data-key="${a.key}" aria-label="${esc(a.n)}">${ico(a.ic)}${a.dot && !(S.mySt && S.mySt.mute) ? '<u></u>' : ''}</button>`).join('')}</div>
-      ${N && !S.allMode ? `<div class="goclip${its[cur] && its[cur].key === 'new' ? ' on' : ''}">${newClip()}</div>` : ''}
+      <div class="oring">${its.map((a, i) => `<button type="button" class="oit${i === cur ? ' on' : ''}" data-i="${i}" data-key="${a.key}" data-clip="${clipKind(a) || ''}" aria-label="${esc(a.n)}">${ico(a.ic)}${a.dot && !(S.mySt && S.mySt.mute) ? '<u></u>' : ''}</button>`).join('')}</div>
+      ${N ? `<div class="goclip${clipKind(its[cur]) ? ' on' : ''}">${goClip(clipKind(its[cur]))}</div>` : ''}
       <div class="ognd"></div>${propsHtml(d)}<button type="button" class="gome" data-act="me-menu" aria-label="خياراتي" aria-expanded="${!!S.meMenu}">${meSvg}</button>${meMenuHtml()}
       ${rd ? `<div class="gosay"><div><b>${esc(rd.t)}</b><small>${rd.dot ? '<i>● </i>' : ''}${esc(rd.s)}</small></div></div>` : N ? `<div class="gosay">${its.map((a, i) => `<div class="${i === cur ? '' : 'out'}"><b>${esc(a.t)}</b><small>${a.dot ? '<i>● </i>' : ''}${esc(a.s || '')}</small></div>`).join('')}</div>` : empty}
       ${S.newPage ? '' : `<button type="button" class="gomood" data-act="me-menu" aria-label="حالتي">${meBadge()}</button>`}</div>
@@ -3837,7 +3999,7 @@ function initOrbit() {
       const s = 1 + Math.max(0, 1 - dd / STEP) * .45, o = dd <= 80 ? 1 : Math.max(0, 1 - (dd - 80) / 16);
       el.style.transform = `translate(${(Math.cos(a) * R).toFixed(1)}px,${(Math.sin(a) * R - 20).toFixed(1)}px) scale(${s.toFixed(3)})`; el.style.opacity = o; el.style.pointerEvents = o > .5 ? '' : 'none'; });
     const idx = ((Math.round(-rot / STEP) % N) + N) % N;
-    if (idx !== cur) { cur = idx; S.orbKey = items[idx].dataset.key; const clip = $('.goclip'); if (clip) { const on = S.orbKey === 'new'; if (on && !clip.classList.contains('on')) clip.innerHTML = newClip(); clip.classList.toggle('on', on); }
+    if (idx !== cur) { cur = idx; S.orbKey = items[idx].dataset.key; const clip = $('.goclip'); if (clip) { const k = items[idx].dataset.clip, me = idx; clip.classList.remove('on'); clearTimeout(clip._t); clip._t = setTimeout(() => { if (cur !== me) return; clip.innerHTML = goClip(k); if (k) clip.classList.add('on'); }, 260); }
       items.forEach((e, i) => e.classList.toggle('on', i === idx)); says.forEach((e, i) => e.classList.toggle('out', i !== idx));
       if (navigator.vibrate) try { navigator.vibrate(6); } catch { /* ignore */ } }
   };
