@@ -3943,7 +3943,8 @@ document.addEventListener('pointerdown', e => {
   e.stopPropagation(); e.preventDefault();
   if (t.classList.contains('goq')) clipPlay(); else clipStop(t);
 }, true);
-function clipStart(k) { const live = CLIP_LIVE && CLIP_LIVE.k === k; return `<div class="goclip" data-k="${k || ''}"></div>${k ? `<button type="button" class="goq${live ? ' hide' : ''}" aria-label="ما هذا؟">?</button>` : ''}`; }
+const CLIPS_ON = false;   // the «?» and the scenes are switched off for now
+function clipStart(k) { if (!CLIPS_ON) return ''; const live = CLIP_LIVE && CLIP_LIVE.k === k; return `<div class="goclip" data-k="${k || ''}"></div>${k ? `<button type="button" class="goq${live ? ' hide' : ''}" aria-label="ما هذا؟">?</button>` : ''}`; }
 function clipMount() {
   const el = $('.goclip'); if (!el) return; const k = el.dataset.k;
   if (CLIP_LIVE && CLIP_LIVE.k === k && CLIP_LIVE.node !== el) el.replaceWith(CLIP_LIVE.node);
