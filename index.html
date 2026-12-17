@@ -1094,6 +1094,12 @@ img.poster,.mv img{filter:none}
 .mebub span{font-size:21px;line-height:1}
 .mebub small{position:absolute;top:53px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.66rem;font-weight:800;color:#131316}
 .mebub.on{background:#ececf0}
+form[data-form=away] .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}form[data-form=away] .row span{min-width:0}form[data-form=away] input[type=date]{width:100%;min-width:0;box-sizing:border-box}
+.mebub{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.mebub .lp{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(.3) rotate(-30deg);transition:transform .3s cubic-bezier(.2,1.5,.4,1),opacity .2s;font-style:normal}
+.mebub .lp .ico{width:26px;height:26px}
+.mebub.toplane>span{opacity:0;transform:scale(.3);transition:transform .2s,opacity .2s}
+.mebub.toplane .lp{opacity:1;transform:none}
 @keyframes bubin{from{transform:translate(0,-30px) scale(.2);opacity:0}}
 /* free days */
 .frlist{display:flex;flex-direction:column;gap:6px;max-height:52dvh;overflow:auto}
@@ -2707,6 +2713,10 @@ function greyEmoji(el) {
     n.replaceWith(...s.childNodes); });
 }
 document.body.insertAdjacentHTML('beforeend', DD_DEFS);
+{ let lpT = null;
+  document.addEventListener('pointerdown', e => { const b = e.target.closest('.mebub[data-act=away-open]'); if (!b) return; delete b.dataset.long;
+    lpT = setTimeout(() => { b.dataset.long = '1'; b.classList.add('toplane'); const s = b.querySelector('small'); if (s) s.textContent = 'مسافر'; if (navigator.vibrate) try { navigator.vibrate(12); } catch { /* ignore */ } }, 520); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => document.addEventListener(ev, () => { clearTimeout(lpT); }, true)); }
 /* every group has its own soft background colour; «الكل» and «جديد» stay neutral */
 const GCOL = ['#ECE4FA', '#FCE7D8', '#DFF3E7', '#DDEBFB', '#F7F1D2', '#FAE1EA'], KCOL = { family: 0, friends: 1, work: 3 };
 function groupColor(id) {
@@ -3323,7 +3333,7 @@ const PROP = { ...PROP_BW, suitcase: '<g stroke="#121212" stroke-width="2.8" str
 function propsHtml(d) {
   if (S.newPage) return '';
   const rd = railDayInfo(); if (S.allMode && !rd) return '';
-  let ps = rd ? rd.props : goProps(d); if (awayNow(S.mySt) && (!rd || rd.o === 0)) ps = ['suitcase', ...ps].slice(0, 2);
+  let ps = rd ? rd.props : goProps(d); if (awayNow(S.mySt) && S.mySt.away_kind === 'travel' && (!rd || rd.o === 0)) ps = ['suitcase', ...ps].slice(0, 2);
   const key = S.gid + ':' + (rd ? rd.o : '') + ':' + ps.join(','), anim = S.propsKey !== key; S.propsKey = key;
   return ['l', 'r'].map((side, i) => ps[i] ? `<div class="goprop ${side}${anim ? ' build' : ''}${rd && rd.past ? ' past' : ''}" aria-hidden="true"><svg viewBox="0 0 50 50"><g class="pc" style="animation-delay:${i * 90}ms">${PROP[ps[i]]}</g></svg></div>` : '').join('');
 }
@@ -3622,7 +3632,7 @@ const isAwayDay = (st, k) => st && st.away_from && st.away_from <= k && st.away_
 const myFree = k => (((S.mySt && S.mySt.free) || []).find(x => x.day === k) || {}).parts || [];
 function meBadge() {
   const st = S.mySt || {};
-  return ico(S.dayMood && MOOD_IC[S.dayMood] ? MOOD_IC[S.dayMood] : awayNow(st) ? 'suitcase' : st.mute ? 'belloff' : 'profile');
+  return ico(S.dayMood && MOOD_IC[S.dayMood] ? MOOD_IC[S.dayMood] : awayNow(st) ? (st.away_kind === 'travel' ? 'plane' : 'suitcase') : st.mute ? 'belloff' : 'profile');
 }
 const ME_OPTS = [
   ['mymood-pick', 'sleepy', 'مزاجي'], ['free-open', 'calendar', 'متى فاضي'], ['away-open', 'suitcase', 'مو موجود'], ['char-pick', 'mask', 'شخصيتي'],
@@ -3634,8 +3644,8 @@ function meMenuHtml() {
   return `<div class="memenu" role="menu" aria-label="خياراتي">${ME_OPTS.map(([act, e, l], i) => {
     const deg = -208 + i * (236 / (N - 1)), a = deg * Math.PI / 180, x = Math.cos(a) * R, y = Math.sin(a) * R - 40;
     const on = act === 'mute-toggle' ? !!st.mute : act === 'away-open' ? awayNow(st) || !!st.away_from : act === 'mymood-pick' ? !!S.dayMood : act === 'free-open' ? !!(st.free || []).length : false;
-    const em = ico(act === 'mymood-pick' && S.dayMood ? MOOD_IC[S.dayMood] : e);
-    return `<button type="button" class="mebub${on ? ' on' : ''}" role="menuitem" data-act="${act}" style="--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;--d:${i * 28}ms"><span>${em}</span><small>${esc(act === 'mute-toggle' && st.mute ? 'إلغاء الصمت' : l)}</small></button>`; }).join('')}</div>`;
+    const em = ico(act === 'mymood-pick' && S.dayMood ? MOOD_IC[S.dayMood] : act === 'away-open' && st.away_kind === 'travel' && st.away_from ? 'plane' : e);
+    return `<button type="button" class="mebub${on ? ' on' : ''}" role="menuitem" data-act="${act}" style="--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;--d:${i * 28}ms"><span>${em}</span><small>${esc(act === 'mute-toggle' && st.mute ? 'إلغاء الصمت' : act === 'away-open' && st.away_kind === 'travel' && st.away_from ? 'مسافر' : l)}</small>${act === 'away-open' ? `<i class="lp">${ico('plane')}</i>` : ''}</button>`; }).join('')}</div>`;
 }
 function freeModal() {
   const rows = []; for (let o = 0; o <= 13; o++) { const d = dayAt(o), k = dkey(d), ps = myFree(k), away = isAwayDay(S.mySt, k);
@@ -3646,10 +3656,10 @@ function freeModal() {
     <div class="frlist">${rows.join('')}</div><button type="button" class="btn block" style="margin-top:12px" data-act="close-modal">تم</button></div></div>`;
 }
 function awayModal() {
-  const st = S.mySt || {}, t = todayKey(), t2 = dkey(dayAt(2));
-  return `<div class="scrim" data-act="close-modal"><div class="sheet"><h3>مو موجود ✈️</h3>
-    <p class="muted" style="font-size:.84rem;margin:4px 0 12px">سفر أو انشغال؟ تظهر شخصيتك بحقيبة سفر، ويعرف أفراد مجموعاتك، وونسة 🤖 لا يقترح مواعيد في هذه الأيام.</p>
-    <form data-form="away"><div class="row"><span style="flex:1"><label for="awF">من</label><input id="awF" name="from" type="date" min="${t}" value="${esc(st.away_from || t)}" required></span>
+  const st = S.mySt || {}, t = todayKey(), t2 = dkey(dayAt(2)), travel = (S.modal && S.modal.kind) === 'travel';
+  return `<div class="scrim" data-act="close-modal"><div class="sheet"><h3 class="moodlab">${ico(travel ? 'plane' : 'suitcase')}${travel ? 'مسافر' : 'مو موجود'}</h3>
+    <p class="muted" style="font-size:.84rem;margin:4px 0 12px">${travel ? 'تظهر شخصيتك بحقيبة سفر، ويعرف أفراد مجموعاتك أنك مسافر، وونسة 🤖 لا يقترح مواعيد في هذه الأيام.' : 'مشغول في هذه الأيام؟ يعرف أفراد مجموعاتك، وونسة 🤖 لا يقترح مواعيد فيها.'}</p>
+    <form data-form="away"><input type="hidden" name="kind" value="${travel ? 'travel' : 'busy'}"><div class="row"><span style="flex:1"><label for="awF">من</label><input id="awF" name="from" type="date" min="${t}" value="${esc(st.away_from || t)}" required></span>
     <span style="flex:1"><label for="awT">إلى</label><input id="awT" name="to" type="date" min="${t}" value="${esc(st.away_to || t2)}" required></span></div>
     <button class="btn primary block" style="margin-top:14px">حفظ</button></form>
     ${st.away_from ? '<button type="button" class="btn block" style="margin-top:8px" data-act="away-clear">رجعت · ألغِ «مو موجود»</button>' : ''}
@@ -3659,7 +3669,7 @@ function statusCard() {
   const ps = ((S.gst && S.gst.people) || []).filter(m => m.mood || m.away_from || m.mute); if (!ps.length) return '';
   const fmtD = k => { const d = new Date(k + 'T12:00:00'); return `${n(d.getDate())}/${n(d.getMonth() + 1)}`; };
   return `<div class="panel" style="margin-bottom:12px"><b>حال المجموعة اليوم</b><div class="glist" style="margin-top:8px">${ps.map(m => {
-    const bits = [m.mood && MOODS[m.mood] ? MOODS[m.mood][1] + ' ' + MOODS[m.mood][0] : '', m.away_from ? `✈️ مو موجود ${fmtD(m.away_from)}–${fmtD(m.away_to)}` : '', m.mute ? '🔕 صامت اليوم' : ''].filter(Boolean);
+    const bits = [m.mood && MOODS[m.mood] ? MOODS[m.mood][1] + ' ' + MOODS[m.mood][0] : '', m.away_from ? `${m.away_kind === 'travel' ? 'مسافر' : 'مو موجود'} ${fmtD(m.away_from)}–${fmtD(m.away_to)}` : '', m.mute ? 'صامت اليوم' : ''].filter(Boolean);
     return `<div class="grow"><span class="gic">${av(m.a, m.n)}</span><span class="gtx"><b>${esc(m.mine ? 'أنت' : m.n)}</b><small>${esc(bits.join(' · '))}</small></span></div>`; }).join('')}</div></div>`;
 }
 
@@ -4672,7 +4682,7 @@ const acts = {
   'char-pick': () => openChars(),
   'me-menu': () => { S.meMenu = !S.meMenu; S.goPop = null; renderSoft(); },
   'free-open': () => { S.modal = { type: 'free' }; render(); },
-  'away-open': () => { S.modal = { type: 'away' }; render(); },
+  'away-open': t => { S.modal = { type: 'away', kind: t && t.dataset && t.dataset.long ? 'travel' : 'busy' }; render(); },
   'free-set': t => guard(async () => {
     const k = t.dataset.k, p = t.dataset.p, cur = myFree(k), next = cur.includes(p) ? cur.filter(x => x !== p) : [...cur, p];
     await rpc('set_free', { p_day: k, p_parts: next });
@@ -5080,7 +5090,8 @@ const forms = {
     S.hostForm = false; S.popIn = false; await loadHomeBox(); toast('عرضت بيتك للسهرة 🏠');
   }),
   away: f => guard(async () => { const from = val(f, 'from'), to = val(f, 'to'); if (!from || !to || to < from) { toast('اختر تاريخين صحيحين', true); return; }
-    await rpc('set_away', { p_from: from, p_to: to }); S.mySt = { ...(S.mySt || {}), away_from: from, away_to: to }; S.modal = null; loadMoods(); render(); toast('✈️ رحلة سعيدة'); }),
+    const kind = val(f, 'kind') === 'travel' ? 'travel' : 'busy';
+    await rpc('set_away', { p_from: from, p_to: to, p_kind: kind }); S.mySt = { ...(S.mySt || {}), away_from: from, away_to: to, away_kind: kind }; S.modal = null; loadMoods(); render(); toast(kind === 'travel' ? 'رحلة سعيدة ✈️' : 'تمام، سجّلنا أنك مو موجود'); }),
   'opay-budget': f => guard(async () => { await grpc('outing_pay', { p_outing: S.oid, p_action: 'budget', p_amount: +val(f, 'amount') }); await loadOuting(); render(); toast('حُفظت الميزانية'); }),
   'opay-order': f => guard(async () => { const a = val(f, 'amount'); await grpc('outing_pay', { p_outing: S.oid, p_action: 'order', p_amount: a ? +a : null }); await loadOuting(); render(); toast('سُجّل طلبك'); }),
   'oadd-place': f => guard(async () => { const url = val(f, 'pm').trim(); await grpc('outing_place', { p_outing: S.oid, p_action: 'add', p_name: val(f, 'pn'), p_ptype: val(f, 'pt'), p_price: +val(f, 'pr') || null, p_map_url: url || null }); await loadOuting(); render(); toast('أُضيف المطعم'); }),
