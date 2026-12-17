@@ -1128,7 +1128,7 @@ form[data-form=away] .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}for
 .ppst{margin-inline-start:auto;background:#ececf0;color:#131316;border-radius:10px;padding:2px 8px;font-size:.68rem}.ppst.act{background:#F06A3E;color:#fff}
 .ppt{font-size:1.25rem;font-weight:900;margin:4px 0 1px;color:#131316;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ppm{font-size:.72rem;color:var(--muted,#8b8b94);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ppfilms{display:flex;gap:12px;margin:16px 0 12px}.ppfilms.one{justify-content:center}.ppfilms.one .ppfilm{flex:0 0 34%}
+.ppfilms{display:flex;gap:12px;margin:16px 0 12px;justify-content:center}.ppfilms .ppfilm{flex:0 0 calc((100% - 24px) / 3)}.ppfilms.one{justify-content:center}.ppfilms.one .ppfilm{flex:0 0 34%}
 .ppfilm{flex:1;min-width:0;position:relative;border:0;background:none;padding:0;font:inherit;text-align:center;cursor:pointer;transition:transform .25s cubic-bezier(.2,1.5,.4,1)}
 .ppfilm svg{width:100%;display:block;margin-bottom:2px}.ppfilm small{font-size:.64rem;font-weight:800;color:var(--muted,#8b8b94)}
 .ppfilm.on{transform:translateY(-4px) scale(1.06)}
@@ -1156,6 +1156,9 @@ form[data-form=away] .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}for
 .rposter img{width:100%;height:100%;object-fit:cover;display:block}
 .rposter b{position:absolute;inset:0;display:grid;place-items:center;padding:6px;font-size:.72rem;font-weight:900;color:#121212;text-align:center;line-height:1.3}
 .rposter:after{content:"";position:absolute;left:50%;top:-5px;width:26px;height:10px;margin-left:-13px;background:rgba(255,255,255,.75);border:1.5px solid #121212;border-radius:2px;transform:rotate(calc(var(--r,0deg) * -3))}
+.ppsec{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:16px 0 2px}.ppsec small{font-size:.66rem;color:var(--muted,#8b8b94)}
+.ppsect{display:flex;align-items:center;gap:6px;font-size:.86rem;font-weight:900;color:#131316}.ppsect .ico{width:22px;height:22px}
+.ppdiv{height:0;border-top:2.5px dashed #d6d6dc;margin:16px -4px 0}
 .ppph{flex:1;aspect-ratio:66/86;border-radius:9px;border:2.5px dashed #d6d6dc;background:#f6f6f8}
 
 body{transition:background-color .45s ease}
@@ -3554,15 +3557,30 @@ function posterPal(m) {
 // the film's real poster inside a doodle frame (thick black line, hard shadow, a little tilt)
 const filmPoster = (m, seed) => { const src = m.poster_url ? IMG(m.poster_url, 'w185') : '', r = ((faHash(m.title || '') + (seed || 0)) % 7) - 3;
   return `<span class="rposter" style="--r:${r * .9}deg">${src ? `<img src="${esc(src)}" alt="" loading="lazy" draggable="false">` : `<b>${esc(m.title || '')}</b>`}</span>`; };
-/* no movie night yet: the box shows films picked for this group's taste, as doodle posters */
+/* films for the cinema box: my own taste first, then the group's */
+function rankRecs(items) {
+  const t = S.taste || {}, like = new Set(t.genres || []), hate = new Set(t.dislikes || []);
+  const mine = x => (x.genre_ids || []).reduce((s, g) => s + (like.has(g) ? 1 : 0) - (hate.has(g) ? 1.5 : 0), 0);
+  return [...items].sort((a, b) => mine(b) - mine(a) || (b.match || 0) - (a.match || 0));
+}
+function discoverSections() {
+  const rec = S.rec, ok = rec && rec.state === 'ok', all = ok ? (rec.items || []).filter(x => x.title) : [], boss = can('create_round');
+  const pick = cine => rankRecs(all.filter(x => cine ? x.source === 'cinema' : x.source && x.source !== 'cinema')).slice(0, 3)
+    .map(x => ({ id: 'r' + x.id, tmdb_id: x.id, title: x.title, poster_url: x.poster_path || '', source: x.source, match: x.match }));
+  const msg = !region() ? 'حدّد بلدك من ملفك لنقترح أفلاماً' : rec && rec.state === 'error' ? 'تعذّر جلب الأفلام الآن' : 'جارٍ اختيار الأفلام…';
+  const row = (list, cine) => list.length ? `<div class="ppfilms">${list.map((m, i) => `<button type="button" class="ppfilm" data-act="movie-info" data-tmdb="${m.tmdb_id}" data-src="${esc(m.source || '')}" aria-label="${esc(m.title)}">${filmPoster(m, (cine ? 10 : 30) + i)}<span class="ppt2">${esc(m.title)}</span><small>${cine ? (m.match ? n(m.match) + '٪ يناسبكم' : 'في السينما') : esc(m.source)}</small></button>`).join('')}</div>`
+    : ok ? `<p class="ppm" style="white-space:normal;margin:8px 0">${cine ? 'لا أفلام في السينما تناسبكم الآن.' : 'لا أفلام على المنصات تناسبكم الآن.'}</p>` : '<div class="ppfilms"><span class="ppph"></span><span class="ppph"></span><span class="ppph"></span></div>';
+  return `<div class="ppsec"><span class="ppsect">${ico('ticket')}في السينما الآن</span>${ok ? '' : `<small>${msg}</small>`}</div>${row(pick(true), true)}
+    ${boss ? '<div class="ppb"><button type="button" data-act="qc" data-k="cinema">ابدأ سهرة سينما</button></div>' : ''}
+    <div class="ppsec"><span class="ppsect">${ico('house')}في البيت · على المنصات</span></div>${row(pick(false), false)}
+    ${boss ? '<div class="ppb"><button type="button" data-act="qc" data-k="cinema">ابدأ سهرة في البيت</button></div>' : ''}`;
+}
+/* no movie night yet: films for me and the group, at the cinema and at home */
 function cinemaIdlePop() {
-  const rec = S.rec, ok = rec && rec.state === 'ok', items = ok ? (rec.items || []).filter(x => x.title).slice(0, 3).map(x => ({ id: 'r' + x.id, tmdb_id: x.id, title: x.title, poster_url: x.poster_path || '' })) : [];
-  const boss = can('create_round');
   return `<div class="gopop${S.popIn ? ' in' : ''}" role="dialog" aria-label="سينما">
     <div class="ppk">${ico('clap')}<span>سينما</span><span class="ppst">لا سهرة الآن</span></div>
-    <div class="ppt">أفلام تناسب ذوقكم</div><div class="ppm">${ok ? 'من السينما والمنصات، حسب ذوق المجموعة' : !region() ? 'حدّد بلدك من ملفك لنقترح أفلاماً' : rec && rec.state === 'error' ? 'تعذّر جلب الاقتراحات الآن' : 'جارٍ اختيار الأفلام…'}</div>
-    <div class="ppfilms">${items.length ? items.map((m, i) => `<button type="button" class="ppfilm" data-act="movie-info" data-tmdb="${m.tmdb_id}" aria-label="${esc(m.title)}">${filmPoster(m, 10 + i)}<span class="ppt2">${esc(m.title)}</span><small>${rec.items[i].match ? n(rec.items[i].match) + '٪ يناسبكم' : 'عن الفيلم'}</small></button>`).join('') : '<span class="ppph"></span><span class="ppph"></span><span class="ppph"></span>'}</div>
-    <div class="ppb">${boss ? '<button type="button" class="p" data-act="qc" data-k="cinema">ابدأ سهرة فيلم</button>' : ''}<button type="button" data-act="go" data-v="cinema">كل السينما</button></div>
+    <div class="ppt">ماذا نشاهد؟</div><div class="ppm">حسب ذوقك أولاً، ثم ذوق المجموعة</div>
+    ${discoverSections()}
   </div>`;
 }
 /* the floating box that pops out of the cinema icon */
@@ -3617,7 +3635,8 @@ function cinemaPop(d) {
     ${films.length ? `<div class="ppfilms${films.length === 1 ? ' one' : ''}">${films.map((m, i) => `<button type="button" class="ppfilm${voting && sel === m.id ? ' on' : ''}" ${voting ? `data-act="pop-film" data-id="${m.id}"` : 'data-act="go" data-v="cinema"'} aria-label="${esc(m.title)}">${filmPoster(m, i)}<span class="ppt2">${esc(m.title)}</span><small>${voting ? (mine === m.id ? 'صوتك ✓' : `${n(m.votes || 0)} ${(m.votes || 0) === 1 ? 'صوت' : 'أصوات'}`) : 'الفيلم'}</small></button>`).join('')}</div>` : ''}
     <div class="ppb">${voting ? `<button type="button" class="p" data-act="pop-vote" ${sel ? '' : 'disabled'}>${d.my_vote && sel === mine ? 'غيّر الموعد' : 'تأكيد صوتي'}</button>` : ''}<button type="button" data-act="go" data-v="cinema">التفاصيل</button></div>
     ${voters.size ? `<div class="ppwho">${n(voters.size)}${total ? ' من ' + n(total) : ''} ${voting ? 'صوّتوا' : 'رايحين'}</div>` : ''}
-    ${voting ? picksRow() : ''}`;
+    ${voting ? picksRow() : ''}
+    ${voting ? `<div class="ppdiv"></div>${discoverSections()}` : ''}`;
   return `<div class="gopop${S.popIn ? ' in' : ''}" role="dialog" aria-label="سينما">
     <div class="ppk">${ico(step === 'home' ? 'house' : 'clap')}<span>${step === 'home' ? 'سهرة في البيت' : 'سينما'}</span><span class="ppst${voting && !d.my_vote ? ' act' : ''}">${st}</span></div>
     ${steps}${body}
@@ -4748,7 +4767,7 @@ const acts = {
     S.draft.slot = slot; if (needVenue && !S.draft.venue) S.draft.venue = d.my_vote.venue;
     S.goPop = null; acts.vote();
   },
-  'gos-open': () => { if (S.orbKey === 'clap' && S.data && !S.allMode && !S.newPage) { if (!S.data.round || S.data.round.phase === 'cancelled') loadRecs(); else loadHomeBox(); S.popStep = null; S.hostForm = false; S.goPop = 'clap'; S.popIn = true; renderSoft(); S.popIn = false; return; } S.goSheet = S.orbKey; S.goSheetShown = false; render(); requestAnimationFrame(() => requestAnimationFrame(() => { S.goSheetShown = true; const g = $('#gos'); if (g) g.classList.add('open'); })); },
+  'gos-open': () => { if (S.orbKey === 'clap' && S.data && !S.allMode && !S.newPage) { loadRecs(); if (S.data.round && S.data.round.phase !== 'cancelled') loadHomeBox(); S.popStep = null; S.hostForm = false; S.goPop = 'clap'; S.popIn = true; renderSoft(); S.popIn = false; return; } S.goSheet = S.orbKey; S.goSheetShown = false; render(); requestAnimationFrame(() => requestAnimationFrame(() => { S.goSheetShown = true; const g = $('#gos'); if (g) g.classList.add('open'); })); },
   'gos-close': () => { const g = $('#gos'); if (g) g.classList.remove('open'); S.goSheetShown = false; setTimeout(() => { if (!S.goSheetShown) { S.goSheet = null; const b = $('.gosbody'); if (b) b.innerHTML = ''; } }, 320); },
   'gos-groups': () => { S.goSheet = null; S.goSheetShown = false; S.modal = { type: 'gpick' }; render(); },
   'all-mode': () => { S.modal = null; S.newPage = false; S.allMode = true; S.view = 'home'; loadOverview(); render(); window.scrollTo(0, 0); },
