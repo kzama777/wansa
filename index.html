@@ -1285,6 +1285,15 @@ img.poster,.mv img{filter:none}
 @keyframes rbin{from{scale:.2;opacity:0}to{scale:1;opacity:1}}
 .gorail.drag .rbub{animation:none}
 .gos.popping .rbubs,.gos.menuing .rbubs{display:none}
+.gopop.cards{top:-100px;bottom:262px;max-height:none;display:flex;flex-direction:column;overflow:hidden;padding:16px 0 10px;touch-action:auto}
+.gopop.cards>.ppk{padding:0 16px;flex:none}
+.gopop .pcards{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-x pan-y}
+.gopop .pcards::-webkit-scrollbar{display:none}
+.gopop .pcard{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overscroll-behavior:contain;padding:6px 16px 8px}
+.gopop .pct{font-size:.72rem;font-weight:900;color:#8b8b94;margin:2px 0 8px}
+.gopop .pdots{flex:none;height:14px;display:flex;justify-content:center;align-items:center;gap:6px;padding-top:6px}
+.gopop .pdots button{width:6px;height:6px;padding:0;border:0;border-radius:3px;background:#d6d6dc;transition:width .25s,background .25s}
+.gopop .pdots button.on{width:18px;background:#121212}
 .ppnew{margin-top:10px}
 /* the bubbles around the character */
 .menuscrim{position:fixed;inset:0;z-index:38;background:color-mix(in srgb,var(--velvet) 55%,transparent);animation:fadein .2s}
@@ -3870,13 +3879,16 @@ function rankRecs(items) {
   const mine = x => (x.genre_ids || []).reduce((s, g) => s + (like.has(g) ? 1 : 0) - (hate.has(g) ? 1.5 : 0), 0);
   return [...items].sort((a, b) => mine(b) - mine(a) || (b.match || 0) - (a.match || 0));
 }
-function discoverSections() {
+function discoverSections(part) {
   const rec = S.rec, ok = rec && rec.state === 'ok', all = ok ? (rec.items || []).filter(x => x.title) : [], boss = can('create_round');
   const pick = cine => rankRecs(all.filter(x => cine ? x.source === 'cinema' : x.source && x.source !== 'cinema')).slice(0, 3)
     .map(x => ({ id: 'r' + x.id, tmdb_id: x.id, title: x.title, poster_url: x.poster_path || '', source: x.source, match: x.match }));
   const msg = !region() ? 'حدّد بلدك من ملفك لنقترح أفلاماً' : rec && rec.state === 'error' ? 'تعذّر جلب الأفلام الآن' : 'جارٍ اختيار الأفلام…';
   const row = (list, cine) => list.length ? `<div class="ppfilms">${list.map((m, i) => `<button type="button" class="ppfilm" data-act="movie-info" data-tmdb="${m.tmdb_id}" data-src="${esc(m.source || '')}" aria-label="${esc(m.title)}">${filmPoster(m, (cine ? 10 : 30) + i)}<span class="ppt2">${esc(m.title)}</span><small>${cine ? (m.match ? n(m.match) + '٪ يناسبكم' : 'في السينما') : esc(m.source)}</small></button>`).join('')}</div>`
     : ok ? `<p class="ppm" style="white-space:normal;margin:8px 0">${cine ? 'لا أفلام في السينما تناسبكم الآن.' : 'لا أفلام على المنصات تناسبكم الآن.'}</p>` : '<div class="ppfilms"><span class="ppph"></span><span class="ppph"></span><span class="ppph"></span></div>';
+  const cine = `${ok ? '' : `<p class="ppm">${msg}</p>`}${row(pick(true), true)}${boss ? '<div class="ppb"><button type="button" data-act="qc" data-k="cinema">ابدأ سهرة سينما</button></div>' : ''}`;
+  const home = `${row(pick(false), false)}${boss ? '<div class="ppb"><button type="button" data-act="qc" data-k="cinema">ابدأ سهرة في البيت</button></div>' : ''}`;
+  if (part === 'cine') return cine; if (part === 'home') return home;
   return `<div class="ppsec"><span class="ppsect">${ico('ticket')}في السينما الآن</span>${ok ? '' : `<small>${msg}</small>`}</div>${row(pick(true), true)}
     ${boss ? '<div class="ppb"><button type="button" data-act="qc" data-k="cinema">ابدأ سهرة سينما</button></div>' : ''}
     <div class="ppsec"><span class="ppsect">${ico('house')}في البيت · على المنصات</span></div>${row(pick(false), false)}
@@ -3997,24 +4009,14 @@ function goClip(k) {
   return `<div class="plscene k-${k}" aria-hidden="true">${h}</div>`;
 }
 function newPop() {
-  const me = S.me || {}, meK = presetOf(me.avatar) ? presetOf(me.avatar).dd : null;
-  const ro = ((S.data && S.data.roster) || []).filter(x => x.id !== (S.data && S.data.member && S.data.member.id)).slice(0, 4);
-  const fill = ['cap', 'hijab', 'grandpa', 'girl', 'curly', 'kid'];
-  const crowd = [0, 1, 2, 3].map(i => { const x = ro[i]; return x ? (presetOf(x.a) ? ddSvg(presetOf(x.a).dd, 'full') : ddSvg(null, 'full', solidColor(x.n))) : ddSvg(fill[i], 'full'); });
-  const meSvg = meK ? ddSvg(meK, 'full') : ddSvg(null, 'full', solidColor(me.name || ''));
-  const said = ['يا جماعة!', 'عندي فكرة 💡', 'يلا نطلع؟'][Math.floor(Date.now() / 6e4) % 3];
-  return `<div class="gopop${S.popIn ? ' in' : ''}" role="dialog" aria-label="جديد">
-    <div class="ppk">${ico('plus')}<span>جديد</span></div>
-    <div class="ppt">خطّطوا شيئاً جديداً</div><div class="ppm">${can('create_round') ? 'سهرة، كشتة، مطعم، كويز أو سؤال' : 'اسأل المجموعة سؤالاً سريعاً'}</div>
-    <div class="ppnew">${quickCreate()}${aiCard()}</div>
-  </div>`;
+  return popCards('جديد', 'plus', '', false, [
+    { k: 'make', t: 'خطّطوا شيئاً جديداً', h: `<div class="ppnew">${quickCreate()}</div>` },
+    { k: 'ai', t: 'اقتراح جاهز', h: `<div class="ppnew">${aiCard()}</div>` }]);
 }
 function cinemaIdlePop() {
-  return `<div class="gopop${S.popIn ? ' in' : ''}" role="dialog" aria-label="سينما">
-    <div class="ppk">${ico('clap')}<span>سينما</span><span class="ppst">لا سهرة الآن</span></div>
-    <div class="ppt">ماذا نشاهد؟</div><div class="ppm">حسب ذوقك أولاً، ثم ذوق المجموعة</div>
-    ${discoverSections()}
-  </div>`;
+  return popCards('سينما', 'clap', 'لا سهرة الآن', false, [
+    { k: 'cine', t: 'في السينما الآن', h: discoverSections('cine') },
+    { k: 'stream', t: 'في البيت · على المنصات', h: discoverSections('home') }]);
 }
 /* the floating box that pops out of the cinema icon */
 const PLATFORMS = ['Netflix', 'Shahid', 'OSN+', 'Disney+', 'Prime Video', 'Apple TV+', 'STARZPLAY'];
@@ -4297,10 +4299,38 @@ function foodPop() {
         ${voting ? (added[p.key] ? '<span class="fpa done">أُضيف ✓</span>' : `<button type="button" class="fpa" data-act="fpick-add" data-i="${i}">أضفه</button>`) : !o && boss ? `<button type="button" class="fpa" data-act="fpick-start" data-i="${i}">صوّتوا</button>` : ''}</div>`).join('')}</div>`
       : '<p class="ppm" style="white-space:normal;margin:6px 0 4px">تظهر هنا المطاعم اللي رحتوها في مجموعاتك، والمطاعم اللي اتفقت عليها مجموعتان أو أكثر.</p>'}`;
   S.fpicksShown = picks;
+  return popCards('مطعم', 'plate', st, voting && !o.my_vote, [{ k: 'vote', t: voting ? 'التصويت' : o ? 'المطعم' : 'مطعم', h: top }, { k: 'taste', t: 'ذوق المجموعة', h: taste.replace(/<div class="ppsec">.*?<\/div>/, '') }, { k: 'picks', t: 'اقتراحات لكم', h: pk.replace(/<div class="ppsec">.*?<\/div>/, '') }]);
   return `<div class="gopop${S.popIn ? ' in' : ''}" role="dialog" aria-label="مطعم">
     <div class="ppk">${ico('plate')}<span>مطعم</span>${st ? `<span class="ppst${voting && !o.my_vote ? ' act' : ''}">${st}</span>` : ''}</div>
     ${top}<div class="ppdiv"></div>${taste}${pk}
   </div>`;
+}
+/* every box: one fixed size, the header on top, and its content as cards — one topic per card, swiped sideways */
+function popCards(label, icon, status, act, cards) {
+  cards = cards.filter(c => c && c.h); if (!cards.length) cards = [{ k: 'x', t: '', h: '<p class="ppm">لا شيء الآن</p>' }];
+  const key = S.goPop, i = Math.min(S.popCard && S.popCard.key === key ? S.popCard.i : 0, cards.length - 1);
+  return `<div class="gopop cards${S.popIn ? ' in' : ''}" role="dialog" aria-label="${esc(label)}">
+    <div class="ppk">${ico(icon)}<span>${esc(label)}</span>${status ? `<span class="ppst${act ? ' act' : ''}">${status}</span>` : ''}</div>
+    <div class="pcards" data-i="${i}">${cards.map(c => `<section class="pcard" data-k="${c.k}" aria-label="${esc(c.t)}">${c.t ? `<div class="pct">${esc(c.t)}</div>` : ''}${c.h}</section>`).join('')}</div>
+    ${cards.length > 1 ? `<div class="pdots">${cards.map((c, j) => `<button type="button" class="${j === i ? 'on' : ''}" data-act="pcard-go" data-i="${j}" aria-label="${esc(c.t)}"></button>`).join('')}</div>` : '<div class="pdots"></div>'}
+  </div>`;
+}
+function cardGo(i, smooth) {
+  const tr = $('.gopop .pcards'); if (!tr) return; const n = tr.children.length; i = Math.max(0, Math.min(n - 1, i));
+  tr.scrollTo({ left: -i * tr.clientWidth, behavior: smooth ? 'smooth' : 'auto' });   // the page is right-to-left: the next card is to the left
+  S.popCard = { key: S.goPop, i }; document.querySelectorAll('.gopop .pdots button').forEach((b, j) => b.classList.toggle('on', j === i));
+}
+function initCards() {
+  const tr = $('.gopop .pcards'); if (!tr || tr._on) return; tr._on = 1;
+  cardGo(+tr.dataset.i || 0, false);
+  let t = null; tr.addEventListener('scroll', () => { cancelAnimationFrame(t); t = requestAnimationFrame(() => {
+    const i = Math.round(Math.abs(tr.scrollLeft) / Math.max(1, tr.clientWidth)); if (!S.popCard || S.popCard.i !== i || S.popCard.key !== S.goPop) { S.popCard = { key: S.goPop, i }; document.querySelectorAll('.gopop .pdots button').forEach((b, j) => b.classList.toggle('on', j === i)); }
+  }); }, { passive: true });
+}
+function itemPop(d) {
+  const it = orbitItems(d).find(x => x.key === S.goPop); if (!it) return '';
+  const h = it.sheet(), m = h.match(/<span class="opill( act)?">([^<]*)<\/span>/);   // the item's own heading becomes the box header
+  return popCards(it.n, it.ic, m ? m[2] : '', !!(m && m[1]), [{ k: 'main', t: '', h: h.replace(/<div class="okick">[\s\S]*?<\/div>/, '') }]);
 }
 function cinemaPop(d) {
   const r = d.round; if (!r || r.phase === 'cancelled') return cinemaIdlePop();
@@ -4317,17 +4347,17 @@ function cinemaPop(d) {
   const home = voting && isHomeRound(d);
   if (home && !S.popStep) S.popStep = S.hst && (S.hst.my_vote || (S.hst.volunteers || []).some(v => v.mine)) ? 'films' : 'home';
   const step = home ? S.popStep : 'films';
-  const steps = home ? `<div class="ppsteps">${[['home', '١ البيت'], ['films', '٢ الفيلم']].map(([k, l]) => `<button type="button" class="${k === step ? 'on' : ''}" data-act="pop-step" data-s="${k}">${l}</button>`).join('')}</div>` : '';
-  const body = step === 'home' ? homeStep(d) : `<div class="ppt">${esc(wm ? wm.title : r.title)}</div><div class="ppm">${esc(meta)}</div>
-    ${films.length ? `<div class="ppfilms${films.length === 1 ? ' one' : ''}">${films.map((m, i) => `<button type="button" class="ppfilm${voting && mine === m.id ? ' on' : ''}" data-act="pop-film" data-id="${m.id}" aria-label="${esc(m.title)}">${filmPoster(m, i)}<span class="ppav below">${posterVoters(m.voters).replace(/^<span class="ppav">|<\/span>$/g, '')}</span><span class="ppt2">${esc(m.title)}</span><small>${esc(showLine || (voting ? `${n(m.votes || 0)} ${(m.votes || 0) === 1 ? 'صوت' : 'أصوات'}` : ''))}</small></button>`).join('')}</div>` : ''}
+  const main = `<div class="ppt">${esc(wm ? wm.title : r.title)}</div><div class="ppm">${esc(meta)}</div>
+    ${films.length ? `<div class="ppfilms${films.length === 1 ? ' one' : ''}">${films.map((m, i) => `<button type="button" class="ppfilm${voting && mine === m.id ? ' on' : ''}" data-act="pop-film" data-id="${m.id}" aria-label="${esc(m.title)}">${filmPoster(m, i)}<span class="ppav below">${posterVoters(m.voters).replace(/^<span class="ppav">|<\/span>$/g, '')}</span><span class="ppt2">${esc(m.title)}</span><small>${esc(showLine)}</small></button>`).join('')}</div>` : ''}
     <div class="ppb"><button type="button" class="${voting && !d.my_vote ? 'p' : ''}" data-act="go" data-v="cinema">${voting && !d.my_vote ? 'التفاصيل والتصويت' : 'التفاصيل'}</button></div>
-    ${voters.size ? `<div class="ppwho">${n(voters.size)}${total ? ' من ' + n(total) : ''} ${voting ? 'صوّتوا' : 'رايحين'}</div>` : ''}
-    ${voting ? picksRow() : ''}
-    ${voting ? `<div class="ppdiv"></div>${discoverSections()}` : ''}`;
-  return `<div class="gopop${S.popIn ? ' in' : ''}" role="dialog" aria-label="سينما">
-    <div class="ppk">${ico(step === 'home' ? 'house' : 'clap')}<span>${step === 'home' ? 'سهرة في البيت' : 'سينما'}</span><span class="ppst${voting && !d.my_vote ? ' act' : ''}">${st}</span></div>
-    ${filmClashCard(d)}${steps}${body}
-  </div>`;
+    ${voters.size ? `<div class="ppwho">${n(voters.size)}${total ? ' من ' + n(total) : ''} ${voting ? 'صوّتوا' : 'رايحين'}</div>` : ''}`;
+  return popCards('سينما', 'clap', st, voting && !d.my_vote, [
+    { k: 'clash', t: 'نفس الفيلم', h: filmClashCard(d) },
+    home ? { k: 'home', t: 'أي بيت؟', h: homeStep(d) } : null,
+    { k: 'films', t: voting ? 'التصويت' : 'السهرة', h: main },
+    voting ? { k: 'picks', t: 'ترشيحات المجموعات', h: picksRow() } : null,
+    voting ? { k: 'cine', t: 'في السينما الآن', h: discoverSections('cine') } : null,
+    voting ? { k: 'stream', t: 'في البيت · على المنصات', h: discoverSections('home') } : null]);
 }
 
 
@@ -4402,7 +4432,7 @@ function goScene(d) {
       </div>
       <div class="goground" id="goground" aria-hidden="true"></div>${goDots()}${whenHtml()}${railHtml()}
       ${S.goHinted ? '' : '<div class="gohint">لفّ الرموز · اسحب تحت قدميك لتبدّل المجموعة</div>'}</div>
-    ${S.goPop && !S.allMode && !S.newPage ? `<div class="popscrim${S.popIn ? '' : ' still'}" data-act="pop-close"></div>${S.goPop === 'new' ? newPop() : S.goPop === 'plate' ? foodPop() : cinemaPop(d)}<span class="gopoparr"></span>` : ''}
+    ${S.goPop && !S.allMode && !S.newPage ? `<div class="popscrim${S.popIn ? '' : ' still'}" data-act="pop-close"></div>${S.goPop === 'new' ? newPop() : S.goPop === 'plate' ? foodPop() : S.goPop === 'clap' ? cinemaPop(d) : itemPop(d)}<span class="gopoparr"></span>` : ''}
     ${menuing ? '<div class="menuscrim" data-act="me-menu"></div>' : ''}
     <div class="goscrim" data-act="gos-close"></div>
     <div class="gosheet" role="dialog" aria-label="${sh ? esc(sh.n) : ''}"><div class="gograb" data-act="gos-close"></div><div class="gosbody">${sh ? sh.sheet() : ''}</div></div>
@@ -4423,7 +4453,7 @@ function initGround() {
 }
 function initOrbit() {
   const stage = $('#ostage'); if (!stage || stage.dataset.ready) return; stage.dataset.ready = '1';
-  initGround(); fitGos(); initRail(); clipMount();
+  initGround(); fitGos(); initRail(); clipMount(); initCards();
   if (!+stage.dataset.n) return;
   const N = +stage.dataset.n, STEP = N <= 5 ? 40 : Math.max(360 / N, 36), P = N * STEP, R = 100, hub = $('#ohub');
   const items = [...stage.querySelectorAll('.oit')], says = [...stage.querySelectorAll('.gosay>div')];
@@ -5471,7 +5501,8 @@ const acts = {
     if (g !== S.gid) { await goPage(g, 'next'); }
     acts.go({ dataset: { v: 'cinema' } });
   }),
-  'pop-step': t => { S.popIn = false; S.popStep = t.dataset.s; S.hostForm = false; renderSoft(); const p = $('.gopop'); if (p) p.scrollTop = 0; },
+  'pop-step': t => { const c = [...document.querySelectorAll('.gopop .pcard')].findIndex(x => x.dataset.k === t.dataset.s); if (c >= 0) cardGo(c, true); },
+  'pcard-go': t => cardGo(+t.dataset.i, true),
   'host-form': () => { S.popIn = false; S.hostForm = !S.hostForm; renderSoft(); },
   'host-off': () => guard(async () => { await grpc('offer_host', { p_on: false, p_capacity: null, p_from: null, p_to: null, p_platforms: [] }); S.popIn = false; await loadHomeBox(); toast('ألغيت عرض بيتك'); }),
   'host-vote': t => guard(async () => { const id = t.dataset.id, again = S.hst && S.hst.my_vote === id; await grpc('vote_host', { p_host: again ? null : id }); S.popIn = false; await loadHomeBox(); }),
@@ -5490,8 +5521,9 @@ const acts = {
     S.draft.slot = slot; if (needVenue && !S.draft.venue) S.draft.venue = d.my_vote.venue;
     S.goPop = null; acts.vote();
   },
-  'gos-open': () => { if (S.orbKey === 'new' && S.data && !S.allMode && !S.newPage) { S.goPop = 'new'; S.popIn = true; renderSoft(); S.popIn = false; return; }
+  'gos-open': () => { S.popCard = null; if (S.orbKey === 'new' && S.data && !S.allMode && !S.newPage) { S.goPop = 'new'; S.popIn = true; renderSoft(); S.popIn = false; return; }
     if (S.orbKey === 'plate' && S.data && !S.allMode && !S.newPage) { loadFoodBox(); S.goPop = 'plate'; S.popIn = true; renderSoft(); S.popIn = false; return; }
+    if ((S.orbKey === 'tent' || S.orbKey === 'brain') && S.data && !S.allMode && !S.newPage) { S.goPop = S.orbKey; S.popIn = true; renderSoft(); S.popIn = false; return; }
     if (S.orbKey === 'clap' && S.data && !S.allMode && !S.newPage) { loadRecs(); if (S.data.round && S.data.round.phase !== 'cancelled') loadHomeBox(); S.popStep = null; S.hostForm = false; S.goPop = 'clap'; S.popIn = true; renderSoft(); S.popIn = false; return; } S.goSheet = S.orbKey; S.goSheetShown = false; render(); requestAnimationFrame(() => requestAnimationFrame(() => { S.goSheetShown = true; const g = $('#gos'); if (g) g.classList.add('open'); })); },
   'gos-close': () => { const g = $('#gos'); if (g) g.classList.remove('open'); S.goSheetShown = false; setTimeout(() => { if (!S.goSheetShown) { S.goSheet = null; const b = $('.gosbody'); if (b) b.innerHTML = ''; } }, 320); },
   'gos-groups': () => { S.goSheet = null; S.goSheetShown = false; S.modal = { type: 'gpick' }; render(); },
