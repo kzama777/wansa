@@ -1081,6 +1081,25 @@ img.poster,.mv img{filter:none}
 .goprop.build .pc{transform-box:fill-box;transform-origin:50% 100%;animation:propin .5s cubic-bezier(.2,1.4,.4,1) both}
 
 /* v6: doodle characters, moods, time rail */
+/* the bubbles around the character */
+.menuscrim{position:fixed;inset:0;z-index:38;background:color-mix(in srgb,var(--velvet) 55%,transparent);animation:fadein .2s}
+.gos.menuing .gohub{z-index:39}
+.gos.menuing .oit,.gos.menuing .gohalo,.gos.menuing .gosay,.gos.menuing .gorail,.gos.menuing .gowhen,.gos.menuing .godots,.gos.menuing .gohint,.gos.menuing .goprop{opacity:0!important;pointer-events:none}
+.memenu{position:absolute;left:0;top:0;z-index:40}
+.mebub{position:absolute;left:-25px;top:-25px;width:50px;height:50px;border-radius:50%;border:2.5px solid #121212;background:#fff;box-shadow:3px 3px 0 #121212;display:grid;place-items:center;padding:0;cursor:pointer;transform:translate(var(--x),var(--y));animation:bubin .36s cubic-bezier(.2,1.5,.4,1) var(--d) both}
+.mebub span{font-size:21px;line-height:1}
+.mebub small{position:absolute;top:53px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.66rem;font-weight:800;color:#131316}
+.mebub.on{background:#F7F1D2}
+@keyframes bubin{from{transform:translate(0,-30px) scale(.2);opacity:0}}
+/* free days */
+.frlist{display:flex;flex-direction:column;gap:6px;max-height:52dvh;overflow:auto}
+.frrow{display:flex;align-items:center;gap:6px}.frrow.off .frday b{color:#E2453C}
+.frday{flex:1;min-width:0;display:flex;flex-direction:column}.frday b{font-size:.86rem}.frday small{font-size:.68rem;color:var(--muted,#8b8b94)}
+.frchip{height:32px;padding:0 10px;border-radius:16px;border:2px solid #d6d6dc;background:#fff;font:inherit;font-size:.74rem;font-weight:800;color:#131316;cursor:pointer}
+.frchip[aria-pressed=true]{border-color:#121212;background:#5BBF8A;color:#121212}
+.gorail .rd .fr{position:absolute;left:-1px;top:-3px;width:6px;height:6px;border-radius:50%;background:#5BBF8A}
+.gorail .rd.away:before{background:#8E9BF5;width:6px;height:6px;left:6px;top:-3px}
+
 /* floating box that pops out of an icon */
 .popscrim{position:fixed;inset:0;z-index:38;background:color-mix(in srgb,var(--velvet) 60%,transparent);animation:fadein .2s}
 @keyframes fadein{from{opacity:0}}
@@ -1203,7 +1222,7 @@ const ERR = {
   rating_closed:'انتهى وقت التقييم', not_participant:'التقييم لمن حضر هذه السهرة فقط', bad_stars:'اختر من نجمة إلى خمس', not_found:'العنصر غير موجود',
   bad_url:'الرابط غير صحيح', pick_permission:'اختر صلاحية واحدة على الأقل', bad_perm:'صلاحية غير صحيحة', bad_member:'العضو غير موجود أو لم يصوّت',
   upload_failed:'تعذّر رفع الملف، حاول مرة أخرى', bad_avatar:'اختيار غير صحيح', avatar_locked:'شخصيتك ثابتة — تستطيع تغيير الشعر والوزن فقط', bad_count:'عدد الصور غير صحيح', network:'تعذّر الاتصال، تحقق من الإنترنت',
-  bad_kind:'اختر نوع المجموعة', bad_code:'رمز الدعوة غير صحيح', group_full:'المجموعة ممتلئة (٥٠ عضواً)', admin_must_transfer:'انقل الإدارة لعضو آخر قبل المغادرة',
+  bad_kind:'اختر نوع المجموعة', bad_dates:'التاريخ غير صحيح', bad_code:'رمز الدعوة غير صحيح', group_full:'المجموعة ممتلئة (٥٠ عضواً)', admin_must_transfer:'انقل الإدارة لعضو آخر قبل المغادرة',
   pick_venue:'اختر: سينما أم بيت', bad_venue:'اختيار غير صحيح', not_home:'السهرة ليست في البيت', venue_unknown:'لم يُحسم مكان السهرة بعد',
   bad_layout:'خريطة المقاعد غير صالحة', seats_not_open:'اختيار المقاعد يُفتح بعد إغلاق التصويت', not_confirmed:'المقاعد للمؤكَّدين فقط، وأنت في الانتظار',
   seat_taken:'هذا المقعد محجوز', seat_pinned:'ثبّت المضيف مقعدك، ولا يمكن تغييره', bad_seat:'المقعد غير موجود', taken:'أخذه شخص آخر',
@@ -1449,8 +1468,8 @@ async function guard(fn) {
 /* ---------- data ---------- */
 async function loadMe() { S.me = await rpc('get_me'); return S.me; }
 /* ----- across groups: my overview (only I see it) and who is busy elsewhere ----- */
-async function loadMoods() { if (!S.gid) return; try { S.gmoods = await grpc('group_moods'); } catch (e) { S.gmoods = null; } }
-async function loadOverview() { try { S.xov = await rpc('my_overview'); if ('mood' in S.xov) S.myMood = S.xov.mood || null; S.ovAt = Date.now(); if (S.screen === 'app' && S.view === 'home') renderSoft(); } catch (e) { /* optional */ } }
+async function loadMoods() { if (!S.gid) return; try { S.gst = await grpc('group_status'); S.gmoods = (S.gst.people || []).filter(x => x.mood); } catch (e) { S.gst = null; S.gmoods = null; } }
+async function loadOverview() { try { S.xov = await rpc('my_overview'); if ('mood' in S.xov) S.myMood = S.xov.mood || null; if (S.xov.status) S.mySt = S.xov.status; S.ovAt = Date.now(); if (S.screen === 'app' && S.view === 'home') renderSoft(); } catch (e) { /* optional */ } }
 async function loadBusy() { if (!S.gid) return; try { S.gbusy = await grpc('group_busy'); } catch (e) { S.gbusy = null; } }
 function renderSoft() { const y = window.scrollY; render(); window.scrollTo(0, y); }
 const gName = id => { const g = ((S.xov && S.xov.groups) || []).find(x => x.id === id) || ((S.me && S.me.groups) || []).find(x => x.id === id); return g ? g.name : ''; };
@@ -1519,7 +1538,7 @@ function resetGroupState() {
   S.data = null; S.key = null; S.view = 'home'; S.draft = {}; S.tab = 'round'; S.members = null; S.showForm = false; S.modal = null;
   S.confirmRm = null; S.confirmAnn = null; S.annAll = false; S.wk = 0; S.rdraft = {}; S.aratings = null; S.fwk = 0; S.annSeen = undefined;
   S.archive = null; S.stats = null; S.activity = null; S.prefill = []; S.confirmWd = false; S.confirmSg = null; S.seatFor = ''; S.pinMode = false; S.stEdit = false; S.stItems = null; S.stForm = null;
-  S.gbusy = null; S.gmoods = null; S.home = null; S.nwx = null; S.todoAll = false; S.outings = null; S.outing = null; S.oid = null; S.odraft = {}; S.csub = 'night'; S.weather = null; S.confirmOwd = false;
+  S.gbusy = null; S.gmoods = null; S.gst = null; S.meMenu = false; S.home = null; S.nwx = null; S.todoAll = false; S.outings = null; S.outing = null; S.oid = null; S.odraft = {}; S.csub = 'night'; S.weather = null; S.confirmOwd = false;
 }
 function signedOut() {
   resetGroupState(); S.me = null; S.gid = null; S.screen = 'login'; render();
@@ -2584,6 +2603,8 @@ function modalView() {
       ${gs.map(g => `<button type="button" class="grow" data-act="pick-group" data-id="${g.id}"><span class="gic">${KIND[g.kind] ? KIND[g.kind][1] : ''}</span><span class="gtx"><b>${esc(g.name)}</b><small>${g.todo ? `${n(g.todo)} مطلوب منك` : 'لا شيء مطلوب منك'}</small></span>${g.id === S.gid && !S.allMode ? '<span class="gtag">الحالية</span>' : ''}</button>`).join('')}</div><button type="button" class="btn block" style="margin-top:12px" data-act="groups">إدارة المجموعات / مجموعة جديدة</button></div></div>`; }
   if (m.type === 'chars') return charsModal(m);
   if (m.type === 'mood') return moodModal();
+  if (m.type === 'free') return freeModal();
+  if (m.type === 'away') return awayModal();
   if (m.type === 'qc') return quickSheet();
   if (m.type === 'wheel') return wheelModal(m);
   if (m.type === 'taste') return tasteModal(m);
@@ -3260,7 +3281,7 @@ function orbitItems(d) {
       sheet: () => {
         const char = !presetOf(S.me && S.me.avatar) ? `<div class="panel" style="margin-bottom:12px"><div class="row" style="align-items:center"><span style="flex:1"><b>اختر شخصيتك</b><br><small class="muted">شخصية واحدة لك في المجموعة</small></span><button type="button" class="obtn p avnudge" data-act="char-pick" style="flex:0 0 auto;padding:0 18px">اختر</button></div></div>` : '';
         const taste = !S.taste && !S.tasteDismissed ? `<button type="button" class="tastebar" style="margin-bottom:12px" data-act="open-taste"><span>🎯</span><span><b>أخبرنا بذوقك في الأفلام</b><small>أسئلة سريعة بالضغط فقط</small></span></button>` : '';
-        return char + moodsCard() + taste + ratingCard(d) + boardView(d) + `<div id="polls">${pollsCard()}</div>` + breakCard() + bdayCard() + memoryCard() + pickCard() + champsCard() + feedCard();
+        return char + statusCard() + taste + ratingCard(d) + boardView(d) + `<div id="polls">${pollsCard()}</div>` + breakCard() + bdayCard() + memoryCard() + pickCard() + champsCard() + feedCard();
       } }); }
   out.push({ key: 'sec-archive', ic: 'archive', n: 'الأرشيف', t: 'الأرشيف', s: 'السهرات والطلعات السابقة والإحصائيات', sheet: () => `<div class="okick">${ico('archive')}<span>الأرشيف</span></div><div class="ottl">الأرشيف</div><p class="ometa" style="height:auto;white-space:normal">السهرات والطلعات السابقة والإحصائيات.</p><div class="obtns" style="margin-top:16px"><button type="button" class="obtn p" data-act="go" data-v="records">افتح الأرشيف</button></div>` });
   out.push({ key: 'new', ic: 'plus', n: 'جديد', t: 'خطّطوا شيئاً جديداً', s: can('create_round') ? 'سهرة، كشتة، مطعم، كويز أو سؤال' : 'اسأل المجموعة سؤالاً سريعاً', sheet: () => `<div class="ottl" style="margin-bottom:12px">جديد</div>${quickCreate()}${aiCard()}` });
@@ -3276,11 +3297,12 @@ function goProps(d) {
   if (ps[0] === 'fire' && ps.length === 1) ps.push('car');
   return ps.slice(0, 2);
 }
-const PROP = PROP_DD;
+const PROP = { ...PROP_DD, suitcase: '<g stroke="#121212" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-4 25 40)"><rect x="12" y="24" width="27" height="22" rx="4" fill="#8E9BF5" stroke="none" transform="translate(1.5,1.3)"/><rect x="12" y="24" width="27" height="22" rx="4" fill="none" stroke-dasharray="40 4 70"/><path d="M20 24 V18 H31 V24" fill="none"/><path d="M12 33 H39" fill="none" stroke-width="2"/><circle cx="17" cy="48" r="2" fill="#121212"/><circle cx="34" cy="48" r="2" fill="#121212"/></g></g>' };
 function propsHtml(d) {
   if (S.newPage) return '';
   const rd = railDayInfo(); if (S.allMode && !rd) return '';
-  const ps = rd ? rd.props : goProps(d), key = S.gid + ':' + (rd ? rd.o : '') + ':' + ps.join(','), anim = S.propsKey !== key; S.propsKey = key;
+  let ps = rd ? rd.props : goProps(d); if (awayNow(S.mySt) && (!rd || rd.o === 0)) ps = ['suitcase', ...ps].slice(0, 2);
+  const key = S.gid + ':' + (rd ? rd.o : '') + ':' + ps.join(','), anim = S.propsKey !== key; S.propsKey = key;
   return ['l', 'r'].map((side, i) => ps[i] ? `<div class="goprop ${side}${anim ? ' build' : ''}${rd && rd.past ? ' past' : ''}" aria-hidden="true"><svg viewBox="0 0 50 50"><g class="pc" style="animation-delay:${i * 90}ms">${PROP[ps[i]]}</g></svg></div>` : '').join('');
 }
 
@@ -3350,7 +3372,8 @@ function railHtml() {
   const y = o => ((RAIL_FUT - o) / span * 100).toFixed(2) + '%';
   let t = '';
   for (let o = RAIL_PAST; o <= RAIL_FUT; o++) { const es = evs.filter(e => e.off === o);
-    t += `<i class="rd${isOff(dayAt(o)) ? ' off' : ''}${es.length ? ' has' : ''}${es.some(e => need.has(e.id)) ? ' need' : ''}${o < 0 ? ' past' : ''}" style="top:${y(o)}"></i>`; }
+    const k = dkey(dayAt(o));
+    t += `<i class="rd${isOff(dayAt(o)) ? ' off' : ''}${es.length ? ' has' : ''}${es.some(e => need.has(e.id)) ? ' need' : ''}${o < 0 ? ' past' : ''}${isAwayDay(S.mySt, k) ? ' away' : ''}" style="top:${y(o)}">${myFree(k).length ? '<b class="fr"></b>' : ''}</i>`; }
   return `<div class="gorail" id="gorail" role="slider" aria-label="الأيام" aria-valuemin="${RAIL_PAST}" aria-valuemax="${RAIL_FUT}" aria-valuenow="${sel}" aria-valuetext="${esc(dayName(sel))}" tabindex="0">
     <span class="trk"></span>${t}<span class="now" style="top:${y(0)}"></span><span class="knob" style="top:${y(sel)}"></span><span class="klab" style="top:${y(sel)}">${esc(dayName(sel))}</span></div>`;
 }
@@ -3361,12 +3384,13 @@ function whenHtml() {
 }
 const whenText = o => { const d = dayAt(o); return `<b>${esc(dayName(o))}</b><small>${n(d.getDate())}/${n(d.getMonth() + 1)}${isOff(d) ? ' · عطلة' : ''}</small>`; };
 // what the selected day holds: the line under the feet, the props and the icon that turns to the top
+const freeLine = o => { const f = o >= 0 && S.gst && S.gst.free && S.gst.free[dkey(dayAt(o))]; return f && !S.allMode ? `🗓️ ${n(f.n)} فاضين · ` : ''; };
 function railDayInfo() {
   if (S.railDay == null || S.newPage) return null;
   const o = S.railDay, es = railEvents().filter(e => e.off === o), need = new Set(((S.xov && S.xov.todo) || []).map(x => x.id));
   const e = es[0];
   return { o, e, past: o < 0, props: [...new Set(es.map(railProp))].slice(0, 2), key: e ? (S.allMode ? 'ev' + e.id : railIc(e)) : 'new', ic: e ? railIc(e) : 'plus',
-    t: e ? e.title : o < 0 ? 'لا شيء في هذا اليوم' : 'يومك فاضي', s: e ? `${S.allMode ? gName(e.g) + ' · ' : ''}${fmt(e.at)}${o < 0 ? ' · انتهى' : ''}${es.length > 1 ? ` · و${n(es.length - 1)} غيره` : ''}` : o < 0 ? '' : 'خطّطوا شيئاً من ＋', dot: !!e && need.has(e.id) };
+    t: e ? e.title : o < 0 ? 'لا شيء في هذا اليوم' : isAwayDay(S.mySt, dkey(dayAt(o))) ? 'أنت مو موجود ✈️' : 'يومك فاضي', s: freeLine(o) + (e ? `${S.allMode ? gName(e.g) + ' · ' : ''}${fmt(e.at)}${o < 0 ? ' · انتهى' : ''}${es.length > 1 ? ` · و${n(es.length - 1)} غيره` : ''}` : o < 0 ? '' : 'خطّطوا شيئاً من ＋'), dot: !!e && need.has(e.id) };
 }
 function initRail() {
   const r = $('#gorail'); if (!r) return;
@@ -3529,6 +3553,55 @@ function cinemaPop(d) {
   </div>`;
 }
 
+
+/* ----- tapping the character: a ring of bubbles (mood, free days, away, character, taste, account, invite, quiet) ----- */
+const todayKey = () => dkey(day0());
+const awayNow = st => st && st.away_from && st.away_from <= todayKey() && st.away_to >= todayKey();
+const isAwayDay = (st, k) => st && st.away_from && st.away_from <= k && st.away_to >= k;
+const myFree = k => (((S.mySt && S.mySt.free) || []).find(x => x.day === k) || {}).parts || [];
+function meBadge() {
+  const st = S.mySt || {};
+  return S.myMood && MOODS[S.myMood] ? MOODS[S.myMood][1] : awayNow(st) ? '✈️' : st.mute ? '🔕' : '<span class="gmplus">☺︎</span>';
+}
+const ME_OPTS = [
+  ['mymood-pick', '😴', 'مزاجي'], ['free-open', '🗓️', 'متى فاضي'], ['away-open', '✈️', 'مو موجود'], ['char-pick', '🎭', 'شخصيتي'],
+  ['open-taste', '🎯', 'ذوقي'], ['open-profile', '⚙️', 'حسابي'], ['invite-share', '📨', 'دعوة'], ['mute-toggle', '🔕', 'صامت اليوم']
+];
+function meMenuHtml() {
+  if (!S.meMenu || S.newPage) return '';
+  const st = S.mySt || {}, N = ME_OPTS.length, R = 136;
+  return `<div class="memenu" role="menu" aria-label="خياراتي">${ME_OPTS.map(([act, e, l], i) => {
+    const deg = -208 + i * (236 / (N - 1)), a = deg * Math.PI / 180, x = Math.cos(a) * R, y = Math.sin(a) * R - 40;
+    const on = act === 'mute-toggle' ? !!st.mute : act === 'away-open' ? awayNow(st) || !!st.away_from : act === 'mymood-pick' ? !!S.myMood : act === 'free-open' ? !!(st.free || []).length : false;
+    const em = act === 'mymood-pick' && S.myMood && MOODS[S.myMood] ? MOODS[S.myMood][1] : e;
+    return `<button type="button" class="mebub${on ? ' on' : ''}" role="menuitem" data-act="${act}" style="--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;--d:${i * 28}ms"><span>${em}</span><small>${esc(act === 'mute-toggle' && st.mute ? 'إلغاء الصمت' : l)}</small></button>`; }).join('')}</div>`;
+}
+function freeModal() {
+  const rows = []; for (let o = 0; o <= 13; o++) { const d = dayAt(o), k = dkey(d), ps = myFree(k), away = isAwayDay(S.mySt, k);
+    rows.push(`<div class="frrow${isOff(d) ? ' off' : ''}"><span class="frday"><b>${esc(dayName(o))}</b><small>${n(d.getDate())}/${n(d.getMonth() + 1)}${isOff(d) ? ' · عطلة' : ''}${away ? ' · مو موجود' : ''}</small></span>
+      ${[['day', 'النهار'], ['eve', 'العصر'], ['night', 'الليل']].map(([p, l]) => `<button type="button" class="frchip" aria-pressed="${ps.includes(p)}" data-act="free-set" data-k="${k}" data-p="${p}">${l}</button>`).join('')}</div>`); }
+  return `<div class="scrim" data-act="close-modal"><div class="sheet"><h3>متى فاضي؟</h3>
+    <p class="muted" style="font-size:.84rem;margin:4px 0 10px">علّم الأوقات التي تناسبك. تظهر لمجموعاتك على شريط الأيام، وونسة 🤖 يختار المواعيد التي يكون فيها أكثركم فاضين.</p>
+    <div class="frlist">${rows.join('')}</div><button type="button" class="btn block" style="margin-top:12px" data-act="close-modal">تم</button></div></div>`;
+}
+function awayModal() {
+  const st = S.mySt || {}, t = todayKey(), t2 = dkey(dayAt(2));
+  return `<div class="scrim" data-act="close-modal"><div class="sheet"><h3>مو موجود ✈️</h3>
+    <p class="muted" style="font-size:.84rem;margin:4px 0 12px">سفر أو انشغال؟ تظهر شخصيتك بحقيبة سفر، ويعرف أفراد مجموعاتك، وونسة 🤖 لا يقترح مواعيد في هذه الأيام.</p>
+    <form data-form="away"><div class="row"><span style="flex:1"><label for="awF">من</label><input id="awF" name="from" type="date" min="${t}" value="${esc(st.away_from || t)}" required></span>
+    <span style="flex:1"><label for="awT">إلى</label><input id="awT" name="to" type="date" min="${t}" value="${esc(st.away_to || t2)}" required></span></div>
+    <button class="btn primary block" style="margin-top:14px">حفظ</button></form>
+    ${st.away_from ? '<button type="button" class="btn block" style="margin-top:8px" data-act="away-clear">رجعت · ألغِ «مو موجود»</button>' : ''}
+    <button type="button" class="btn block" style="margin-top:8px" data-act="close-modal">إغلاق</button></div></div>`;
+}
+function statusCard() {
+  const ps = ((S.gst && S.gst.people) || []).filter(m => m.mood || m.away_from || m.mute); if (!ps.length) return '';
+  const fmtD = k => { const d = new Date(k + 'T12:00:00'); return `${n(d.getDate())}/${n(d.getMonth() + 1)}`; };
+  return `<div class="panel" style="margin-bottom:12px"><b>حال المجموعة اليوم</b><div class="glist" style="margin-top:8px">${ps.map(m => {
+    const bits = [m.mood && MOODS[m.mood] ? MOODS[m.mood][1] + ' ' + MOODS[m.mood][0] : '', m.away_from ? `✈️ مو موجود ${fmtD(m.away_from)}–${fmtD(m.away_to)}` : '', m.mute ? '🔕 صامت اليوم' : ''].filter(Boolean);
+    return `<div class="grow"><span class="gic">${av(m.a, m.n)}</span><span class="gtx"><b>${esc(m.mine ? 'أنت' : m.n)}</b><small>${esc(bits.join(' · '))}</small></span></div>`; }).join('')}</div></div>`;
+}
+
 function goScene(d) {
   const its = S.newPage ? [] : S.allMode ? allItems() : orbitItems(d), N = its.length;
   const rd = railDayInfo();
@@ -3542,16 +3615,17 @@ function goScene(d) {
   const empty = S.newPage ? `<div class="gosay"><div><b>مجموعة جديدة</b><small>ابدأ مجموعة لعائلتك أو أصدقائك أو زملائك</small></div></div><div class="gonew"><button type="button" class="obtn p" data-act="groups">＋ مجموعة جديدة أو انضمام برابط</button></div>`
     : S.allMode && !S.xov ? `<div class="gosay"><div><b>كل المجموعات</b><small>جارٍ التحميل…</small></div></div>`
     : S.allMode && !N ? `<div class="gosay"><div><b>كل المجموعات</b><small>لا شيء قادم في أي مجموعة</small></div></div>` : '';
-  const popping = S.goPop === 'clap' && !S.allMode && !S.newPage, popAnim = popping && S.popIn ? ' pop-in' : !popping && S.popOut ? ' pop-out' : ''; S.popOut = false;
-  return `<section class="gos${sh && S.goSheetShown && !S.modal ? ' open' : ''}${enter}${popping ? ' popping' : ''}${popAnim}" id="gos" aria-label="GO">
+  const menuing = S.meMenu && !S.newPage, popping = S.goPop === 'clap' && !S.allMode && !S.newPage, popAnim = popping && S.popIn ? ' pop-in' : !popping && S.popOut ? ' pop-out' : ''; S.popOut = false;
+  return `<section class="gos${sh && S.goSheetShown && !S.modal ? ' open' : ''}${enter}${popping ? ' popping' : ''}${menuing ? ' menuing' : ''}${popAnim}" id="gos" aria-label="GO">
     <div class="gostage" id="ostage" data-n="${N}"><div class="gohub" id="ohub">${N ? '<div class="gohalo"></div>' : ''}
-      <div class="oring">${its.map((a, i) => `<button type="button" class="oit${i === cur ? ' on' : ''}" data-i="${i}" data-key="${a.key}" aria-label="${esc(a.n)}">${ico(a.ic)}${a.dot ? '<u></u>' : ''}</button>`).join('')}</div>
-      <div class="ognd"></div>${propsHtml(d)}<button type="button" class="gome" ${N ? 'data-act="gos-open"' : ''} aria-label="التفاصيل">${meSvg}</button>
+      <div class="oring">${its.map((a, i) => `<button type="button" class="oit${i === cur ? ' on' : ''}" data-i="${i}" data-key="${a.key}" aria-label="${esc(a.n)}">${ico(a.ic)}${a.dot && !(S.mySt && S.mySt.mute) ? '<u></u>' : ''}</button>`).join('')}</div>
+      <div class="ognd"></div>${propsHtml(d)}<button type="button" class="gome" data-act="me-menu" aria-label="خياراتي" aria-expanded="${!!S.meMenu}">${meSvg}</button>${meMenuHtml()}
       ${rd ? `<div class="gosay"><div><b>${esc(rd.t)}</b><small>${rd.dot ? '<i>● </i>' : ''}${esc(rd.s)}</small></div></div>` : N ? `<div class="gosay">${its.map((a, i) => `<div class="${i === cur ? '' : 'out'}"><b>${esc(a.t)}</b><small>${a.dot ? '<i>● </i>' : ''}${esc(a.s || '')}</small></div>`).join('')}</div>` : empty}
-      ${S.newPage ? '' : `<button type="button" class="gomood" data-act="mymood-pick" aria-label="مزاجك اليوم">${S.myMood && MOODS[S.myMood] ? MOODS[S.myMood][1] : '<span class="gmplus">☺︎</span>'}</button>`}</div>
+      ${S.newPage ? '' : `<button type="button" class="gomood" data-act="me-menu" aria-label="حالتي">${meBadge()}</button>`}</div>
       <div class="goground" id="goground" aria-hidden="true"></div>${goDots()}${whenHtml()}${railHtml()}
       ${S.goHinted ? '' : '<div class="gohint">لفّ الرموز · اسحب تحت قدميك لتبدّل المجموعة</div>'}</div>
     ${S.goPop === 'clap' && !S.allMode && !S.newPage ? `<div class="popscrim${S.popIn ? '' : ' still'}" data-act="pop-close"></div>${cinemaPop(d)}<span class="gopoparr"></span>` : ''}
+    ${menuing ? '<div class="menuscrim" data-act="me-menu"></div>' : ''}
     <div class="goscrim" data-act="gos-close"></div>
     <div class="gosheet" role="dialog" aria-label="${sh ? esc(sh.n) : ''}"><div class="gograb" data-act="gos-close"></div><div class="gosbody">${sh ? sh.sheet() : ''}</div></div>
   </section>`;
@@ -3589,7 +3663,7 @@ function initOrbit() {
     const f = tt => { const k = Math.min(1, (tt - t0) / ms), e = 1 - Math.pow(1 - k, 3); rot = f0 + (to - f0) * e; place(); if (k < 1) anim = requestAnimationFrame(f); }; anim = requestAnimationFrame(f); };
   const ang = e => { const r = hub.getBoundingClientRect(); return Math.atan2(e.clientY - r.top + 20, e.clientX - r.left) * 180 / Math.PI; };
   const hint = () => { if (!S.goHinted) { S.goHinted = true; const h = $('.gohint'); if (h) h.classList.add('gone'); } };
-  stage.addEventListener('pointerdown', e => { if (e.target.closest('.gome,.goground,.godots,.gonew,.gorail,.gomood,.gowhen,.gopop,.popscrim')) return; cancelAnimationFrame(anim); drag = { a: ang(e), rot, m: 0, t: e.target.closest('.oit'), last: performance.now(), v: 0 }; try { stage.setPointerCapture(e.pointerId); } catch { /* ignore */ } });
+  stage.addEventListener('pointerdown', e => { if (e.target.closest('.gome,.goground,.godots,.gonew,.gorail,.gomood,.gowhen,.gopop,.popscrim,.memenu,.menuscrim')) return; cancelAnimationFrame(anim); drag = { a: ang(e), rot, m: 0, t: e.target.closest('.oit'), last: performance.now(), v: 0 }; try { stage.setPointerCapture(e.pointerId); } catch { /* ignore */ } });
   stage.addEventListener('pointermove', e => { if (!drag) return; let dd = ang(e) - drag.a; if (dd > 180) dd -= 360; if (dd < -180) dd += 360;
     const now = performance.now(), nr = drag.rot + dd; drag.v = (nr - rot) / Math.max(1, now - drag.last); drag.last = now; rot = nr; drag.m = Math.max(drag.m, Math.abs(dd)); place(); if (drag.m > 6) hint(); });
   const end = () => { if (!drag) return; const d0 = drag; drag = null;
@@ -4535,6 +4609,23 @@ const acts = {
   'ai-go': () => aiPlan(),
   'ai-use': () => aiUse(),
   'char-pick': () => openChars(),
+  'me-menu': () => { S.meMenu = !S.meMenu; S.goPop = null; renderSoft(); },
+  'free-open': () => { S.modal = { type: 'free' }; render(); },
+  'away-open': () => { S.modal = { type: 'away' }; render(); },
+  'free-set': t => guard(async () => {
+    const k = t.dataset.k, p = t.dataset.p, cur = myFree(k), next = cur.includes(p) ? cur.filter(x => x !== p) : [...cur, p];
+    await rpc('set_free', { p_day: k, p_parts: next });
+    S.mySt = S.mySt || { free: [] }; S.mySt.free = (S.mySt.free || []).filter(x => x.day !== k).concat(next.length ? [{ day: k, parts: next }] : []);
+    loadMoods().then(() => renderSoft()); renderSoft();
+  }),
+  'away-clear': () => guard(async () => { await rpc('set_away', { p_from: null, p_to: null }); S.mySt = { ...(S.mySt || {}), away_from: null, away_to: null }; S.modal = null; loadMoods(); render(); toast('أهلاً بعودتك 👋'); }),
+  'mute-toggle': () => guard(async () => { const on = !(S.mySt && S.mySt.mute); await rpc('set_mute', { p_on: on }); S.mySt = { ...(S.mySt || {}), mute: on }; loadMoods(); render(); toast(on ? '🔕 صامت حتى الغد' : 'رجعت التنبيهات'); }),
+  'invite-share': async () => {
+    const g = S.data && S.data.group; if (!g || !g.invite_code) { toast('رمز الدعوة عند مشرف المجموعة'); return; }
+    const text = inviteText(g.invite_code);
+    try { if (navigator.share) { await navigator.share({ text }); return; } } catch { return; }
+    try { await navigator.clipboard.writeText(text); toast('نُسخ رابط الدعوة'); } catch { toast(inviteLink(g.invite_code)); }
+  },
   'mymood-pick': () => { S.modal = { type: 'mood' }; render(); },
   'mymood-set': t => guard(async () => { const m = t.dataset.m || null; await rpc('set_mood', { p_mood: m }); S.myMood = m; S.modal = null; loadMoods().then(() => renderSoft()); render(); toast(m ? `مزاجك اليوم: ${MOODS[m][1]} ${MOODS[m][0]}` : 'رجعت عادي'); }),
   'rail-today': () => { S.railDay = null; render(); },
@@ -4910,6 +5001,8 @@ const forms = {
   'oadd-exp': f => guard(async () => { await grpc('outing_expense', { p_outing: S.oid, p_action: 'add', p_title: val(f, 'title'), p_amount: +val(f, 'amount') }); await loadOuting(); render(); toast('سُجّل المبلغ'); }),
   'oadd-task': f => guard(async () => { await grpc('outing_task', { p_outing: S.oid, p_action: 'add', p_title: val(f, 'title'), p_assignee: val(f, 'who') || null }); await loadOuting(); render(); }),
   'opay-setup': f => guard(async () => { await grpc('outing_pay', { p_outing: S.oid, p_action: 'setup', p_mode: (f.querySelector('[name=paym]:checked') || {}).value, p_headcount: +f.elements.hc.value || null }); await loadOuting(); render(); toast('اعتُمد نظام الدفع'); }),
+  away: f => guard(async () => { const from = val(f, 'from'), to = val(f, 'to'); if (!from || !to || to < from) { toast('اختر تاريخين صحيحين', true); return; }
+    await rpc('set_away', { p_from: from, p_to: to }); S.mySt = { ...(S.mySt || {}), away_from: from, away_to: to }; S.modal = null; loadMoods(); render(); toast('✈️ رحلة سعيدة'); }),
   'opay-budget': f => guard(async () => { await grpc('outing_pay', { p_outing: S.oid, p_action: 'budget', p_amount: +val(f, 'amount') }); await loadOuting(); render(); toast('حُفظت الميزانية'); }),
   'opay-order': f => guard(async () => { const a = val(f, 'amount'); await grpc('outing_pay', { p_outing: S.oid, p_action: 'order', p_amount: a ? +a : null }); await loadOuting(); render(); toast('سُجّل طلبك'); }),
   'oadd-place': f => guard(async () => { const url = val(f, 'pm').trim(); await grpc('outing_place', { p_outing: S.oid, p_action: 'add', p_name: val(f, 'pn'), p_ptype: val(f, 'pt'), p_price: +val(f, 'pr') || null, p_map_url: url || null }); await loadOuting(); render(); toast('أُضيف المطعم'); }),
@@ -4987,6 +5080,7 @@ document.addEventListener('click', e => {
   if (t.tagName === 'INPUT' && t.type === 'checkbox') { const fn = acts[t.dataset.act]; if (fn) fn(t, e); return; }
   if (S.goSheet && t.closest('.gosheet') && GOS_LEAVE.has(t.dataset.act)) { S.goSheet = null; S.goSheetShown = false; }
   if (S.goPop && t.closest('.gopop') && ['go', 'qc', 'movie-info'].includes(t.dataset.act)) S.goPop = null;
+  if (S.meMenu && t.closest('.memenu')) S.meMenu = false;
   const fn = acts[t.dataset.act]; if (fn) { e.preventDefault(); fn(t, e); }
 });
 // actions inside the GO sheet that take you somewhere else close the sheet first
