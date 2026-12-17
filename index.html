@@ -4297,7 +4297,7 @@ function goScene(d) {
       ${N ? clipStart(clipKind(its[cur])) : ''}
       <div class="ognd"></div>${propsHtml(d)}<button type="button" class="gome" data-act="me-menu" aria-label="خياراتي" aria-expanded="${!!S.meMenu}">${meSvg}</button>${meMenuHtml()}
       ${rd ? `<div class="gosay"><div><b>${esc(rd.t)}</b><small>${rd.dot ? '<i>● </i>' : ''}${esc(rd.s)}</small></div></div>` : N ? `<div class="gosay">${its.map((a, i) => `<div class="${i === cur ? '' : 'out'}"><b>${esc(a.t)}</b><small>${a.dot ? '<i>● </i>' : ''}${esc(a.s || '')}</small></div>`).join('')}</div>` : empty}
-      ${S.newPage ? '' : `<button type="button" class="gomood" data-act="me-menu" aria-label="حالتي">${meBadge()}</button>`}</div>
+      </div>
       <div class="goground" id="goground" aria-hidden="true"></div>${goDots()}${whenHtml()}${railHtml()}
       ${S.goHinted ? '' : '<div class="gohint">لفّ الرموز · اسحب تحت قدميك لتبدّل المجموعة</div>'}</div>
     ${S.goPop && !S.allMode && !S.newPage ? `<div class="popscrim${S.popIn ? '' : ' still'}" data-act="pop-close"></div>${S.goPop === 'new' ? newPop() : S.goPop === 'plate' ? foodPop() : cinemaPop(d)}<span class="gopoparr"></span>` : ''}
