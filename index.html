@@ -1232,6 +1232,12 @@ img.poster,.mv img{filter:none}
 .rstars button.on{color:#121212}
 .oplace .cmm{margin-top:1px}
 .fqbig{font-size:3.4rem;text-align:center;margin:4px 0 12px}
+/* inside the floating boxes only vertical scrolling: nothing slides sideways */
+.gopop{overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain}
+.gopop .qcrow,.gopop .aichips,.gopop .grpchips,.gopop .recrow,.gopop .avcats{flex-wrap:wrap;overflow:visible;margin-left:0;margin-right:0;padding-left:0;padding-right:0;scroll-snap-type:none}
+.gopop .recrow>*{flex:1 1 30%;min-width:0}
+.gopop img,.gopop svg,.gopop .seatwrap{max-width:100%}
+.gopop .seatwrap{overflow:visible}
 .ppnew{margin-top:10px}
 /* the bubbles around the character */
 .menuscrim{position:fixed;inset:0;z-index:38;background:color-mix(in srgb,var(--velvet) 55%,transparent);animation:fadein .2s}
