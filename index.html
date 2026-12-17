@@ -1295,6 +1295,17 @@ img.poster,.mv img{filter:none}
 .gopop .pdots{flex:none;height:14px;display:flex;justify-content:center;align-items:center;gap:6px;padding-top:6px}
 .gopop .pdots button{width:6px;height:6px;padding:0;border:0;border-radius:3px;background:#d6d6dc;transition:width .25s,background .25s}
 .gopop .pdots button.on{width:18px;background:#121212}
+/* one type scale in every box: title, text, small — same font and sizes everywhere */
+.gopop *{font-family:inherit!important;letter-spacing:0}
+.gopop .ppk,.gopop .ppk span{font-size:.75rem!important;font-weight:800!important}
+.gopop .pct{font-size:.7rem!important;font-weight:800!important;margin:0 0 4px!important}
+.gopop .ppt,.gopop .ottl{font-size:1.15rem!important;font-weight:900!important;line-height:1.3!important}
+.gopop .pcard b,.gopop .ppt2,.gopop .hvsec,.gopop .fpl .fpx b,.gopop .qq,.gopop button,.gopop .obtn,.gopop .ppb button,.gopop .fcl b,.gopop .fclash b{font-size:.82rem!important;font-weight:900!important}
+.gopop .pcard p,.gopop .pcard span:not(.ppst):not(.ppk span),.gopop .pcard div:not(.ppt):not(.ottl):not(.pct){font-size:.82rem;font-weight:700}
+.gopop .ppm,.gopop .ometa,.gopop .pcard small,.gopop .cmm,.gopop .ppwho,.gopop .muted,.gopop .fpv small{font-size:.7rem!important;font-weight:700!important;line-height:1.4!important}
+.gopop .ppst{font-size:.68rem!important}
+.gopop .fpls{gap:6px;margin:8px 0}.gopop .fpl{padding:6px 10px;border-radius:14px}.gopop .fpl .ppav.below{height:20px}.gopop .fpl .ppav .av{width:18px;height:18px}.gopop .fpl>.ico{width:24px;height:24px}
+.gopop .ppfilms .ppfilm{flex:0 0 min(calc((100% - 24px) / 3), 84px)}
 .ppnew{margin-top:10px}
 /* the bubbles around the character */
 .menuscrim{position:fixed;inset:0;z-index:38;background:color-mix(in srgb,var(--velvet) 55%,transparent);animation:fadein .2s}
@@ -4324,7 +4335,7 @@ function cardGo(i, smooth) {
 // no scrolling inside a box: a card that holds more than fits is shrunk to fit
 function fitCards() {
   document.querySelectorAll('.gopop .pcard').forEach(c => { const i = c.firstElementChild; if (!i) return; i.style.zoom = '';
-    const room = c.clientHeight - 14, need = i.scrollHeight; if (need > room && room > 0) i.style.zoom = Math.max(.55, room / need).toFixed(3); });
+    const room = c.clientHeight - 2, need = i.scrollHeight; c.classList.toggle('over', need > room); });
 }
 function initCards() {
   const tr = $('.gopop .pcards'); if (!tr) return; fitCards(); setTimeout(fitCards, 400); if (tr._on) return; tr._on = 1;
