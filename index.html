@@ -1085,6 +1085,24 @@ img.poster,.mv img{filter:none}
 .mebub .ico{width:26px;height:26px;display:block}.mebub span{display:grid;place-items:center}
 .gomood .ico{width:18px;height:18px;display:block}
 .moodlab{display:flex;align-items:center;gap:5px}.moodlab .ico{width:20px;height:20px}
+
+/* «جديد» scene: about 40% of the main character's size */
+.plscene{position:relative;height:84px;margin:8px -4px 4px;overflow:hidden;border-bottom:2px dashed #d6d6dc}
+.plscene .dd{width:100%;height:auto;display:block;overflow:visible}
+.plp,.plme{position:absolute;bottom:2px;width:21px}
+.plp{left:var(--x);transform:scaleX(-1);animation:plgo 7s var(--d) infinite}
+.plme{left:84%;animation:plme 7s infinite}
+.plp .ddb,.plme .ddb{transform-box:fill-box;transform-origin:50% 100%;animation:plbob .32s ease-in-out infinite alternate}
+@keyframes plbob{to{transform:translateY(-2px)}}
+@keyframes plme{0%{left:96%;transform:none}22%{left:41%;transform:none}46%{left:41%;transform:none}48%{left:41%;transform:scaleX(-1)}74%,100%{left:118%;transform:scaleX(-1)}}
+@keyframes plgo{0%,52%{left:var(--x)}82%,100%{left:118%}}
+.plbub{position:absolute;bottom:42px;padding:3px 8px;border-radius:10px;border:2px solid #121212;background:#fff;font-size:.62rem;font-weight:900;white-space:nowrap;opacity:0;color:#121212}
+.plbub.me{left:calc(41% - 18px);animation:plsay 7s infinite}
+.plbub.b1{left:4%;animation:plsay2 7s infinite}.plbub.b2{left:22%;animation:plsay3 7s infinite}
+@keyframes plsay{0%,22%{opacity:0;transform:translateY(4px)}25%,44%{opacity:1;transform:none}47%,100%{opacity:0}}
+@keyframes plsay2{0%,33%{opacity:0;transform:translateY(4px)}36%,48%{opacity:1;transform:none}51%,100%{opacity:0}}
+@keyframes plsay3{0%,37%{opacity:0;transform:translateY(4px)}40%,49%{opacity:1;transform:none}52%,100%{opacity:0}}
+.ppnew{margin-top:10px}
 /* the bubbles around the character */
 .menuscrim{position:fixed;inset:0;z-index:38;background:color-mix(in srgb,var(--velvet) 55%,transparent);animation:fadein .2s}
 .gos.menuing .gohub{z-index:39}
@@ -3604,6 +3622,25 @@ function discoverSections() {
     ${boss ? '<div class="ppb"><button type="button" data-act="qc" data-k="cinema">ابدأ سهرة في البيت</button></div>' : ''}`;
 }
 /* no movie night yet: films for me and the group, at the cinema and at home */
+/* «جديد»: a tiny scene — I walk to the others, say something, then turn and they follow me */
+function newPop() {
+  const me = S.me || {}, meK = presetOf(me.avatar) ? presetOf(me.avatar).dd : null;
+  const ro = ((S.data && S.data.roster) || []).filter(x => x.id !== (S.data && S.data.member && S.data.member.id)).slice(0, 4);
+  const fill = ['cap', 'hijab', 'grandpa', 'girl', 'curly', 'kid'];
+  const crowd = [0, 1, 2, 3].map(i => { const x = ro[i]; return x ? (presetOf(x.a) ? ddSvg(presetOf(x.a).dd, 'full') : ddSvg(null, 'full', solidColor(x.n))) : ddSvg(fill[i], 'full'); });
+  const meSvg = meK ? ddSvg(meK, 'full') : ddSvg(null, 'full', solidColor(me.name || ''));
+  const said = ['يا جماعة!', 'عندي فكرة 💡', 'يلا نطلع؟'][Math.floor(Date.now() / 6e4) % 3];
+  return `<div class="gopop${S.popIn ? ' in' : ''}" role="dialog" aria-label="جديد">
+    <div class="ppk">${ico('plus')}<span>جديد</span></div>
+    <div class="plscene" aria-hidden="true">
+      ${crowd.map((s, i) => `<span class="plp" style="--x:${6 + i * 9}%;--d:${(i * .18).toFixed(2)}s">${s}</span>`).join('')}
+      <span class="plbub b1">تمام!</span><span class="plbub b2">يلا 👍</span>
+      <span class="plme">${meSvg}</span><span class="plbub me">${esc(said)}</span>
+    </div>
+    <div class="ppt">خطّطوا شيئاً جديداً</div><div class="ppm">${can('create_round') ? 'سهرة، كشتة، مطعم، كويز أو سؤال' : 'اسأل المجموعة سؤالاً سريعاً'}</div>
+    <div class="ppnew">${quickCreate()}${aiCard()}</div>
+  </div>`;
+}
 function cinemaIdlePop() {
   return `<div class="gopop${S.popIn ? ' in' : ''}" role="dialog" aria-label="سينما">
     <div class="ppk">${ico('clap')}<span>سينما</span><span class="ppst">لا سهرة الآن</span></div>
@@ -3746,7 +3783,7 @@ function goScene(d) {
   const empty = S.newPage ? `<div class="gosay"><div><b>مجموعة جديدة</b><small>ابدأ مجموعة لعائلتك أو أصدقائك أو زملائك</small></div></div><div class="gonew"><button type="button" class="obtn p" data-act="groups">＋ مجموعة جديدة أو انضمام برابط</button></div>`
     : S.allMode && !S.xov ? `<div class="gosay"><div><b>كل المجموعات</b><small>جارٍ التحميل…</small></div></div>`
     : S.allMode && !N ? `<div class="gosay"><div><b>كل المجموعات</b><small>لا شيء قادم في أي مجموعة</small></div></div>` : '';
-  const menuing = S.meMenu && !S.newPage, popping = S.goPop === 'clap' && !S.allMode && !S.newPage, popAnim = popping && S.popIn ? ' pop-in' : !popping && S.popOut ? ' pop-out' : ''; S.popOut = false;
+  const menuing = S.meMenu && !S.newPage, popping = !!S.goPop && !S.allMode && !S.newPage, popAnim = popping && S.popIn ? ' pop-in' : !popping && S.popOut ? ' pop-out' : ''; S.popOut = false;
   return `<section class="gos${sh && S.goSheetShown && !S.modal ? ' open' : ''}${enter}${popping ? ' popping' : ''}${menuing ? ' menuing' : ''}${popAnim}" id="gos" aria-label="GO">
     <div class="gostage" id="ostage" data-n="${N}"><div class="gohub" id="ohub">${N ? '<div class="gohalo"></div>' : ''}
       <div class="oring">${its.map((a, i) => `<button type="button" class="oit${i === cur ? ' on' : ''}" data-i="${i}" data-key="${a.key}" aria-label="${esc(a.n)}">${ico(a.ic)}${a.dot && !(S.mySt && S.mySt.mute) ? '<u></u>' : ''}</button>`).join('')}</div>
@@ -3755,7 +3792,7 @@ function goScene(d) {
       ${S.newPage ? '' : `<button type="button" class="gomood" data-act="me-menu" aria-label="حالتي">${meBadge()}</button>`}</div>
       <div class="goground" id="goground" aria-hidden="true"></div>${goDots()}${whenHtml()}${railHtml()}
       ${S.goHinted ? '' : '<div class="gohint">لفّ الرموز · اسحب تحت قدميك لتبدّل المجموعة</div>'}</div>
-    ${S.goPop === 'clap' && !S.allMode && !S.newPage ? `<div class="popscrim${S.popIn ? '' : ' still'}" data-act="pop-close"></div>${cinemaPop(d)}<span class="gopoparr"></span>` : ''}
+    ${S.goPop && !S.allMode && !S.newPage ? `<div class="popscrim${S.popIn ? '' : ' still'}" data-act="pop-close"></div>${S.goPop === 'new' ? newPop() : cinemaPop(d)}<span class="gopoparr"></span>` : ''}
     ${menuing ? '<div class="menuscrim" data-act="me-menu"></div>' : ''}
     <div class="goscrim" data-act="gos-close"></div>
     <div class="gosheet" role="dialog" aria-label="${sh ? esc(sh.n) : ''}"><div class="gograb" data-act="gos-close"></div><div class="gosbody">${sh ? sh.sheet() : ''}</div></div>
@@ -4817,7 +4854,8 @@ const acts = {
     S.draft.slot = slot; if (needVenue && !S.draft.venue) S.draft.venue = d.my_vote.venue;
     S.goPop = null; acts.vote();
   },
-  'gos-open': () => { if (S.orbKey === 'clap' && S.data && !S.allMode && !S.newPage) { loadRecs(); if (S.data.round && S.data.round.phase !== 'cancelled') loadHomeBox(); S.popStep = null; S.hostForm = false; S.goPop = 'clap'; S.popIn = true; renderSoft(); S.popIn = false; return; } S.goSheet = S.orbKey; S.goSheetShown = false; render(); requestAnimationFrame(() => requestAnimationFrame(() => { S.goSheetShown = true; const g = $('#gos'); if (g) g.classList.add('open'); })); },
+  'gos-open': () => { if (S.orbKey === 'new' && S.data && !S.allMode && !S.newPage) { S.goPop = 'new'; S.popIn = true; renderSoft(); S.popIn = false; return; }
+    if (S.orbKey === 'clap' && S.data && !S.allMode && !S.newPage) { loadRecs(); if (S.data.round && S.data.round.phase !== 'cancelled') loadHomeBox(); S.popStep = null; S.hostForm = false; S.goPop = 'clap'; S.popIn = true; renderSoft(); S.popIn = false; return; } S.goSheet = S.orbKey; S.goSheetShown = false; render(); requestAnimationFrame(() => requestAnimationFrame(() => { S.goSheetShown = true; const g = $('#gos'); if (g) g.classList.add('open'); })); },
   'gos-close': () => { const g = $('#gos'); if (g) g.classList.remove('open'); S.goSheetShown = false; setTimeout(() => { if (!S.goSheetShown) { S.goSheet = null; const b = $('.gosbody'); if (b) b.innerHTML = ''; } }, 320); },
   'gos-groups': () => { S.goSheet = null; S.goSheetShown = false; S.modal = { type: 'gpick' }; render(); },
   'all-mode': () => { S.modal = null; S.newPage = false; S.allMode = true; S.view = 'home'; loadOverview(); render(); window.scrollTo(0, 0); },
@@ -5237,7 +5275,7 @@ document.addEventListener('click', e => {
   if (t.classList.contains('scrim') && e.target !== t) return;
   if (t.tagName === 'INPUT' && t.type === 'checkbox') { const fn = acts[t.dataset.act]; if (fn) fn(t, e); return; }
   if (S.goSheet && t.closest('.gosheet') && GOS_LEAVE.has(t.dataset.act)) { S.goSheet = null; S.goSheetShown = false; }
-  if (S.goPop && t.closest('.gopop') && ['go', 'qc', 'movie-info'].includes(t.dataset.act)) S.goPop = null;
+  if (S.goPop && t.closest('.gopop') && (['go', 'qc', 'movie-info'].includes(t.dataset.act) || (S.goPop === 'new' && t.dataset.act && !['pop-close'].includes(t.dataset.act)))) S.goPop = null;
   if (S.meMenu && t.closest('.memenu')) S.meMenu = false;
   const fn = acts[t.dataset.act]; if (fn) { e.preventDefault(); fn(t, e); }
 });
