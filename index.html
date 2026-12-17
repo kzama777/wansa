@@ -1498,7 +1498,8 @@ const COUNTRIES = [['SA','السعودية'],['AE','الإمارات'],['KW','ا
   ['LB','لبنان'],['IQ','العراق'],['MA','المغرب'],['TN','تونس'],['DZ','الجزائر'],['TR','تركيا'],['ES','إسبانيا'],['FR','فرنسا'],['DE','ألمانيا'],
   ['IT','إيطاليا'],['NL','هولندا'],['GB','بريطانيا'],['SE','السويد'],['US','أمريكا'],['CA','كندا'],['AU','أستراليا']];
 const KIND = { family: ['عائلة', '🏠'], friends: ['أصدقاء', '🎉'], work: ['زملاء', '💼'] };
-const can = p => { const m = S.data && S.data.member; return !!m && (m.is_admin || (m.is_assistant && (m.perms || []).includes(p))); };
+// no group admin: every member can plan, organise and run things (removing someone needs the group's agreement)
+const can = () => !!(S.data && S.data.member);
 const canManage = () => ['create_round','control_round','members','remind','organize'].some(can);
 const kindWord = () => S.data && S.data.group.kind === 'friends' ? 'الأصدقاء' : S.data && S.data.group.kind === 'work' ? 'الزملاء' : 'العائلة';
 
@@ -1853,7 +1854,7 @@ function winnerBlock(d) {
   const parts = [];
   if (m) parts.push(`الفيلم: <b>${esc(m.title)}</b>`); else parts.push(`تعادل في الفيلم بين ${names(w.movie_tie).map(esc).join(' و ')}`);
   if (s) parts.push(`الموعد: <b>${esc(fmt(s.starts_at))}</b>`); else parts.push(`تعادل في الموعد بين ${names(w.slot_tie).map(esc).join(' و ')}`);
-  return out + `<div class="panel"><p>${parts.join('<br>')}</p><p class="muted" style="margin-top:8px">الأدمن سيحسم التعادل.</p></div>`;
+  return out + `<div class="panel"><p>${parts.join('<br>')}</p><p class="muted" style="margin-top:8px">عند التعادل تُحسم بالقرعة تلقائياً.</p></div>`;
 }
 
 /* ----- treat offer (cinema) ----- */
@@ -1929,7 +1930,7 @@ function venuePicker(d) {
     <div class="venue" role="radiogroup">
       <button type="button" class="opt" role="radio" aria-checked="${cur === 'cinema'}" data-act="pick-venue" data-v="cinema"><span class="ic">🎟️</span><b>في السينما</b><small>${n(v.cinema)} صوت</small></button>
       <button type="button" class="opt" role="radio" aria-checked="${cur === 'home'}" data-act="pick-venue" data-v="home"><span class="ic">🛋️</span><b>في البيت</b><small>${n(v.home)} صوت</small></button></div>
-    <p class="muted" style="margin-top:8px">الأغلبية تحسم المكان، وعند التعادل يحسمه الأدمن.</p>
+    <p class="muted" style="margin-top:8px">الأغلبية تحسم المكان، وعند التعادل بالقرعة تلقائياً.</p>
     ${d.my_vote ? `<label class="toggle"><input type="checkbox" data-act="volunteer" ${amVol ? 'checked' : ''}><span><b>أستطيع استضافة السهرة في بيتي</b><br><small class="muted">إن صارت في البيت وتطوّع أكثر من شخص، تختار القرعة المضيف.</small></span></label>` : ''}
     ${(d.volunteers || []).length ? `<p class="muted" style="margin-top:10px">المتطوعون للاستضافة:</p>${voters(d.volunteers)}` : ''}`;
 }
@@ -1937,7 +1938,7 @@ function venuePicker(d) {
 function votingView(d) {
   const dr = S.draft, mine = d.my_vote;
   if (d.member.paused) {
-    return `${banner(d)}${placeLine(d)}<div class="panel" style="margin-top:16px"><p>حسابك موقوف مؤقتاً في هذه المجموعة، فلا تستطيع التصويت. تواصل مع الأدمن إن كان هذا خطأ.</p></div>
+    return `${banner(d)}${placeLine(d)}<div class="panel" style="margin-top:16px"><p>حسابك موقوف مؤقتاً في هذه المجموعة، فلا تستطيع التصويت. فعّل مشاركتك من صفحة الأعضاء.</p></div>
       <h2>الأفلام المقترحة</h2><div class="mgrid2">${d.movies.map(m => movieCard(m, false, false)).join('')}</div>`;
   }
   const needVenue = d.venue && d.venue.allow_home;
@@ -2050,7 +2051,7 @@ function homeHostPanel(d) {
     return `<div class="panel" style="margin-top:12px"><div class="hostcard">${av(d.host.a, d.host.n)}<div><b>${d.is_host ? 'أنت المضيف 🏠' : 'المضيف: ' + esc(d.host.n)}</b>
       <p class="muted">${d.is_host ? 'ارسم جلستك، وأضف ما تحتاجه من الضيوف.' : 'السهرة في بيته.'}</p></div></div></div>`;
   }
-  return `<div class="panel" style="margin-top:12px"><p>${(d.volunteers || []).length ? '' : 'لم يتطوع أحد للاستضافة. '}الأدمن سيختار المضيف.</p></div>`;
+  return `<div class="panel" style="margin-top:12px"><p>${(d.volunteers || []).length ? '' : 'لم يتطوع أحد للاستضافة. '}أي واحد منكم يقدر يختار المضيف.</p></div>`;
 }
 function nightSlot(d) {
   if (d.round && d.round.show && venueOf(d) === 'cinema') return { starts_at: d.round.show.at };
@@ -2101,7 +2102,7 @@ async function readShowtimes(file) {
 function doneView(d) {
   const v = venueOf(d);
   if (!v && d.venue && d.venue.allow_home) {
-    return `${banner(d)}${winnerBlock(d)}<div class="panel" style="margin-top:12px"><p>تعادل بين السينما (${n(d.venue.cinema)}) والبيت (${n(d.venue.home)}). الأدمن سيحسم المكان.</p></div>${tasksView(d)}`;
+    return `${banner(d)}${winnerBlock(d)}<div class="panel" style="margin-top:12px"><p>تعادل بين السينما (${n(d.venue.cinema)}) والبيت (${n(d.venue.home)}). أي واحد منكم يقدر يحسمه.</p></div>${tasksView(d)}`;
   }
   if (v === 'home') {
     return `${banner(d)}${winnerBlock(d)}${homeHostPanel(d)}${seatBar(d)}${seatsSection(d)}${bringSection(d)}${tasksView(d)}`;
@@ -2126,7 +2127,7 @@ function doneView(d) {
 }
 function emptyView() {
   return `<div class="hero empty"><div class="hc"><div class="big">🍿</div><h2>لا توجد سهرة قادمة</h2>
-    <p class="muted">${can('create_round') ? 'أنشئ جولة جديدة وأضف الأفلام والمواعيد.' : 'سيضيف الأدمن الأفلام قريباً.'}</p>
+    <p class="muted">${can('create_round') ? 'أنشئ جولة جديدة وأضف الأفلام والمواعيد.' : 'أضف الأفلام والمواعيد.'}</p>
     ${can('create_round') ? `<button class="btn primary" style="margin-top:18px" data-act="goto-admin">إنشاء جولة</button>` : ''}</div></div>`;
 }
 
@@ -2668,11 +2669,11 @@ function membersPanel() {
         return `<div class="mrow">${av(m.a, m.n)}<span class="nm">${esc(m.n)}${isMe ? ' <small class="muted">(أنت)</small>' : ''}${m.is_admin ? '<span class="badge">أدمن</span>' : ''}${m.is_assistant ? '<span class="badge">مساعد</span>' : ''}${m.paused ? '<span class="badge" style="background:var(--danger)">موقوف</span>' : ''}</span>
         ${me.is_admin && !m.is_admin ? `<button class="btn small" data-act="open-assistant" data-id="${m.id}" data-name="${esc(m.n)}" data-assistant="${m.is_assistant ? 1 : 0}" data-perms="${esc((m.perms || []).join(','))}">${m.is_assistant ? 'صلاحياته' : 'تعيين مساعد'}</button>` : ''}
         ${me.is_admin && !isMe ? `<button class="btn small" data-act="transfer" data-id="${m.id}" data-name="${esc(m.n)}">${S.confirmRm === 'tr' + m.id ? 'تأكيد نقل الإدارة' : 'اجعله الأدمن'}</button>` : ''}
-        ${canAct && !m.is_admin && !isMe ? `<button class="btn small" data-act="pause" data-id="${m.id}" data-p="${m.paused ? 0 : 1}">${m.paused ? 'تفعيل' : 'إيقاف مؤقت'}</button>` : ''}
-        ${canAct && !m.is_admin && !isMe ? `<button class="btn small danger" data-act="rm-member" data-id="${m.id}">${S.confirmRm === m.id ? 'تأكيد الحذف' : 'حذف'}</button>` : ''}</div>`;
+        ${isMe ? `<button class="btn small" data-act="pause" data-id="${m.id}" data-p="${m.paused ? 0 : 1}">${m.paused ? 'تفعيل' : 'إيقاف مؤقت'}</button>` : ''}
+        ${canAct && !m.is_admin && !isMe ? `<button class="btn small danger" data-act="rm-member" data-id="${m.id}">${S.confirmRm === m.id ? 'متأكد؟ يحتاج موافقة نصف المجموعة' : 'اقترح إخراجه'}</button>` : ''}</div>`;
       }).join('')}
     </div>
-    ${me.is_admin ? `<form class="panel" data-form="rename-group"><h3>اسم المجموعة</h3><input name="name" maxlength="40" value="${esc(g.name)}" required>
+    ${true ? `<form class="panel" data-form="rename-group"><h3>اسم المجموعة</h3><input name="name" maxlength="40" value="${esc(g.name)}" required>
       <button class="btn block" style="margin-top:10px" type="submit">حفظ الاسم</button></form>` : ''}`;
 }
 function adminView(d) {
@@ -2721,7 +2722,7 @@ function authView() {
 function groupsView() {
   const me = S.me, list = (me && me.groups) || [];
   const card = g => `<div style="position:relative"><button type="button" class="gcard" data-act="open-group" data-id="${g.id}">
-      <span class="gicon">${KIND[g.kind][1]}</span><span class="gtxt"><b>${esc(g.name)}</b><small>${KIND[g.kind][0]} · ${n(g.members)} ${g.members > 10 || g.members < 3 ? 'عضو' : 'أعضاء'}${g.role === 'admin' ? ' · أنت الأدمن' : ''}</small></span>
+      <span class="gicon">${KIND[g.kind][1]}</span><span class="gtxt"><b>${esc(g.name)}</b><small>${KIND[g.kind][0]} · ${n(g.members)} ${g.members > 10 || g.members < 3 ? 'عضو' : 'أعضاء'}</small></span>
       ${g.active ? '<span class="live">سهرة قادمة</span>' : ''}</button></div>`;
   const fam = list.filter(g => g.kind === 'family'), fr = list.filter(g => g.kind === 'friends'), wk = list.filter(g => g.kind === 'work');
   const kind = S.gform || 'family';
@@ -4670,7 +4671,7 @@ function outingView() {
       ${going ? `<button type="button" class="linkdanger" data-act="owithdraw">${S.confirmOwd ? 'تأكيد: لن أحضر' : 'لن أستطيع الحضور'}</button>` : ''}
       <div class="dock"><button class="btn primary block" data-act="ovote" ${dr.place && dr.slot && changed && !d.member.paused ? '' : 'disabled'}>${!o.my_vote ? 'أنا معكم ✓' : changed ? 'تحديث اختياري' : 'تم تسجيل حضورك'}</button></div>`;
   } else if (o.phase === 'done' && (!wp || !ws)) {
-    body += `<div class="panel" style="margin-top:12px"><p>تعادل في ${!wp ? 'المكان' : ''}${!wp && !ws ? ' و' : ''}${!ws ? 'الموعد' : ''}. ${ctl ? 'احسمه من الأسفل.' : 'الأدمن سيحسمه.'}</p></div>`;
+    body += `<div class="panel" style="margin-top:12px"><p>تعادل في ${!wp ? 'المكان' : ''}${!wp && !ws ? ' و' : ''}${!ws ? 'الموعد' : ''}. ${ctl ? 'احسمه من الأسفل.' : 'أي واحد منكم يقدر يحسمه.'}</p></div>`;
   }
   if (o.phase === 'done' && wp && ws && o.my_vote && (rest || o.kind === 'kashta')) {
     const t = new Date(ws.starts_at).getTime(), now = Date.now() + (S.offset || 0), k = placeKey(wp);
@@ -5630,7 +5631,7 @@ const acts = {
     const opt = $('#tplSel').querySelector(`option[value="${id}"]`); if (opt) opt.remove();
     toast('حُذف القالب');
   }),
-  pause: t => guard(async () => { await grpc('set_paused', { p_user: t.dataset.id, p_paused: t.dataset.p === '1' }); await loadMembers(); toast(t.dataset.p === '1' ? 'أُوقف العضو مؤقتاً' : 'فُعّل العضو'); }),
+  pause: t => guard(async () => { await grpc('set_paused', { p_user: t.dataset.id, p_paused: t.dataset.p === '1' }); await loadMembers(); toast(t.dataset.p === '1' ? 'أوقفت مشاركتك مؤقتاً' : 'رجعت مشاركتك'); }),
   transfer: t => {
     if (S.confirmRm !== 'tr' + t.dataset.id) { S.confirmRm = 'tr' + t.dataset.id; render(); return; }
     guard(async () => { await grpc('transfer_admin', { p_user: t.dataset.id }); S.confirmRm = null; await load(); S.view = 'home'; render(); toast(`أصبح ${t.dataset.name} الأدمن`); });
@@ -5688,7 +5689,8 @@ const acts = {
   'clear-assistant': () => guard(async () => { await grpc('set_assistant', { p_user: null, p_perms: null }); S.modal = null; await loadMembers(); toast('أُلغيت صفة المساعد'); }),
   'rm-member': t => {
     if (S.confirmRm !== t.dataset.id) { S.confirmRm = t.dataset.id; render(); return; }
-    guard(async () => { await grpc('remove_member', { p_user: t.dataset.id }); S.confirmRm = null; await loadMembers(); toast('حُذف العضو'); });
+    guard(async () => { const r = await grpc('remove_member', { p_user: t.dataset.id }) || {}; S.confirmRm = null; await loadMembers();
+      toast(r.removed ? 'خرج من المجموعة بموافقة الأغلبية' : `سُجّل رأيك بسرّية · ${n(r.votes || 1)} من ${n(r.need || 1)} موافقة مطلوبة`); });
   },
   'reset-invite': () => guard(async () => { await grpc('reset_invite'); await load(); render(); toast('صدر رمز جديد، والقديم لم يعد يعمل'); }),
   'copy-invite': async () => {
