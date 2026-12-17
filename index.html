@@ -1162,7 +1162,7 @@ form[data-form=away] .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}for
 .rposter{display:block;position:relative;aspect-ratio:2/3;border:2.5px solid #121212;border-radius:10px;overflow:hidden;background:#ececf0;box-shadow:3px 4px 0 #121212;transform:rotate(var(--r,0deg));margin-bottom:6px}
 .ppav{position:absolute;left:4px;right:4px;bottom:5px;display:flex;flex-wrap:wrap;justify-content:center;gap:0}
 .ppav .av{width:27px;height:27px;margin-inline-start:-8px;border:2px solid #121212;border-radius:50%;background:#fff;box-shadow:none}
-.ppav .av:first-child{margin-inline-start:0}.ppav.in{position:static;margin-top:4px}.ppcl .nov{font-size:.6rem;color:#8b8b94;margin-top:4px}.ppav i{font-style:normal;font-size:.6rem;font-weight:900;background:#121212;color:#fff;border-radius:9px;padding:2px 5px;margin-inline-start:-4px;align-self:center}
+.ppav .av:first-child{margin-inline-start:0}.ppav.in{position:static;margin-top:4px}.ppav.below{position:static;height:27px;margin:2px 0 4px;align-items:center}.ppcl .nov{font-size:.6rem;color:#8b8b94;margin-top:4px}.ppav i{font-style:normal;font-size:.6rem;font-weight:900;background:#121212;color:#fff;border-radius:9px;padding:2px 5px;margin-inline-start:-4px;align-self:center}
 .rposter img{width:100%;height:100%;object-fit:cover;display:block}
 .rposter b{position:absolute;inset:0;display:grid;place-items:center;padding:6px;font-size:.72rem;font-weight:900;color:#121212;text-align:center;line-height:1.3}
 .rposter:after{content:"";position:absolute;left:50%;top:-5px;width:26px;height:10px;margin-left:-13px;background:rgba(255,255,255,.75);border:1.5px solid #121212;border-radius:2px;transform:rotate(calc(var(--r,0deg) * -3))}
@@ -3673,7 +3673,7 @@ function cinemaPop(d) {
   const step = home ? S.popStep : 'films';
   const steps = home ? `<div class="ppsteps">${[['home', '١ البيت'], ['films', '٢ الفيلم']].map(([k, l]) => `<button type="button" class="${k === step ? 'on' : ''}" data-act="pop-step" data-s="${k}">${l}</button>`).join('')}</div>` : '';
   const body = step === 'home' ? homeStep(d) : `<div class="ppt">${esc(wm ? wm.title : r.title)}</div><div class="ppm">${esc(meta)}</div>
-    ${films.length ? `<div class="ppfilms${films.length === 1 ? ' one' : ''}">${films.map((m, i) => `<button type="button" class="ppfilm${voting && mine === m.id ? ' on' : ''}" data-act="pop-film" data-id="${m.id}" aria-label="${esc(m.title)}">${filmPoster(m, i, posterVoters(m.voters))}<span class="ppt2">${esc(m.title)}</span><small>${esc(showLine || (voting ? `${n(m.votes || 0)} ${(m.votes || 0) === 1 ? 'صوت' : 'أصوات'}` : ''))}</small></button>`).join('')}</div>` : ''}
+    ${films.length ? `<div class="ppfilms${films.length === 1 ? ' one' : ''}">${films.map((m, i) => `<button type="button" class="ppfilm${voting && mine === m.id ? ' on' : ''}" data-act="pop-film" data-id="${m.id}" aria-label="${esc(m.title)}">${filmPoster(m, i)}<span class="ppav below">${posterVoters(m.voters).replace(/^<span class="ppav">|<\/span>$/g, '')}</span><span class="ppt2">${esc(m.title)}</span><small>${esc(showLine || (voting ? `${n(m.votes || 0)} ${(m.votes || 0) === 1 ? 'صوت' : 'أصوات'}` : ''))}</small></button>`).join('')}</div>` : ''}
     <div class="ppb"><button type="button" class="${voting && !d.my_vote ? 'p' : ''}" data-act="go" data-v="cinema">${voting && !d.my_vote ? 'التفاصيل والتصويت' : 'التفاصيل'}</button></div>
     ${voters.size ? `<div class="ppwho">${n(voters.size)}${total ? ' من ' + n(total) : ''} ${voting ? 'صوّتوا' : 'رايحين'}</div>` : ''}
     ${voting ? picksRow() : ''}
