@@ -1114,7 +1114,7 @@ form[data-form=away] .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}for
 .popscrim{position:fixed;inset:0;z-index:38;background:color-mix(in srgb,var(--velvet) 60%,transparent);animation:fadein .2s}
 @keyframes fadein{from{opacity:0}}
 .popscrim.still{animation:none}
-.gopop{position:absolute;left:16px;right:16px;bottom:262px;max-height:calc(100% - 272px);overflow-y:auto;overscroll-behavior:contain;z-index:39;background:#fff;border:2.5px solid #121212;border-radius:24px;box-shadow:5px 6px 0 #121212;padding:16px 16px 14px;transform-origin:50% 100%}
+.gopop{position:absolute;left:max(16px, calc(50% - 210px));right:max(16px, calc(50% - 210px));bottom:262px;max-height:calc(100% - 272px);overflow-y:auto;overscroll-behavior:contain;z-index:39;background:#fff;border:2.5px solid #121212;border-radius:24px;box-shadow:5px 6px 0 #121212;padding:16px 16px 14px;transform-origin:50% 100%}
 .gopop.in{animation:popin .42s cubic-bezier(.2,1.4,.4,1)}
 @keyframes popin{from{transform:translateY(40px) scale(.25);opacity:0}}
 /* while the box is open the character steps down and everything else steps aside */
@@ -1128,9 +1128,10 @@ form[data-form=away] .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}for
 .ppst{margin-inline-start:auto;background:#ececf0;color:#131316;border-radius:10px;padding:2px 8px;font-size:.68rem}.ppst.act{background:#F06A3E;color:#fff}
 .ppt{font-size:1.25rem;font-weight:900;margin:4px 0 1px;color:#131316;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ppm{font-size:.72rem;color:var(--muted,#8b8b94);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ppfilms{display:flex;gap:12px;margin:16px 0 12px;justify-content:center}.ppfilms .ppfilm{flex:0 0 calc((100% - 24px) / 3)}.ppfilms.one{justify-content:center}.ppfilms.one .ppfilm{flex:0 0 34%}
+.ppfilms{display:flex;gap:12px;margin:16px 0 12px;justify-content:center}.ppfilms .ppfilm{flex:0 0 min(calc((100% - 24px) / 3), 96px)}.ppfilms.one{justify-content:center}.ppfilms.one .ppfilm{flex:0 0 34%}
 .ppfilm{flex:1;min-width:0;position:relative;border:0;background:none;padding:0;font:inherit;text-align:center;cursor:pointer;transition:transform .25s cubic-bezier(.2,1.5,.4,1)}
-.ppfilm svg{width:100%;display:block;margin-bottom:2px}.ppfilm small{font-size:.64rem;font-weight:800;color:var(--muted,#8b8b94)}
+.ppfilm svg{width:100%;display:block;margin-bottom:2px}.ppfilm small{display:block;font-size:.6rem;font-weight:800;color:var(--muted,#8b8b94);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gopop{background:linear-gradient(#fff 30%,#fff0) center top,linear-gradient(#fff0,#fff 70%) center bottom,radial-gradient(farthest-side at 50% 0,rgba(0,0,0,.16),transparent) center top,radial-gradient(farthest-side at 50% 100%,rgba(0,0,0,.16),transparent) center bottom;background-repeat:no-repeat;background-size:100% 40px,100% 40px,100% 12px,100% 12px;background-attachment:local,local,scroll,scroll;background-color:#fff}
 .ppfilm.on{transform:translateY(-4px) scale(1.06)}
 .ppfilm .ppt2{display:block;font-size:.76rem;font-weight:900;color:#131316;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ppfilm.on:before{content:"✓";position:absolute;top:-6px;left:-4px;z-index:2;width:20px;height:20px;border-radius:50%;background:#121212;color:#fff;font-size:11px;line-height:20px;border:2px solid #fff}
