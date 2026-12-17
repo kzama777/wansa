@@ -1274,16 +1274,18 @@ img.poster,.mv img{filter:none}
 .gorail .rd.has:before{left:-4px;top:-4px;width:8px;height:8px;background:var(--kc,#131316)}
 .gohalo.mix{border:4px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--mix) border-box;left:-30.5px;top:-152.5px}
 .rbubs{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
-.rbub{position:absolute;left:var(--x);top:var(--y);width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:3.5px solid var(--kc);background:#fff;box-shadow:3px 4px 0 #121212;padding:9px 10px;font:inherit;color:#131316;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;cursor:pointer;pointer-events:auto;animation:rbin .32s cubic-bezier(.2,1.5,.4,1) both}
+.rgoo{position:absolute;left:-240px;top:-620px;width:480px;height:720px;filter:url(#goo);pointer-events:none}
+.rgoo .gb{position:absolute;left:calc(240px + var(--x));top:calc(620px + var(--y));width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;background:var(--kc);animation:gout .55s cubic-bezier(.3,1.25,.5,1) both}
+.rgoo .gk{--s:30px;--kc:#131316;animation:none}
+.rbub{position:absolute;left:var(--x);top:var(--y);width:98px;height:98px;margin:-49px 0 0 -49px;border-radius:50%;border:0;background:#fff;padding:8px 9px;font:inherit;color:#131316;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;cursor:pointer;pointer-events:auto;animation:gout .55s cubic-bezier(.3,1.25,.5,1) both}
 .rbub .ico{width:18px;height:18px;flex:none}
-.rbub b{font-size:.66rem;font-weight:900;line-height:1.2;max-width:78px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.rbub small{font-size:.54rem;font-weight:800;color:#6b6b74;white-space:nowrap;max-width:80px;overflow:hidden;text-overflow:ellipsis}
+.rbub b{font-size:.66rem;font-weight:900;line-height:1.2;max-width:76px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rbub small{font-size:.54rem;font-weight:800;color:#6b6b74;white-space:nowrap;max-width:78px;overflow:hidden;text-overflow:ellipsis}
 .rbub .rbf{display:flex;justify-content:center;height:18px;margin-top:1px}.rbub .rbf .av{width:18px;height:18px;margin:0 -3px;border:1.5px solid #fff;font-size:.5rem}
-.rbub.sm{width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border-width:3px;box-shadow:2px 3px 0 #121212;animation-delay:.08s}
+.rbub.sm{width:40px;height:40px;margin:-20px 0 0 -20px;padding:0;animation-delay:.1s}
 .rbub.sm .ico{width:20px;height:20px}
-.rbub.add{border-style:dashed;border-color:#121212;box-shadow:none;font-size:1.3rem;font-weight:900;line-height:1}
-@keyframes rbin{from{scale:.2;opacity:0}to{scale:1;opacity:1}}
-.gorail.drag .rbub{animation:none}
+.rbub.add{width:44px;height:44px;margin:-22px 0 0 -22px;border:3px dashed #121212;font-size:1.3rem;font-weight:900;line-height:1}
+@keyframes gout{from{translate:var(--dx) var(--dy);scale:.2}to{translate:0 0;scale:1}}
 .gos.popping .rbubs,.gos.menuing .rbubs{display:none}
 .ppnew{margin-top:10px}
 /* the bubbles around the character */
@@ -3625,8 +3627,8 @@ function rbubHtml(o, g) {
   if (o == null) return '';
   const es = railEvents().filter(e => e.off === o).slice(0, 3), [kx, ky] = railPt(g, railAng(o));
   const cx = 0, cy = (g.cy || 0) - g.ry * .3, L = Math.hypot(cx - kx, cy - ky) || 1, ux = (cx - kx) / L, uy = (cy - ky) / L;
-  const at = (d, rot) => { const a = rot * Math.PI / 180, vx = ux * Math.cos(a) - uy * Math.sin(a), vy = ux * Math.sin(a) + uy * Math.cos(a); return `--x:${(kx + vx * d).toFixed(1)}px;--y:${(ky + vy * d).toFixed(1)}px`; };
-  if (!es.length) return o >= 0 && !S.allMode ? `<button type="button" class="rbub sm add" style="${at(40, 0)}" data-act="day-new" aria-label="خطّط شيئاً لهذا اليوم">+</button>` : '';
+  const pos = (x, y) => `--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;--dx:${(kx - x).toFixed(1)}px;--dy:${(ky - y).toFixed(1)}px`;
+  if (!es.length) return o >= 0 && !S.allMode ? `<button type="button" class="rbub sm add" style="${pos(kx + ux * 40, ky + uy * 40)}" data-act="day-new" aria-label="خطّط شيئاً لهذا اليوم">+</button>` : '';
   const d = S.data, e = es[0], mineRound = e.k === 'round' && d && d.round && e.id === d.round.id && e.g === S.gid;
   let title = e.title, faces = '';
   if (mineRound) {
@@ -3636,8 +3638,14 @@ function rbubHtml(o, g) {
   }
   const oo = e.k !== 'round' && (S.outings || []).find(x => x.id === e.id), who = faces ? `<span class="rbf">${faces}</span>` : `<small>${esc(S.allMode || e.g !== S.gid ? gName(e.g) : oo && oo.going ? n(oo.going) + ' رايحين' : gName(e.g))}</small>`;
   const tm = new Date(e.at).toLocaleTimeString('ar', { hour: 'numeric', minute: '2-digit' }).replace(/\d/g, x => '٠١٢٣٤٥٦٧٨٩'[x]);
-  return `<button type="button" class="rbub" style="--kc:${kcol(e)};${at(70, 0)}" data-act="ov-open" data-g="${e.g}" data-k="${e.k}" data-id="${e.id}">${ico(railIc(e))}<b>${esc(title)}</b><small>${esc(tm)}</small>${who}</button>`
-    + es.slice(1).map((x, i) => `<button type="button" class="rbub sm" style="--kc:${kcol(x)};${at(70 + 0, 0).replace(/--x:([-\d.]+)px;--y:([-\d.]+)px/, (m, a, b) => `--x:${(+a + (i ? -1 : 1) * -uy * 78 + ux * -8).toFixed(1)}px;--y:${(+b + (i ? -1 : 1) * ux * 78 + uy * -8).toFixed(1)}px`)}" data-act="ov-open" data-g="${x.g}" data-k="${x.k}" data-id="${x.id}" aria-label="${esc(x.title)}">${ico(railIc(x))}</button>`).join('');
+  const mx = kx + ux * 72, my = ky + uy * 72;
+  // the liquid underneath: one blob per bubble plus one at the day's ball; where they come close they flow into each other
+  let goo = `<i class="gb" style="--kc:${kcol(e)};--s:112px;${pos(mx, my)}"></i>`;
+  let out = `<button type="button" class="rbub" style="${pos(mx, my)}" data-act="ov-open" data-g="${e.g}" data-k="${e.k}" data-id="${e.id}">${ico(railIc(e))}<b>${esc(title)}</b><small>${esc(tm)}</small>${who}</button>`;
+  es.slice(1).forEach((x, i) => { const sg = i ? -1 : 1, sx = mx + sg * -uy * 74 - ux * 10, sy = my + sg * ux * 74 - uy * 10;
+    goo += `<i class="gb" style="--kc:${kcol(x)};--s:52px;${pos(sx, sy)};animation-delay:.1s"></i>`;
+    out += `<button type="button" class="rbub sm" style="${pos(sx, sy)}" data-act="ov-open" data-g="${x.g}" data-k="${x.k}" data-id="${x.id}" aria-label="${esc(x.title)}">${ico(railIc(x))}</button>`; });
+  return `<div class="rgoo">${goo}<i class="gb gk" style="--x:${kx.toFixed(1)}px;--y:${ky.toFixed(1)}px"></i></div>${out}`;
 }
 function railEvents() {
   const ev = ((S.xov && S.xov.events) || []).filter(e => S.allMode || e.g === S.gid).map(e => ({ ...e, off: dayOff(e.at) }));
@@ -3650,7 +3658,7 @@ function railHtml() {
   for (let o = RAIL_PAST; o <= RAIL_FUT; o++) { const es = evs.filter(e => e.off === o), k = dkey(dayAt(o));
     t += `<i class="rd${isOff(dayAt(o)) ? ' off' : ''}${es.length ? ' has' : ''}${es.some(e => need.has(e.id)) ? ' need' : ''}${o < 0 ? ' past' : ''}${isAwayDay(S.mySt, k) && !es.length ? ' away' : ''}" data-o="${o}"${es.length ? ` style="--kc:${kcol(es[0])}"` : ''}>${myFree(k).length ? '<b class="fr"></b>' : ''}</i>`; }
   return `<div class="gorail" id="gorail" role="slider" aria-label="الأيام" aria-valuemin="${RAIL_PAST}" aria-valuemax="${RAIL_FUT}" aria-valuenow="${sel}" aria-valuetext="${esc(dayName(sel))}" tabindex="0">
-    <svg aria-hidden="true"><path class="trk"/><path class="hit"/></svg>${t}<span class="now"></span><span class="knob"></span><span class="klab">${esc(dayName(sel))}</span><div class="rbubs"></div></div>`;
+    <svg aria-hidden="true"><defs><filter id="goo" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="8"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"/></filter></defs><path class="trk"/><path class="hit"/></svg>${t}<span class="now"></span><span class="knob"></span><span class="klab">${esc(dayName(sel))}</span><div class="rbubs"></div></div>`;
 }
 // the arc: an upper half-ellipse around the ring's centre; the past on the right, the future to the left (Arabic reads right to left)
 const RAIL_A0 = 12, RAIL_A1 = 168;
@@ -3700,6 +3708,7 @@ function initRail() {
   const show = (o, deg) => {
     const [x, y] = railPt(g, deg != null ? deg : railAng(o));
     knob.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    const gk = r.querySelector('.gk'); if (gk && o === bubO) { gk.style.setProperty('--x', x.toFixed(1) + 'px'); gk.style.setProperty('--y', y.toFixed(1) + 'px'); }
     lab.textContent = dayName(o); lab.style.transform = `translate(calc(${x.toFixed(1)}px - 50%),${(y - 34).toFixed(1)}px)`;
     if (wh) wh.innerHTML = whenText(o);
     if (on || S.railDay != null) { if (o !== bubO) { bubO = o; r.querySelector('.rbubs').innerHTML = rbubHtml(o, g); } paintHalo(o); }
