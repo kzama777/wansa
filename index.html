@@ -1089,7 +1089,7 @@ img.poster,.mv img{filter:none}
 /* «جديد» scene: about 40% of the main character's size */
 .plscene{position:relative;height:84px;overflow:hidden;filter:grayscale(1)}
 .goclip{position:absolute;left:-125px;top:-262px;width:250px;pointer-events:none;opacity:0;transform:translateY(14px) scale(.92);filter:blur(3px);transition:opacity .35s ease,transform .45s cubic-bezier(.2,1.3,.4,1),filter .35s}
-.goclip.on{opacity:1;transform:none;filter:none}
+.goclip.on{opacity:1;transform:none;filter:none;pointer-events:auto;cursor:pointer}
 .goclip:not(.on) .plp,.goclip:not(.on) .plme,.goclip:not(.on) .plbub{animation-play-state:paused}
 .gos.popping .goclip,.gos.menuing .goclip{opacity:0}
 .plscene .dd{width:100%;height:auto;display:block;overflow:visible}
@@ -3752,6 +3752,8 @@ function clipCast() {
 let CLIP_LIVE = null, CLIP_LAST = null;
 function clipFresh(k, again) { if (!k || (!again && k === CLIP_LAST)) return false; CLIP_LAST = k; return true; }
 function clipEnd(el, k) { CLIP_LIVE = { k, node: el }; clearTimeout(el._e); el._e = setTimeout(() => { el.classList.remove('on'); if (CLIP_LIVE && CLIP_LIVE.node === el) CLIP_LIVE = null; }, 7100); }
+// a tap on the scene makes it go away
+document.addEventListener('pointerdown', e => { const c = e.target.closest && e.target.closest('.goclip.on'); if (!c) return; e.stopPropagation(); clearTimeout(c._e); c.classList.remove('on'); if (CLIP_LIVE && CLIP_LIVE.node === c) CLIP_LIVE = null; }, true);
 function clipStart(k) { return `<div class="goclip" data-k="${k || ''}"></div>`; }
 function clipMount() {
   const el = $('.goclip'); if (!el) return; const k = el.dataset.k;
