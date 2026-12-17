@@ -1139,6 +1139,12 @@ form[data-form=away] .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}for
 .ppb button.p{background:#121212;color:#fff}.ppb button:disabled{opacity:.4}
 .ppwho{margin-top:8px;font-size:.72rem;color:var(--muted,#8b8b94);font-weight:700;text-align:center}
 .dposter{overflow:visible}
+.ppclash{margin:10px 0 4px;padding:10px;border:2.5px solid #121212;border-radius:16px;background:#F7F1D2;display:flex;flex-direction:column;gap:2px}
+.ppclash>b{font-size:.84rem}.ppclash>small{font-size:.7rem;color:#6b6b74;font-weight:700}
+.ppcl{display:flex;gap:6px;margin-top:8px}.ppcl button{flex:1;min-width:0;padding:8px 6px;border-radius:12px;border:2px solid #121212;background:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px;align-items:center}
+.ppcl button b{font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.ppcl button small{font-size:.64rem;color:#6b6b74;font-weight:700}
+.ppclash.done{flex-direction:row;align-items:center;gap:8px;background:#fff;border-style:dashed}.ppclash.done .ico{width:22px;height:22px}.ppclash.done span{flex:1;font-size:.74rem;font-weight:800}
+.ppclash.done button{height:28px;padding:0 10px;border-radius:14px;border:2px solid #121212;background:#fff;font:inherit;font-size:.7rem;font-weight:900}
 .ppsteps{display:flex;gap:6px;margin:10px 0 6px}.ppsteps button,.pptabs button{flex:1;height:30px;border-radius:15px;border:2px solid #d6d6dc;background:#fff;font:inherit;font-size:.74rem;font-weight:800;color:#131316;cursor:pointer}
 .ppsteps button.on,.pptabs button.on{border-color:#121212;background:#121212;color:#fff}
 .pptabs{display:flex;gap:6px;margin:6px 0 4px}.pptabs button{height:28px;font-size:.68rem}
@@ -1507,7 +1513,8 @@ async function guard(fn) {
 async function loadMe() { S.me = await rpc('get_me'); return S.me; }
 /* ----- across groups: my overview (only I see it) and who is busy elsewhere ----- */
 async function loadMoods() { if (!S.gid) return; try { S.gst = await grpc('group_status'); S.gmoods = (S.gst.people || []).filter(x => x.mood); } catch (e) { S.gst = null; S.gmoods = null; } }
-async function loadOverview() { try { S.xov = await rpc('my_overview'); if ('mood' in S.xov) S.dayMood = S.xov.mood || null; if (S.xov.status) S.mySt = S.xov.status; S.ovAt = Date.now(); if (S.screen === 'app' && S.view === 'home') renderSoft(); } catch (e) { /* optional */ } }
+async function loadOverlaps() { try { S.fover = await rpc('film_overlaps'); } catch { S.fover = null; } }
+async function loadOverview() { loadOverlaps(); try { S.xov = await rpc('my_overview'); if ('mood' in S.xov) S.dayMood = S.xov.mood || null; if (S.xov.status) S.mySt = S.xov.status; S.ovAt = Date.now(); if (S.screen === 'app' && S.view === 'home') renderSoft(); } catch (e) { /* optional */ } }
 async function loadBusy() { if (!S.gid) return; try { S.gbusy = await grpc('group_busy'); } catch (e) { S.gbusy = null; } }
 function renderSoft() { const y = window.scrollY; render(); window.scrollTo(0, y); }
 const gName = id => { const g = ((S.xov && S.xov.groups) || []).find(x => x.id === id) || ((S.me && S.me.groups) || []).find(x => x.id === id); return g ? g.name : ''; };
@@ -1537,6 +1544,7 @@ async function load(forceHome) {
   const changed = key !== S.key; S.key = key;
   const rid = d.round && d.round.id;
   if (S.draft.rid !== rid) S.draft = { rid };
+  if (S.pendingPick && S.pendingPick.rid === rid) { S.draft.movie = S.pendingPick.mid; S.pendingPick = null; }
   if (d.round) loadOverviews(d.movies);
   if (d.round) {
     if (S.draft.movie === undefined && d.my_vote) { S.draft.movie = d.my_vote.movie_id; S.draft.slot = d.my_vote.slot_id; S.draft.venue = d.my_vote.venue; }
@@ -3308,7 +3316,8 @@ function orbitItems(d) {
   raw.filter(a => a.ic !== 'plane').forEach(a => {
     if (a.ic === 'wheel') { out.push({ key: 'wheel', ic: 'wheel', n: a.n, t: a.t, s: a.m, dot: a.dot, sheet: () => moodCard() }); return; }
     const v = { clap: 'cinema', tent: 'outings', plate: 'outings', brain: 'quizzes' }[a.ic];
-    out.push({ key: a.ic, ic: a.ic, n: a.n, t: a.t, s: a.dot ? a.st + ' · ' + (a.m || '') : a.m, dot: a.dot,
+    const clash = a.ic === 'clap' && S.fover && d.round && S.fover.some(o => !o.choice && o.groups.some(x => x.rid === d.round.id));
+    out.push({ key: a.ic, ic: a.ic, n: a.n, t: clash ? 'نفس الفيلم في مجموعتين' : a.t, s: clash ? 'اختر أين تشاهده' : a.dot ? a.st + ' · ' + (a.m || '') : a.m, dot: a.dot || clash,
       sheet: () => evSheet(a) + `<button type="button" class="linkbtn gosall" data-act="go" data-v="${v}">كل ${v === 'cinema' ? 'السينما' : v === 'quizzes' ? 'الكويزات' : 'الطلعات'} ‹</button>` });
   });
   const td = todoItems(d, h);
@@ -3371,6 +3380,9 @@ function allItems() {
     sheet: () => `<div class="okick">${ico(icOf(e))}<span>${esc(gName(e.g))}</span>${clash.has(e.id) ? '<span class="opill act">يتعارض مع موعد آخر</span>' : `<span class="opill">${e.decided ? 'تحدّد' : 'لم يُحسم'}</span>`}</div>
       <div class="ottl">${esc(e.title)}</div><div class="ometa">${esc(fmt(e.at))}</div>
       <div class="obtns" style="margin-top:16px"><button type="button" class="obtn p" data-act="ov-open" data-g="${e.g}" data-k="${e.k}" data-id="${e.id}">افتح في ${esc(gName(e.g))}</button></div>` }));
+  (S.fover || []).filter(o => !o.choice).forEach(o => out.push({ key: 'fo' + o.key, ic: 'clap', n: 'نفس الفيلم', t: `«${o.title}» في ${n(o.groups.length)} مجموعات`, s: o.groups.map(x => x.name).join(' · '), dot: true,
+    sheet: () => `<div class="okick">${ico('clap')}<span>نفس الفيلم في مجموعتين</span></div><div class="ottl">${esc(o.title)}</div><p class="ometa" style="height:auto;white-space:normal">أين تشاهده؟</p>
+      <div class="obtns" style="margin-top:12px;flex-direction:column">${o.groups.map(x => `<button type="button" class="obtn" data-act="film-choose" data-k="${esc(o.key)}" data-g="${x.g}" data-rid="${x.rid}" data-mid="${x.mid}">${esc(x.name)} · ${esc(x.at ? slotLabel(x.at) : 'الموعد لم يُحسم')}</button>`).join('')}</div>` }));
   const td = ov.todo || [];
   if (td.length) out.push({ key: 'todo', ic: 'clipboard', n: 'مطلوب منك', t: `${n(td.length)} ${td.length > 10 || td.length < 3 ? 'شيء مطلوب' : 'أشياء مطلوبة'} منك`, s: 'من كل المجموعات', dot: true, sheet: () => allTodoSheet() });
   const mo = ov.money || [];
@@ -3633,6 +3645,17 @@ function picksRow() {
     ${list.length ? `<div class="ppfilms sm">${list.map((m, i) => `<button type="button" class="ppfilm" data-act="pick-suggest" data-i="${i}" aria-label="${esc(m.title)}">${filmPoster(m, 20 + i)}<span class="ppt2">${esc(m.title)}</span><small>${(S.picked || {})[m.tmdb_id] ? 'اقترحته ✓' : cur === 'trending' ? `في ${n(m.n)} مجموعات` : cur === 'similar' ? `تقييم ${n(m.avg)}` : 'يظهر لك فقط'}</small></button>`).join('')}</div>`
       : `<p class="ppm" style="white-space:normal;margin:6px 0 10px">${cur === 'mine' ? 'لم تقيّم أفلاماً عالياً في مجموعاتك الأخرى بعد.' : 'لا توجد ترشيحات كافية بعد. تظهر عندما تتفق مجموعتان أو أكثر على فيلم.'}</p>`}`;
 }
+// the same film is up in two of my groups: help me choose where to watch it (only I see this)
+function filmClashCard(d) {
+  const r = d.round; if (!r || !S.fover || !S.fover.length) return '';
+  const mine = S.fover.filter(o => o.groups.some(x => x.rid === r.id)); if (!mine.length) return '';
+  return mine.map(o => {
+    const here = o.groups.find(x => x.rid === r.id), others = o.groups.filter(x => x.g !== here.g), chosen = o.choice && o.groups.find(x => x.g === o.choice);
+    if (chosen) return `<div class="ppclash done">${ico('event')}<span>${chosen.g === here.g ? `ستشاهد «${esc(o.title)}» هنا` : `ستشاهد «${esc(o.title)}» مع ${esc(chosen.name)} · ${esc(slotLabel(chosen.at))}`}</span><button type="button" data-act="film-choose" data-k="${esc(o.key)}" data-g="">غيّر</button></div>`;
+    return `<div class="ppclash"><b>«${esc(o.title)}» مطروح في ${n(o.groups.length)} من مجموعاتك</b><small>أين تشاهده؟</small>
+      <div class="ppcl">${[here, ...others].map(x => `<button type="button" data-act="film-choose" data-k="${esc(o.key)}" data-g="${x.g}" data-rid="${x.rid}" data-mid="${x.mid}"><b>${esc(x.g === here.g ? 'هنا · ' + x.name : x.name)}</b><small>${esc(x.at ? slotLabel(x.at) : 'الموعد لم يُحسم')}</small></button>`).join('')}</div></div>`;
+  }).join('');
+}
 function cinemaPop(d) {
   const r = d.round; if (!r || r.phase === 'cancelled') return cinemaIdlePop();
   const voting = r.phase === 'voting', wm = !voting && d.movies.find(x => x.id === d.winner.movie_id), ws = !voting && nightSlot(d);
@@ -3657,7 +3680,7 @@ function cinemaPop(d) {
     ${voting ? `<div class="ppdiv"></div>${discoverSections()}` : ''}`;
   return `<div class="gopop${S.popIn ? ' in' : ''}" role="dialog" aria-label="سينما">
     <div class="ppk">${ico(step === 'home' ? 'house' : 'clap')}<span>${step === 'home' ? 'سهرة في البيت' : 'سينما'}</span><span class="ppst${voting && !d.my_vote ? ' act' : ''}">${st}</span></div>
-    ${steps}${body}
+    ${filmClashCard(d)}${steps}${body}
   </div>`;
 }
 
@@ -4766,6 +4789,15 @@ const acts = {
   csub: t => { S.csub = t.dataset.t; render(); if (S.csub !== 'night') ensureTab(); if (S.csub === 'suggest') loadRecs(); },
   'go-page': t => guard(() => { const pages = goPages(), a = pages.indexOf(goPageNow()), b = pages.indexOf(t.dataset.id); return goPage(t.dataset.id, b > a ? 'next' : 'prev'); }),
   'pop-close': () => { S.goPop = null; S.popOut = true; renderSoft(); },
+  'film-choose': t => guard(async () => {
+    const k = t.dataset.k, g = t.dataset.g || null;
+    await rpc('choose_film', { p_key: k, p_group: g }); await loadOverlaps();
+    if (!g) { S.popIn = false; renderSoft(); return; }
+    toast('تمام، اخترت أين تشاهده');
+    S.pendingPick = { rid: t.dataset.rid, mid: t.dataset.mid }; S.goPop = null;
+    if (g !== S.gid) { await goPage(g, 'next'); }
+    acts.go({ dataset: { v: 'cinema' } });
+  }),
   'pop-step': t => { S.popIn = false; S.popStep = t.dataset.s; S.hostForm = false; renderSoft(); const p = $('.gopop'); if (p) p.scrollTop = 0; },
   'host-form': () => { S.popIn = false; S.hostForm = !S.hostForm; renderSoft(); },
   'host-off': () => guard(async () => { await grpc('offer_host', { p_on: false, p_capacity: null, p_from: null, p_to: null, p_platforms: [] }); S.popIn = false; await loadHomeBox(); toast('ألغيت عرض بيتك'); }),
