@@ -1270,14 +1270,6 @@ img.poster,.mv img{filter:none}
 .gorail.drag .klab,.gorail:focus-visible .klab{opacity:1}
 .gos.popping .gorail,.gos.menuing .gorail{opacity:.15;pointer-events:none}
 .goclip{top:-269px;scale:.8;transform-origin:50% 100%}
-/* boxes as a dome under the days arc */
-.gopop.dome{border-radius:var(--rh) var(--rh) 30px 30px / var(--rv) var(--rv) 30px 30px;padding:var(--pt) 22px 16px;max-height:none}
-.gopop.dome .ppk{justify-content:center}
-.gopop.dome .ppt,.gopop.dome .ppm,.gopop.dome .ppwho{text-align:center}
-.gos.popping .gorail.ready{opacity:1;z-index:40;pointer-events:none}
-.gos.popping .gostage{overflow:visible}
-.gos{overflow-x:clip}
-.gos.popping .gorail .klab,.gos.popping .gorail .knob{opacity:0}
 .ppnew{margin-top:10px}
 /* the bubbles around the character */
 .menuscrim{position:fixed;inset:0;z-index:38;background:color-mix(in srgb,var(--velvet) 55%,transparent);animation:fadein .2s}
@@ -3618,24 +3610,11 @@ function railHtml() {
 const RAIL_A0 = 12, RAIL_A1 = 168;
 function railGeom(r) {
   const st = $('#ostage'), w = st ? st.clientWidth : 360, wh = $('#gowhen'), rb = r.getBoundingClientRect();
-  const gos = $('#gos'), popping = gos && gos.classList.contains('popping') && $('.gopop');
-  if (popping) { const R = domeW() / 2 + 16; return { rx: R, ry: R, cy: popTopY() + R - rb.top }; }   // a true half-circle around the dome's top
   const top = wh ? wh.getBoundingClientRect().bottom + 22 : rb.top - 300;
-  return { rx: Math.max(130, Math.min(w / 2 - 20, 182)), ry: Math.max(190, Math.min(296, rb.top - top)), cy: 0 };
-}
-const domeW = () => { const st = $('#ostage'); return Math.min((st ? st.clientWidth : 360) - 64, 400); };
-const popTopY = () => { const g = $('#gos'); return Math.max(60, (g ? g.getBoundingClientRect().top : 140) - 70); };
-// shape the open box as a dome that sits inside the arc, from just under the arc down to above the character
-function domePop() {
-  const pop = $('.gopop'), gos = $('#gos'), r = $('#gorail'); if (!pop || !gos || !r) return;
-  const gb = gos.getBoundingClientRect(), top = popTopY() + 16, bottom = gb.bottom - 262;
-  const w = domeW(), H = Math.max(220, bottom - top), rv = Math.min(w / 2, H - 30);
-  pop.classList.add('dome');
-  Object.assign(pop.style, { left: `calc(50% - ${w / 2}px)`, right: 'auto', width: w + 'px', top: (top - gb.top) + 'px', bottom: '262px' });
-  pop.style.setProperty('--rh', w / 2 + 'px'); pop.style.setProperty('--rv', rv + 'px'); pop.style.setProperty('--pt', Math.round(rv * .4 + 12) + 'px');
+  return { rx: Math.max(130, Math.min(w / 2 - 20, 182)), ry: Math.max(190, Math.min(296, rb.top - top)) };
 }
 const railAng = o => RAIL_A0 + (o - RAIL_PAST) / (RAIL_FUT - RAIL_PAST) * (RAIL_A1 - RAIL_A0);
-const railPt = (g, deg) => { const a = deg * Math.PI / 180; return [g.rx * Math.cos(a), (g.cy || 0) - g.ry * Math.sin(a)]; };
+const railPt = (g, deg) => { const a = deg * Math.PI / 180; return [g.rx * Math.cos(a), -g.ry * Math.sin(a)]; };
 function whenHtml() {
   if (S.newPage) return '';
   const o = S.railDay ?? 0, d = dayAt(o);
@@ -3668,7 +3647,6 @@ function initRail() {
     const pts = []; for (let d = RAIL_A0; d <= RAIL_A1 + .01; d += 3) pts.push(railPt(g, d));
     const path = 'M' + pts.map(([x, y]) => `${(x + 200).toFixed(1)} ${(y + 340).toFixed(1)}`).join(' L');
     r.querySelectorAll('svg path').forEach(p => p.setAttribute('d', path));
-    domePop();
     r.querySelectorAll('.rd').forEach(e => { const [x, y] = railPt(g, railAng(+e.dataset.o)); e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; });
     const [nx, ny] = railPt(g, railAng(0)); r.querySelector('.now').style.transform = `translate(${(nx + 1).toFixed(1)}px,${(ny + 1).toFixed(1)}px)`;
     show(cur); r.classList.add('ready');
@@ -3680,7 +3658,7 @@ function initRail() {
     if (wh) wh.innerHTML = whenText(o);
     if (o !== cur) { cur = o; if (navigator.vibrate) try { navigator.vibrate(4); } catch { /* ignore */ } }
   };
-  const at = e => { const b = r.getBoundingClientRect(), lx = (e.clientX - b.left) / g.rx, ly = (e.clientY - b.top - (g.cy || 0)) / g.ry;
+  const at = e => { const b = r.getBoundingClientRect(), lx = (e.clientX - b.left) / g.rx, ly = (e.clientY - b.top) / g.ry;
     let deg = Math.atan2(-ly, lx) * 180 / Math.PI; if (deg < -90) deg = 180; else if (deg < 0) deg = 0;
     deg = Math.max(RAIL_A0, Math.min(RAIL_A1, deg)); return { o: Math.round(RAIL_PAST + (deg - RAIL_A0) / (RAIL_A1 - RAIL_A0) * span), deg }; };
   const done = () => { r.classList.remove('drag'); S.railDay = cur === 0 && S.railDay == null ? null : cur; render(); };
@@ -4376,7 +4354,7 @@ function initGround() {
 }
 function initOrbit() {
   const stage = $('#ostage'); if (!stage || stage.dataset.ready) return; stage.dataset.ready = '1';
-  initGround(); fitGos(); initRail(); clipMount(); domePop();
+  initGround(); fitGos(); initRail(); clipMount();
   if (!+stage.dataset.n) return;
   const N = +stage.dataset.n, STEP = Math.max(360 / N, 36), P = N * STEP, R = Math.min(100, 60 + N * 5), hub = $('#ohub');
   const items = [...stage.querySelectorAll('.oit')], says = [...stage.querySelectorAll('.gosay>div')];
