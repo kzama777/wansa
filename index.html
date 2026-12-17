@@ -1249,6 +1249,27 @@ img.poster,.mv img{filter:none}
 .tcard .tch{display:flex;flex-wrap:wrap;gap:4px}.tcard .tch span{font-size:.64rem;font-weight:800;padding:2px 7px;border-radius:9px;background:#f1f1f4}
 .tcard .tgo{margin-top:auto;font-size:.68rem;font-weight:900;padding:4px 10px;border-radius:12px;background:#121212;color:#fff}
 .tcard .tedit{margin-top:auto;font-size:.64rem;font-weight:800;color:#8b8b94}
+/* the days rail: a half-circle arc above the ring, leaving room between them for the scenes */
+.gorail{position:absolute;left:50%;top:calc(100% - 210px);width:0;height:0;z-index:3;outline:none;opacity:0;transition:opacity .25s}
+.gorail.ready{opacity:1}
+.gorail svg{position:absolute;left:-200px;top:-340px;width:400px;height:360px;overflow:visible;pointer-events:none}
+.gorail svg .hit{fill:none;stroke:transparent;stroke-width:36;pointer-events:stroke;cursor:grab;touch-action:none}
+.gorail svg .trk{fill:none;stroke:#e3e3e8;stroke-width:2;stroke-linecap:round}
+.gorail .rd{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.gorail .rd:before{content:"";position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#d4d4da}
+.gorail .rd.off:before{background:#b8b8c0}
+.gorail .rd.has:before{left:-3px;top:-3px;width:6px;height:6px;background:#131316}
+.gorail .rd.need:after{content:"";position:absolute;left:3px;top:-8px;width:5px;height:5px;border-radius:50%;background:#F06A3E}
+.gorail .rd.past:before{opacity:.45}
+.gorail .rd .fr{position:absolute;left:-3px;top:4px;width:6px;height:6px;border-radius:50%;background:#5BBF8A}
+.gorail .rd.away:before{background:#8E9BF5;width:6px;height:6px;left:-3px;top:-3px}
+.gorail .now{position:absolute;left:-6px;top:-6px;width:8px;height:8px;border-radius:50%;border:2px solid #131316;opacity:.3;pointer-events:none}
+.gorail .knob{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:#131316;box-shadow:0 4px 12px -2px rgba(19,19,22,.35);pointer-events:none;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.gorail .klab{position:absolute;left:0;top:0;height:20px;padding:0 8px;border-radius:10px;background:#131316;color:#fff;font-size:11px;font-weight:800;line-height:20px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .22s cubic-bezier(.2,.8,.2,1)}
+.gorail.drag .knob,.gorail.drag .klab{transition:opacity .2s}
+.gorail.drag .klab,.gorail:focus-visible .klab{opacity:1}
+.gos.popping .gorail,.gos.menuing .gorail{opacity:.15;pointer-events:none}
+.goclip{top:-269px;scale:.8;transform-origin:50% 100%}
 .ppnew{margin-top:10px}
 /* the bubbles around the character */
 .menuscrim{position:fixed;inset:0;z-index:38;background:color-mix(in srgb,var(--velvet) 55%,transparent);animation:fadein .2s}
@@ -1272,8 +1293,6 @@ form[data-form=away] .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}for
 .frday{flex:1;min-width:0;display:flex;flex-direction:column}.frday b{font-size:.86rem}.frday small{font-size:.68rem;color:var(--muted,#8b8b94)}
 .frchip{height:32px;padding:0 10px;border-radius:16px;border:2px solid #d6d6dc;background:#fff;font:inherit;font-size:.74rem;font-weight:800;color:#131316;cursor:pointer}
 .frchip[aria-pressed=true]{border-color:#121212;background:#5BBF8A;color:#121212}
-.gorail .rd .fr{position:absolute;left:-1px;top:-3px;width:6px;height:6px;border-radius:50%;background:#5BBF8A}
-.gorail .rd.away:before{background:#8E9BF5;width:6px;height:6px;left:6px;top:-3px}
 
 /* floating box that pops out of an icon */
 .popscrim{position:fixed;inset:0;z-index:38;background:color-mix(in srgb,var(--velvet) 60%,transparent);animation:fadein .2s}
@@ -1370,19 +1389,6 @@ body{transition:background-color .45s ease}
 .gowhen{position:absolute;left:60px;right:60px;top:10px;height:34px;border:0;background:none;font:inherit;color:#131316;display:flex;align-items:baseline;justify-content:center;gap:6px;z-index:2;pointer-events:none}
 .gowhen[data-act]{pointer-events:auto;cursor:pointer}
 .gowhen b{font-size:1.35rem;font-weight:900}.gowhen small{font-size:.75rem;font-weight:700;color:var(--muted,#8b8b94)}
-.gorail{position:absolute;left:0;width:60px;top:60px;bottom:200px;touch-action:none;z-index:3;cursor:ns-resize;outline:none}
-.gorail .trk{position:absolute;left:22px;top:0;bottom:0;width:2px;border-radius:1px;background:#ececf0}
-.gorail .rd{position:absolute;left:14px;width:18px;height:0}
-.gorail .rd:before{content:"";position:absolute;left:7px;top:-2px;width:4px;height:4px;border-radius:50%;background:#e0e0e5}
-.gorail .rd.off:before{background:#c4c4cc}
-.gorail .rd.has:before{left:6px;top:-3px;width:6px;height:6px;background:#131316}
-.gorail .rd.need:after{content:"";position:absolute;left:13px;top:-7px;width:5px;height:5px;border-radius:50%;background:#F06A3E}
-.gorail .rd.past:before{opacity:.45}
-.gorail .now{position:absolute;left:10px;width:26px;height:1px;background:#131316;opacity:.25}
-.gorail .knob{position:absolute;left:12px;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:#131316;box-shadow:0 4px 12px -2px rgba(19,19,22,.35);transition:top .2s cubic-bezier(.2,.8,.2,1)}
-.gorail .klab{position:absolute;left:40px;margin-top:-10px;height:20px;padding:0 8px;border-radius:10px;background:#131316;color:#fff;font-size:11px;font-weight:800;line-height:20px;white-space:nowrap;opacity:0;transform:translateX(-4px);transition:opacity .2s,transform .2s,top .2s cubic-bezier(.2,.8,.2,1);pointer-events:none}
-.gorail.drag .knob,.gorail.drag .klab{transition:opacity .2s,transform .2s}
-.gorail.drag .klab,.gorail:focus-visible .klab{opacity:1;transform:none}
 .moodgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .moodopt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px 10px;border-radius:16px;border:2px solid var(--line,#ececf0);background:#fff;font:inherit;color:inherit;cursor:pointer}
 .moodopt[aria-pressed=true]{border-color:#121212}
@@ -3593,15 +3599,22 @@ function railEvents() {
 }
 function railHtml() {
   if (S.newPage) return '';
-  const evs = railEvents(), need = new Set(((S.xov && S.xov.todo) || []).map(x => x.id)), sel = S.railDay ?? 0, span = RAIL_FUT - RAIL_PAST;
-  const y = o => ((RAIL_FUT - o) / span * 100).toFixed(2) + '%';
+  const evs = railEvents(), need = new Set(((S.xov && S.xov.todo) || []).map(x => x.id)), sel = S.railDay ?? 0;
   let t = '';
-  for (let o = RAIL_PAST; o <= RAIL_FUT; o++) { const es = evs.filter(e => e.off === o);
-    const k = dkey(dayAt(o));
-    t += `<i class="rd${isOff(dayAt(o)) ? ' off' : ''}${es.length ? ' has' : ''}${es.some(e => need.has(e.id)) ? ' need' : ''}${o < 0 ? ' past' : ''}${isAwayDay(S.mySt, k) ? ' away' : ''}" style="top:${y(o)}">${myFree(k).length ? '<b class="fr"></b>' : ''}</i>`; }
+  for (let o = RAIL_PAST; o <= RAIL_FUT; o++) { const es = evs.filter(e => e.off === o), k = dkey(dayAt(o));
+    t += `<i class="rd${isOff(dayAt(o)) ? ' off' : ''}${es.length ? ' has' : ''}${es.some(e => need.has(e.id)) ? ' need' : ''}${o < 0 ? ' past' : ''}${isAwayDay(S.mySt, k) ? ' away' : ''}" data-o="${o}">${myFree(k).length ? '<b class="fr"></b>' : ''}</i>`; }
   return `<div class="gorail" id="gorail" role="slider" aria-label="الأيام" aria-valuemin="${RAIL_PAST}" aria-valuemax="${RAIL_FUT}" aria-valuenow="${sel}" aria-valuetext="${esc(dayName(sel))}" tabindex="0">
-    <span class="trk"></span>${t}<span class="now" style="top:${y(0)}"></span><span class="knob" style="top:${y(sel)}"></span><span class="klab" style="top:${y(sel)}">${esc(dayName(sel))}</span></div>`;
+    <svg aria-hidden="true"><path class="trk"/><path class="hit"/></svg>${t}<span class="now"></span><span class="knob"></span><span class="klab">${esc(dayName(sel))}</span></div>`;
 }
+// the arc: an upper half-ellipse around the ring's centre; the past on the right, the future to the left (Arabic reads right to left)
+const RAIL_A0 = 12, RAIL_A1 = 168;
+function railGeom(r) {
+  const st = $('#ostage'), w = st ? st.clientWidth : 360, wh = $('#gowhen'), rb = r.getBoundingClientRect();
+  const top = wh ? wh.getBoundingClientRect().bottom + 22 : rb.top - 300;
+  return { rx: Math.max(130, Math.min(w / 2 - 20, 182)), ry: Math.max(190, Math.min(296, rb.top - top)) };
+}
+const railAng = o => RAIL_A0 + (o - RAIL_PAST) / (RAIL_FUT - RAIL_PAST) * (RAIL_A1 - RAIL_A0);
+const railPt = (g, deg) => { const a = deg * Math.PI / 180; return [g.rx * Math.cos(a), -g.ry * Math.sin(a)]; };
 function whenHtml() {
   if (S.newPage) return '';
   const o = S.railDay ?? 0, d = dayAt(o);
@@ -3628,16 +3641,36 @@ if (window.visualViewport) visualViewport.addEventListener('resize', () => fitGo
 function initRail() {
   const r = $('#gorail'); if (!r) return;
   const span = RAIL_FUT - RAIL_PAST, knob = r.querySelector('.knob'), lab = r.querySelector('.klab'), wh = $('#gowhen');
-  let on = false, cur = S.railDay ?? 0;
-  const at = y => { const b = r.getBoundingClientRect(), f = Math.max(0, Math.min(1, (y - b.top) / b.height)); return { o: Math.round(RAIL_FUT - f * span), px: f * b.height }; };
-  const show = (o, px) => { knob.style.top = lab.style.top = px != null ? px + 'px' : ((RAIL_FUT - o) / span * 100) + '%'; lab.textContent = dayName(o); if (wh) wh.innerHTML = whenText(o);
-    if (o !== cur) { cur = o; if (navigator.vibrate) try { navigator.vibrate(4); } catch { /* ignore */ } } };
+  let on = false, cur = S.railDay ?? 0, g = railGeom(r);
+  const lay = () => {
+    g = railGeom(r);
+    const pts = []; for (let d = RAIL_A0; d <= RAIL_A1 + .01; d += 3) pts.push(railPt(g, d));
+    const path = 'M' + pts.map(([x, y]) => `${(x + 200).toFixed(1)} ${(y + 340).toFixed(1)}`).join(' L');
+    r.querySelectorAll('svg path').forEach(p => p.setAttribute('d', path));
+    r.querySelectorAll('.rd').forEach(e => { const [x, y] = railPt(g, railAng(+e.dataset.o)); e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; });
+    const [nx, ny] = railPt(g, railAng(0)); r.querySelector('.now').style.transform = `translate(${(nx + 1).toFixed(1)}px,${(ny + 1).toFixed(1)}px)`;
+    show(cur); r.classList.add('ready');
+  };
+  const show = (o, deg) => {
+    const [x, y] = railPt(g, deg != null ? deg : railAng(o));
+    knob.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    lab.textContent = dayName(o); lab.style.transform = `translate(calc(${x.toFixed(1)}px - 50%),${(y - 34).toFixed(1)}px)`;
+    if (wh) wh.innerHTML = whenText(o);
+    if (o !== cur) { cur = o; if (navigator.vibrate) try { navigator.vibrate(4); } catch { /* ignore */ } }
+  };
+  const at = e => { const b = r.getBoundingClientRect(), lx = (e.clientX - b.left) / g.rx, ly = (e.clientY - b.top) / g.ry;
+    let deg = Math.atan2(-ly, lx) * 180 / Math.PI; if (deg < -90) deg = 180; else if (deg < 0) deg = 0;
+    deg = Math.max(RAIL_A0, Math.min(RAIL_A1, deg)); return { o: Math.round(RAIL_PAST + (deg - RAIL_A0) / (RAIL_A1 - RAIL_A0) * span), deg }; };
   const done = () => { r.classList.remove('drag'); S.railDay = cur === 0 && S.railDay == null ? null : cur; render(); };
-  r.addEventListener('pointerdown', e => { on = true; r.classList.add('drag'); try { r.setPointerCapture(e.pointerId); } catch { /* ignore */ } const p = at(e.clientY); show(p.o, p.px); e.stopPropagation(); });
-  r.addEventListener('pointermove', e => { if (!on) return; const p = at(e.clientY); show(p.o, p.px); });
-  r.addEventListener('pointerup', () => { if (!on) return; on = false; done(); });
-  r.addEventListener('pointercancel', () => { on = false; r.classList.remove('drag'); show(cur); });
-  r.addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); S.railDay = Math.max(RAIL_PAST, Math.min(RAIL_FUT, (S.railDay ?? 0) + (e.key === 'ArrowUp' ? 1 : -1))); render(); const g = $('#gorail'); if (g) g.focus(); } });
+  const hit = r.querySelector('.hit');
+  hit.addEventListener('pointerdown', e => { on = true; r.classList.add('drag'); try { hit.setPointerCapture(e.pointerId); } catch { /* ignore */ } const p = at(e); show(p.o, p.deg); e.stopPropagation(); e.preventDefault(); });
+  hit.addEventListener('pointermove', e => { if (!on) return; const p = at(e); show(p.o, p.deg); });
+  hit.addEventListener('pointerup', () => { if (!on) return; on = false; done(); });
+  hit.addEventListener('pointercancel', () => { on = false; r.classList.remove('drag'); show(cur); });
+  r.addEventListener('keydown', e => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) { e.preventDefault(); S.railDay = Math.max(RAIL_PAST, Math.min(RAIL_FUT, (S.railDay ?? 0) + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? 1 : -1))); render(); const q = $('#gorail'); if (q) q.focus(); } });
+  requestAnimationFrame(lay);
+  if (!window._railRs) { window._railRs = 1; addEventListener('resize', () => { const q = $('#gorail'); if (q && q._lay) q._lay(); }); }
+  r._lay = lay;
 }
 function moodModal() {
   const cur = S.dayMood;
@@ -4321,7 +4354,7 @@ function initGround() {
 }
 function initOrbit() {
   const stage = $('#ostage'); if (!stage || stage.dataset.ready) return; stage.dataset.ready = '1';
-  initGround(); initRail(); fitGos(); clipMount();
+  initGround(); fitGos(); initRail(); clipMount();
   if (!+stage.dataset.n) return;
   const N = +stage.dataset.n, STEP = Math.max(360 / N, 36), P = N * STEP, R = Math.min(100, 60 + N * 5), hub = $('#ohub');
   const items = [...stage.querySelectorAll('.oit')], says = [...stage.querySelectorAll('.gosay>div')];
