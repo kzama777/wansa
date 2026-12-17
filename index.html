@@ -1304,6 +1304,9 @@ img.poster,.mv img{filter:none}
 .gopop .pcard p,.gopop .pcard span:not(.ppst):not(.ppk span),.gopop .pcard div:not(.ppt):not(.ottl):not(.pct){font-size:.82rem;font-weight:700}
 .gopop .ppm,.gopop .ometa,.gopop .pcard small,.gopop .cmm,.gopop .ppwho,.gopop .muted,.gopop .fpv small{font-size:.7rem!important;font-weight:700!important;line-height:1.4!important}
 .gopop .ppst{font-size:.68rem!important}
+/* never cut words with «…»: text wraps onto the next line instead */
+.gopop .pcard *{white-space:normal!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;overflow-wrap:anywhere}
+.gopop .ppfilm .ppt2,.gopop .ppfilm small{overflow:visible!important;line-height:1.35}
 .gopop .fpls{gap:6px;margin:8px 0}.gopop .fpl{padding:6px 10px;border-radius:14px}.gopop .fpl .ppav.below{height:20px}.gopop .fpl .ppav .av{width:18px;height:18px}.gopop .fpl>.ico{width:24px;height:24px}
 .gopop .ppfilms .ppfilm{flex:0 0 min(calc((100% - 24px) / 3), 84px)}
 .ppnew{margin-top:10px}
@@ -4364,8 +4367,8 @@ function cinemaPop(d) {
   const home = voting && isHomeRound(d);
   if (home && !S.popStep) S.popStep = S.hst && (S.hst.my_vote || (S.hst.volunteers || []).some(v => v.mine)) ? 'films' : 'home';
   const step = home ? S.popStep : 'films';
-  const main = `<div class="ppt">${esc(wm ? wm.title : r.title)}</div><div class="ppm">${esc(meta)}</div>
-    ${films.length ? `<div class="ppfilms${films.length === 1 ? ' one' : ''}">${films.map((m, i) => `<button type="button" class="ppfilm${voting && mine === m.id ? ' on' : ''}" data-act="pop-film" data-id="${m.id}" aria-label="${esc(m.title)}">${filmPoster(m, i)}<span class="ppav below">${posterVoters(m.voters).replace(/^<span class="ppav">|<\/span>$/g, '')}</span><span class="ppt2">${esc(m.title)}</span><small>${esc(showLine)}</small></button>`).join('')}</div>` : ''}
+  const main = `<div class="ppt">${esc(wm ? wm.title : r.title)}</div><div class="ppm">${esc(voting && showLine ? showLine + ' · ' + meta : meta)}</div>
+    ${films.length ? `<div class="ppfilms${films.length === 1 ? ' one' : ''}">${films.map((m, i) => `<button type="button" class="ppfilm${voting && mine === m.id ? ' on' : ''}" data-act="pop-film" data-id="${m.id}" aria-label="${esc(m.title)}">${filmPoster(m, i)}<span class="ppav below">${posterVoters(m.voters).replace(/^<span class="ppav">|<\/span>$/g, '')}</span><span class="ppt2">${esc(m.title)}</span></button>`).join('')}</div>` : ''}
     <div class="ppb"><button type="button" class="${voting && !d.my_vote ? 'p' : ''}" data-act="go" data-v="cinema">${voting && !d.my_vote ? 'التفاصيل والتصويت' : 'التفاصيل'}</button></div>
     ${voters.size ? `<div class="ppwho">${n(voters.size)}${total ? ' من ' + n(total) : ''} ${voting ? 'صوّتوا' : 'رايحين'}</div>` : ''}`;
   return popCards('سينما', 'clap', st, voting && !d.my_vote, [
