@@ -1287,9 +1287,10 @@ img.poster,.mv img{filter:none}
 .gos.popping .rbubs,.gos.menuing .rbubs{display:none}
 .gopop.cards{top:-100px;bottom:262px;max-height:none;display:flex;flex-direction:column;overflow:hidden;padding:16px 0 10px;touch-action:auto}
 .gopop.cards>.ppk{padding:0 16px;flex:none}
-.gopop .pcards{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-x pan-y}
+.gopop .pcards{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-x}
 .gopop .pcards::-webkit-scrollbar{display:none}
-.gopop .pcard{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overscroll-behavior:contain;padding:6px 16px 8px}
+.gopop .pcard{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;padding:6px 16px 8px;display:flex;flex-direction:column}
+.gopop .pcin{flex:none;transform-origin:50% 0}
 .gopop .pct{font-size:.72rem;font-weight:900;color:#8b8b94;margin:2px 0 8px}
 .gopop .pdots{flex:none;height:14px;display:flex;justify-content:center;align-items:center;gap:6px;padding-top:6px}
 .gopop .pdots button{width:6px;height:6px;padding:0;border:0;border-radius:3px;background:#d6d6dc;transition:width .25s,background .25s}
@@ -4311,7 +4312,7 @@ function popCards(label, icon, status, act, cards) {
   const key = S.goPop, i = Math.min(S.popCard && S.popCard.key === key ? S.popCard.i : 0, cards.length - 1);
   return `<div class="gopop cards${S.popIn ? ' in' : ''}" role="dialog" aria-label="${esc(label)}">
     <div class="ppk">${ico(icon)}<span>${esc(label)}</span>${status ? `<span class="ppst${act ? ' act' : ''}">${status}</span>` : ''}</div>
-    <div class="pcards" data-i="${i}">${cards.map(c => `<section class="pcard" data-k="${c.k}" aria-label="${esc(c.t)}">${c.t ? `<div class="pct">${esc(c.t)}</div>` : ''}${c.h}</section>`).join('')}</div>
+    <div class="pcards" data-i="${i}">${cards.map(c => `<section class="pcard" data-k="${c.k}" aria-label="${esc(c.t)}"><div class="pcin">${c.t ? `<div class="pct">${esc(c.t)}</div>` : ''}${c.h}</div></section>`).join('')}</div>
     ${cards.length > 1 ? `<div class="pdots">${cards.map((c, j) => `<button type="button" class="${j === i ? 'on' : ''}" data-act="pcard-go" data-i="${j}" aria-label="${esc(c.t)}"></button>`).join('')}</div>` : '<div class="pdots"></div>'}
   </div>`;
 }
@@ -4320,8 +4321,13 @@ function cardGo(i, smooth) {
   tr.scrollTo({ left: -i * tr.clientWidth, behavior: smooth ? 'smooth' : 'auto' });   // the page is right-to-left: the next card is to the left
   S.popCard = { key: S.goPop, i }; document.querySelectorAll('.gopop .pdots button').forEach((b, j) => b.classList.toggle('on', j === i));
 }
+// no scrolling inside a box: a card that holds more than fits is shrunk to fit
+function fitCards() {
+  document.querySelectorAll('.gopop .pcard').forEach(c => { const i = c.firstElementChild; if (!i) return; i.style.zoom = '';
+    const room = c.clientHeight - 14, need = i.scrollHeight; if (need > room && room > 0) i.style.zoom = Math.max(.55, room / need).toFixed(3); });
+}
 function initCards() {
-  const tr = $('.gopop .pcards'); if (!tr || tr._on) return; tr._on = 1;
+  const tr = $('.gopop .pcards'); if (!tr) return; fitCards(); setTimeout(fitCards, 400); if (tr._on) return; tr._on = 1;
   cardGo(+tr.dataset.i || 0, false);
   let t = null; tr.addEventListener('scroll', () => { cancelAnimationFrame(t); t = requestAnimationFrame(() => {
     const i = Math.round(Math.abs(tr.scrollLeft) / Math.max(1, tr.clientWidth)); if (!S.popCard || S.popCard.i !== i || S.popCard.key !== S.goPop) { S.popCard = { key: S.goPop, i }; document.querySelectorAll('.gopop .pdots button').forEach((b, j) => b.classList.toggle('on', j === i)); }
