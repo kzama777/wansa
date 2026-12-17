@@ -1270,6 +1270,21 @@ img.poster,.mv img{filter:none}
 .gorail.drag .klab,.gorail:focus-visible .klab{opacity:1}
 .gos.popping .gorail,.gos.menuing .gorail{opacity:.15;pointer-events:none}
 .goclip{top:-269px;scale:.8;transform-origin:50% 100%}
+/* mixing days and activities: each kind has a colour; the chosen day tints the ring and opens a small round bubble */
+.gorail .rd.has:before{left:-4px;top:-4px;width:8px;height:8px;background:var(--kc,#131316)}
+.gohalo.mix{border:4px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--mix) border-box;left:-30.5px;top:-152.5px}
+.rbubs{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.rbub{position:absolute;left:var(--x);top:var(--y);width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:3.5px solid var(--kc);background:#fff;box-shadow:3px 4px 0 #121212;padding:9px 10px;font:inherit;color:#131316;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;cursor:pointer;pointer-events:auto;animation:rbin .32s cubic-bezier(.2,1.5,.4,1) both}
+.rbub .ico{width:18px;height:18px;flex:none}
+.rbub b{font-size:.66rem;font-weight:900;line-height:1.2;max-width:78px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rbub small{font-size:.54rem;font-weight:800;color:#6b6b74;white-space:nowrap;max-width:80px;overflow:hidden;text-overflow:ellipsis}
+.rbub .rbf{display:flex;justify-content:center;height:18px;margin-top:1px}.rbub .rbf .av{width:18px;height:18px;margin:0 -3px;border:1.5px solid #fff;font-size:.5rem}
+.rbub.sm{width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border-width:3px;box-shadow:2px 3px 0 #121212;animation-delay:.08s}
+.rbub.sm .ico{width:20px;height:20px}
+.rbub.add{border-style:dashed;border-color:#121212;box-shadow:none;font-size:1.3rem;font-weight:900;line-height:1}
+@keyframes rbin{from{scale:.2;opacity:0}to{scale:1;opacity:1}}
+.gorail.drag .rbub{animation:none}
+.gos.popping .rbubs,.gos.menuing .rbubs{display:none}
 .ppnew{margin-top:10px}
 /* the bubbles around the character */
 .menuscrim{position:fixed;inset:0;z-index:38;background:color-mix(in srgb,var(--velvet) 55%,transparent);animation:fadein .2s}
@@ -3594,6 +3609,36 @@ const dayAt = o => new Date(day0().getTime() + o * 864e5 + 12 * 36e5);
 const dayName = o => o === 0 ? 'اليوم' : o === 1 ? 'بكرة' : o === -1 ? 'أمس' : fWeekday.format(dayAt(o));
 const railIc = e => e.k === 'round' ? 'clap' : { kashta: 'tent', restaurant: 'plate', quiz: 'brain' }[e.kind] || 'tent';
 const railProp = e => e.k === 'round' ? 'screen' : { kashta: 'fire', restaurant: 'table', quiz: 'buzzer', trip: 'car', event: 'car' }[e.kind] || 'fire';
+const KCOL_OF = { cinema: '#7C5CFC', restaurant: '#EF476F', kashta: '#2FB67C', quiz: '#F5B700', trip: '#3A86FF', event: '#3A86FF' };
+const kcol = e => KCOL_OF[e.k === 'round' ? 'cinema' : e.kind] || '#8b8b94';
+// the ring's colours for a day: one colour, or equal slices when the day holds several things
+function mixOf(es) {
+  const cs = es.map(kcol); if (!cs.length) return '';
+  return cs.length === 1 ? `linear-gradient(${cs[0]},${cs[0]})` : `conic-gradient(${cs.map((c, i) => `${c} ${(i / cs.length * 360).toFixed(0)}deg ${((i + 1) / cs.length * 360).toFixed(0)}deg`).join(',')})`;
+}
+function paintHalo(o) {
+  const h = $('.gohalo'); if (!h) return; const m = o == null ? '' : mixOf(railEvents().filter(e => e.off === o));
+  h.classList.toggle('mix', !!m); if (m) h.style.setProperty('--mix', m);
+}
+// the bubbles for a day: the first thing in full (what, when, who), any others as small circles, or «+» on a free day to come
+function rbubHtml(o, g) {
+  if (o == null) return '';
+  const es = railEvents().filter(e => e.off === o).slice(0, 3), [kx, ky] = railPt(g, railAng(o));
+  const cx = 0, cy = (g.cy || 0) - g.ry * .3, L = Math.hypot(cx - kx, cy - ky) || 1, ux = (cx - kx) / L, uy = (cy - ky) / L;
+  const at = (d, rot) => { const a = rot * Math.PI / 180, vx = ux * Math.cos(a) - uy * Math.sin(a), vy = ux * Math.sin(a) + uy * Math.cos(a); return `--x:${(kx + vx * d).toFixed(1)}px;--y:${(ky + vy * d).toFixed(1)}px`; };
+  if (!es.length) return o >= 0 && !S.allMode ? `<button type="button" class="rbub sm add" style="${at(40, 0)}" data-act="day-new" aria-label="خطّط شيئاً لهذا اليوم">+</button>` : '';
+  const d = S.data, e = es[0], mineRound = e.k === 'round' && d && d.round && e.id === d.round.id && e.g === S.gid;
+  let title = e.title, faces = '';
+  if (mineRound) {
+    const wm = d.round.phase !== 'voting' && d.winner && d.movies.find(x => x.id === d.winner.movie_id); if (wm) title = wm.title;
+    const seen = new Set(), vs = []; (d.slots || []).forEach(sl => (sl.voters || []).forEach(v => { if (!seen.has(v.n)) { seen.add(v.n); vs.push(v); } }));
+    faces = vs.slice(0, 4).map(v => av(v.a, v.n)).join('');
+  }
+  const oo = e.k !== 'round' && (S.outings || []).find(x => x.id === e.id), who = faces ? `<span class="rbf">${faces}</span>` : `<small>${esc(S.allMode || e.g !== S.gid ? gName(e.g) : oo && oo.going ? n(oo.going) + ' رايحين' : gName(e.g))}</small>`;
+  const tm = new Date(e.at).toLocaleTimeString('ar', { hour: 'numeric', minute: '2-digit' }).replace(/\d/g, x => '٠١٢٣٤٥٦٧٨٩'[x]);
+  return `<button type="button" class="rbub" style="--kc:${kcol(e)};${at(70, 0)}" data-act="ov-open" data-g="${e.g}" data-k="${e.k}" data-id="${e.id}">${ico(railIc(e))}<b>${esc(title)}</b><small>${esc(tm)}</small>${who}</button>`
+    + es.slice(1).map((x, i) => `<button type="button" class="rbub sm" style="--kc:${kcol(x)};${at(70 + 0, 0).replace(/--x:([-\d.]+)px;--y:([-\d.]+)px/, (m, a, b) => `--x:${(+a + (i ? -1 : 1) * -uy * 78 + ux * -8).toFixed(1)}px;--y:${(+b + (i ? -1 : 1) * ux * 78 + uy * -8).toFixed(1)}px`)}" data-act="ov-open" data-g="${x.g}" data-k="${x.k}" data-id="${x.id}" aria-label="${esc(x.title)}">${ico(railIc(x))}</button>`).join('');
+}
 function railEvents() {
   const ev = ((S.xov && S.xov.events) || []).filter(e => S.allMode || e.g === S.gid).map(e => ({ ...e, off: dayOff(e.at) }));
   return ev.filter(e => e.off >= RAIL_PAST && e.off <= RAIL_FUT);
@@ -3603,9 +3648,9 @@ function railHtml() {
   const evs = railEvents(), need = new Set(((S.xov && S.xov.todo) || []).map(x => x.id)), sel = S.railDay ?? 0;
   let t = '';
   for (let o = RAIL_PAST; o <= RAIL_FUT; o++) { const es = evs.filter(e => e.off === o), k = dkey(dayAt(o));
-    t += `<i class="rd${isOff(dayAt(o)) ? ' off' : ''}${es.length ? ' has' : ''}${es.some(e => need.has(e.id)) ? ' need' : ''}${o < 0 ? ' past' : ''}${isAwayDay(S.mySt, k) ? ' away' : ''}" data-o="${o}">${myFree(k).length ? '<b class="fr"></b>' : ''}</i>`; }
+    t += `<i class="rd${isOff(dayAt(o)) ? ' off' : ''}${es.length ? ' has' : ''}${es.some(e => need.has(e.id)) ? ' need' : ''}${o < 0 ? ' past' : ''}${isAwayDay(S.mySt, k) && !es.length ? ' away' : ''}" data-o="${o}"${es.length ? ` style="--kc:${kcol(es[0])}"` : ''}>${myFree(k).length ? '<b class="fr"></b>' : ''}</i>`; }
   return `<div class="gorail" id="gorail" role="slider" aria-label="الأيام" aria-valuemin="${RAIL_PAST}" aria-valuemax="${RAIL_FUT}" aria-valuenow="${sel}" aria-valuetext="${esc(dayName(sel))}" tabindex="0">
-    <svg aria-hidden="true"><path class="trk"/><path class="hit"/></svg>${t}<span class="now"></span><span class="knob"></span><span class="klab">${esc(dayName(sel))}</span></div>`;
+    <svg aria-hidden="true"><path class="trk"/><path class="hit"/></svg>${t}<span class="now"></span><span class="knob"></span><span class="klab">${esc(dayName(sel))}</span><div class="rbubs"></div></div>`;
 }
 // the arc: an upper half-ellipse around the ring's centre; the past on the right, the future to the left (Arabic reads right to left)
 const RAIL_A0 = 12, RAIL_A1 = 168;
@@ -3619,7 +3664,7 @@ const railPt = (g, deg) => { const a = deg * Math.PI / 180; return [g.rx * Math.
 function whenHtml() {
   if (S.newPage) return '';
   const o = S.railDay ?? 0, d = dayAt(o);
-  return `<button type="button" class="gowhen" id="gowhen" ${S.railDay ? 'data-act="rail-today"' : ''}>${whenText(o)}</button>`;
+  return `<button type="button" class="gowhen" id="gowhen" ${S.railDay != null ? 'data-act="rail-today"' : ''}>${whenText(o)}</button>`;
 }
 const whenText = o => { const d = dayAt(o); return `<b>${esc(dayName(o))}</b><small>${n(d.getDate())}/${n(d.getMonth() + 1)}${isOff(d) ? ' · عطلة' : ''}</small>`; };
 // what the selected day holds: the line under the feet, the props and the icon that turns to the top
@@ -3642,7 +3687,7 @@ if (window.visualViewport) visualViewport.addEventListener('resize', () => fitGo
 function initRail() {
   const r = $('#gorail'); if (!r) return;
   const span = RAIL_FUT - RAIL_PAST, knob = r.querySelector('.knob'), lab = r.querySelector('.klab'), wh = $('#gowhen');
-  let on = false, cur = S.railDay ?? 0, g = railGeom(r);
+  let on = false, cur = S.railDay ?? 0, g = railGeom(r), bubO = null;
   const lay = () => {
     g = railGeom(r);
     const pts = []; for (let d = RAIL_A0; d <= RAIL_A1 + .01; d += 3) pts.push(railPt(g, d));
@@ -3650,19 +3695,20 @@ function initRail() {
     r.querySelectorAll('svg path').forEach(p => p.setAttribute('d', path));
     r.querySelectorAll('.rd').forEach(e => { const [x, y] = railPt(g, railAng(+e.dataset.o)); e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; });
     const [nx, ny] = railPt(g, railAng(0)); r.querySelector('.now').style.transform = `translate(${(nx + 1).toFixed(1)}px,${(ny + 1).toFixed(1)}px)`;
-    show(cur); r.classList.add('ready');
+    bubO = null; show(cur); r.classList.add('ready');
   };
   const show = (o, deg) => {
     const [x, y] = railPt(g, deg != null ? deg : railAng(o));
     knob.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
     lab.textContent = dayName(o); lab.style.transform = `translate(calc(${x.toFixed(1)}px - 50%),${(y - 34).toFixed(1)}px)`;
     if (wh) wh.innerHTML = whenText(o);
+    if (on || S.railDay != null) { if (o !== bubO) { bubO = o; r.querySelector('.rbubs').innerHTML = rbubHtml(o, g); } paintHalo(o); }
     if (o !== cur) { cur = o; if (navigator.vibrate) try { navigator.vibrate(4); } catch { /* ignore */ } }
   };
   const at = e => { const b = r.getBoundingClientRect(), lx = (e.clientX - b.left) / g.rx, ly = (e.clientY - b.top) / g.ry;
     let deg = Math.atan2(-ly, lx) * 180 / Math.PI; if (deg < -90) deg = 180; else if (deg < 0) deg = 0;
     deg = Math.max(RAIL_A0, Math.min(RAIL_A1, deg)); return { o: Math.round(RAIL_PAST + (deg - RAIL_A0) / (RAIL_A1 - RAIL_A0) * span), deg }; };
-  const done = () => { r.classList.remove('drag'); S.railDay = cur === 0 && S.railDay == null ? null : cur; render(); };
+  const done = () => { r.classList.remove('drag'); S.railDay = cur; render(); };
   const hit = r.querySelector('.hit');
   hit.addEventListener('pointerdown', e => { on = true; r.classList.add('drag'); try { hit.setPointerCapture(e.pointerId); } catch { /* ignore */ } const p = at(e); show(p.o, p.deg); e.stopPropagation(); e.preventDefault(); });
   hit.addEventListener('pointermove', e => { if (!on) return; const p = at(e); show(p.o, p.deg); });
@@ -5345,6 +5391,7 @@ const acts = {
   'mymood-pick': () => { S.modal = { type: 'mood' }; render(); },
   'mymood-set': t => guard(async () => { const m = t.dataset.m || null; await rpc('set_mood', { p_mood: m }); S.dayMood = m; S.modal = null; loadMoods().then(() => renderSoft()); render(); toast(m ? `مزاجك اليوم: ${MOODS[m][1]} ${MOODS[m][0]}` : 'رجعت عادي'); }),
   'rail-today': () => { S.railDay = null; render(); },
+  'day-new': () => { S.goPop = 'new'; S.popIn = true; renderSoft(); S.popIn = false; },
   'char-choose': () => { const x = PRESETS[Math.round(S.modal.pos)]; if (x) acts['char-set']({ dataset: { id: x.id } }); },
   'char-set': t => guard(async () => { await rpc('set_char', { p_char: t.dataset.id }); S.modal = null; await loadMe(); if (S.screen === 'app') await load(); render(); toast('أهلاً بشخصيتك ✨'); }),
   'qc-open': () => { S.modal = { type: 'qc' }; render(); },
