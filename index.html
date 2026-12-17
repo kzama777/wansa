@@ -5275,7 +5275,7 @@ document.addEventListener('click', e => {
   if (t.classList.contains('scrim') && e.target !== t) return;
   if (t.tagName === 'INPUT' && t.type === 'checkbox') { const fn = acts[t.dataset.act]; if (fn) fn(t, e); return; }
   if (S.goSheet && t.closest('.gosheet') && GOS_LEAVE.has(t.dataset.act)) { S.goSheet = null; S.goSheetShown = false; }
-  if (S.goPop && t.closest('.gopop') && (['go', 'qc', 'movie-info'].includes(t.dataset.act) || (S.goPop === 'new' && t.dataset.act && !['pop-close'].includes(t.dataset.act)))) S.goPop = null;
+  if (S.goPop && t.closest('.gopop') && (['go', 'qc', 'movie-info'].includes(t.dataset.act) || (S.goPop === 'new' && GOS_LEAVE.has(t.dataset.act)))) S.goPop = null;
   if (S.meMenu && t.closest('.memenu')) S.meMenu = false;
   const fn = acts[t.dataset.act]; if (fn) { e.preventDefault(); fn(t, e); }
 });
