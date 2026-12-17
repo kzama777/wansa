@@ -1263,7 +1263,7 @@ const ERR = {
   host_taken:'سبقك أحد بالعزيمة 👑', host_only:'العازم وحده يحدد الميزانية', no_mode:'اختر نظام الدفع أولاً', not_gulf:'العزيمة متاحة في النظام الخليجي فقط', not_kr:'تسجيل الطلبات في النظام الكوري فقط', bad_mode:'نظام دفع غير صحيح', bad_count:'العدد بين ١ و٥٠', voting_closed:'انتهى التصويت',
   char_taken:'هذه الشخصية مأخوذة في إحدى مجموعاتك، اختر غيرها',
   not_enough:'لم يكتمل عدد المشاركين بعد',
-  ai_off:'المساعدة الذكية غير مفعّلة حالياً', ai_failed:'تعذّر على ونسة الاقتراح الآن، حاول مرة أخرى',
+  ai_off:'الاقتراحات غير متاحة حالياً', ai_failed:'تعذّر الاقتراح الآن، جرّب بعد قليل',
   need_two_options:'أضف خيارين على الأقل', bad_date:'اختر اليوم والشهر معاً', bad_option:'خيار غير صحيح',
   bad_freq:'اختيار التكرار غير صحيح', already_taken:'سبقك أحد إليها',
   need_one_place:'أضف مكاناً واحداً على الأقل', bad_place:'المكان غير صحيح', car_full:'السيارة ممتلئة', own_car:'هذه سيارتك', seats_taken:'عدد الركاب أكثر من المقاعد', bad_amount:'المبلغ غير صحيح', cancelled:'الطلعة ملغاة', bad_action:'إجراء غير صحيح',
@@ -2942,7 +2942,7 @@ function aiCard() {
   const a = S.ai || { mode: 'surprise' }, p = a.plan;
   const chips = `<div class="aichips">${AI_MODES.map(([k, l]) => `<button type="button" class="aichip" aria-pressed="${a.mode === k}" data-act="ai-mode" data-k="${k}" ${a.state === 'loading' ? 'disabled' : ''}>${l}</button>`).join('')}</div>`;
   let body;
-  if (a.state === 'loading') body = `<div class="aithink"><span class="dots"><i></i><i></i><i></i></span> ${BOT_NAME} تقرأ ذوقكم ومواعيدكم وتفكّر…</div>`;
+  if (a.state === 'loading') body = `<div class="aithink"><span class="dots"><i></i><i></i><i></i></span> نجهّز اقتراحاً يناسبكم…</div>`;
   else if (a.state === 'error') body = `<p class="aierr">${esc(errText(a.err))}</p><button type="button" class="btn block" data-act="ai-go">حاول مرة أخرى</button>`;
   else if (p) {
     const kd = p.type === 'cinema' ? { ic: '🎬', name: 'سهرة فيلم' } : kindOf(p.type);
@@ -2952,8 +2952,8 @@ function aiCard() {
       <b>${esc(p.title)}</b><p>${esc(p.reason)}</p><div class="aitags">${what}${slots}</div>
       ${p.items.length ? `<p class="aibring">🧺 ${p.items.map(esc).join('، ')}</p>` : ''}</div>
       <div class="row" style="margin-top:12px"><button type="button" class="btn primary" style="flex:1" data-act="ai-use">راجِع وافتح التصويت</button><button type="button" class="btn" data-act="ai-go">اقتراح آخر</button></div>`;
-  } else body = `<button type="button" class="btn primary block" data-act="ai-go">اقترحي علينا 🤖</button>`;
-  return `<section class="aicard"><div class="aihead">${botAv('big')}<div><b>${BOT_NAME} 🤖</b><small>مساعدتكم الذكية: تقترح، وأنت تقرر</small></div></div>${chips}<div class="aibody">${body}</div></section>`;
+  } else body = `<button type="button" class="btn primary block" data-act="ai-go">اقترح علينا</button>`;
+  return `<section class="aicard"><div class="aihead"><div><b>اقتراح جاهز</b><small>يناسب ذوقكم ومواعيدكم، وأنتم تقررون</small></div></div>${chips}<div class="aibody">${body}</div></section>`;
 }
 function aiUse() {
   const p = S.ai && S.ai.plan; if (!p) return;
@@ -2969,7 +2969,7 @@ function aiUse() {
     S.orepeat = { kind: p.type, title: p.title, note: p.announcement || '', places: p.places, slots: iso.map(s => ({ starts_at: s })), items: p.items.map(t => ({ title: t })), vote_deadline: vd, currency: null, freq: '', noShift: true };
     S.view = 'outing-new';
   }
-  render(); window.scrollTo(0, 0); toast('راجِع اقتراح ونسة ثم افتح التصويت');
+  render(); window.scrollTo(0, 0); toast('راجِع الاقتراح ثم افتح التصويت');
 }
 
 /* ----- «ايش بكرة؟» — four wheels per member, Wansa mixes them once enough have spun ----- */
@@ -2998,18 +2998,18 @@ function moodCard() {
     foot = `<div class="mprog"><span style="width:${pct}%"></span></div>
       <div class="mmeta"><small>${ready ? `اكتمل العدد: ${n(st.done)} مشاركين 🎉` : `${n(st.done)} من ${n(st.min)} مشاركين على الأقل`}</small>${faces(st.who || [])}</div>`;
     if (ready) {
-      if (S.moodAi === 'loading') foot += `<div class="aithink"><span class="dots"><i></i><i></i><i></i></span> ونسة تخلط العجلات…</div>`;
+      if (S.moodAi === 'loading') foot += `<div class="aithink"><span class="dots"><i></i><i></i><i></i></span> نخلط العجلات…</div>`;
       else if (p) {
         const pt = PTYPES[p.ptype];
-        foot += `<div class="aiplan mplan"><small>🤖 اقتراح ونسة لبكرة</small><b>${esc(p.title)}</b><p>${esc(p.idea)}</p>
+        foot += `<div class="aiplan mplan"><small>اقتراح لبكرة</small><b>${esc(p.title)}</b><p>${esc(p.idea)}</p>
           <div class="aitags"><span class="aitag">${pt ? pt[1] : '📍'} ${esc(p.place)}</span><span class="aitag">🕐 ${esc(p.time_label)} · ${esc(p.time)}</span>${p.budget ? `<span class="aitag">💰 ${esc(p.budget)}</span>` : ''}</div>
           ${p.why ? `<p class="mwhy">🎡 ${esc(p.why)}</p>` : ''}${p.alt ? `<p class="mwhy">أو: ${esc(p.alt)}</p>` : ''}</div>
           ${can('create_round') ? `<div class="row" style="margin-top:10px"><button type="button" class="btn primary" style="flex:1" data-act="mood-use">حوّلها لطلعة وصوّتوا</button><button type="button" class="btn" data-act="mood-again">اقتراح آخر</button></div>` : ''}`;
-      } else foot += `<button type="button" class="btn primary block" style="margin-top:10px" data-act="mood-ai">🤖 ونسة: وش نسوي بكرة؟</button>`;
+      } else foot += `<button type="button" class="btn primary block" style="margin-top:10px" data-act="mood-ai">وش نسوي بكرة؟</button>`;
     }
   }
   return `<section class="moodcard"><div class="boardhead"><h2>ايش بكرة؟ 🎡</h2></div>
-    <p class="muted" style="margin:-6px 0 10px;font-size:.84rem">لِف العجلات الأربع واختر مزاجك لبكرة، وحين يكتمل العدد تخلط ونسة اختيارات الجميع وتقترح وش نسوي.</p>
+    <p class="muted" style="margin:-6px 0 10px;font-size:.84rem">لِف العجلات الأربع واختر مزاجك لبكرة، وحين يكتمل العدد نخلط اختيارات الجميع ونقترح وش نسوي.</p>
     <div class="mgrid">${btns}</div>${foot}</section>`;
 }
 /* curved wheel picker: the member turns it with a finger (or mouse wheel) and picks */
@@ -3100,7 +3100,7 @@ function moodUse() {
 }
 function moodMinPanel() {
   const st = moodData(), v = st ? st.min : 3;
-  return `<div class="panel"><h3>ايش بكرة؟ 🎡</h3><p class="muted" style="font-size:.84rem;margin:4px 0 10px">أقل عدد مشاركين يلفّون العجلات قبل أن تقترح ونسة (حسب اتفاق المجموعة).</p>
+  return `<div class="panel"><h3>ايش بكرة؟ 🎡</h3><p class="muted" style="font-size:.84rem;margin:4px 0 10px">أقل عدد مشاركين يلفّون العجلات قبل ظهور الاقتراح (حسب اتفاق المجموعة).</p>
     <select id="moodMin" aria-label="الحد الأدنى">${Array.from({ length: 14 }, (_, i) => i + 2).map(x => `<option value="${x}" ${x === v ? 'selected' : ''}>${n(x)} مشاركين</option>`).join('')}</select></div>`;
 }
 
@@ -3316,7 +3316,7 @@ function orbitItemsRaw(d) {
   // what tomorrow?
   { const st = moodData(), mine = st ? Object.keys(st.mine || {}).length : 0;
     its.push({ ic: 'wheel', n: 'ايش بكرة؟', st: !st ? '…' : mine < 4 ? 'دورك' : st.done >= st.min ? 'اكتمل العدد' : 'اخترت ✓', dot: !!st && mine < 4,
-      t: st && st.plan ? st.plan.title : 'ايش بكرة؟', m: st ? (st.plan ? st.plan.idea : `اختار ${n(st.done)} من ${n(st.min)} مزاجهم لبكرة`) : 'لفّوا العجلات الأربع ونسة تخلط اختياراتكم',
+      t: st && st.plan ? st.plan.title : 'ايش بكرة؟', m: st ? (st.plan ? st.plan.idea : `اختار ${n(st.done)} من ${n(st.min)} مزاجهم لبكرة`) : 'لفّوا العجلات الأربع ونخلط اختياراتكم',
       who: st ? st.done : 0, b: [[mine < 4 ? 'اختر مزاجك' : 'التفاصيل', 'data-act="to-mood"', 1]] });
   }
   return its;
@@ -3482,7 +3482,7 @@ function initRail() {
 function moodModal() {
   const cur = S.dayMood;
   return `<div class="scrim" data-act="close-modal"><div class="sheet"><h3>مزاجك اليوم</h3>
-    <p class="muted" style="font-size:.84rem;margin:4px 0 12px">يظهر لأفراد مجموعاتك اليوم فقط، وونسة 🤖 يراعيه في اقتراحاته.</p>
+    <p class="muted" style="font-size:.84rem;margin:4px 0 12px">يظهر لأفراد مجموعاتك اليوم فقط.</p>
     <div class="moodgrid">${Object.entries(MOODS).map(([k, [l, e, s]]) => `<button type="button" class="moodopt" aria-pressed="${cur === k}" data-act="mymood-set" data-m="${k}"><span class="moodfig">${presetOf(S.me && S.me.avatar) ? ddSvg(presetOf(S.me.avatar).dd, 'full', null, k) : noCharSvg((S.me && S.me.name) || '', 'full', k)}</span><b class="moodlab">${ico(MOOD_IC[k])}${l}</b><small>${esc(s)}</small></button>`).join('')}</div>
     ${cur ? '<button type="button" class="btn block" style="margin-top:10px" data-act="mymood-set" data-m="">عادي · امسح مزاجي</button>' : ''}
     <button type="button" class="btn block" style="margin-top:8px" data-act="close-modal">إغلاق</button></div></div>`;
@@ -3749,13 +3749,13 @@ function freeModal() {
     rows.push(`<div class="frrow${isOff(d) ? ' off' : ''}"><span class="frday"><b>${esc(dayName(o))}</b><small>${n(d.getDate())}/${n(d.getMonth() + 1)}${isOff(d) ? ' · عطلة' : ''}${away ? ' · مو موجود' : ''}</small></span>
       ${[['day', 'النهار'], ['eve', 'العصر'], ['night', 'الليل']].map(([p, l]) => `<button type="button" class="frchip" aria-pressed="${ps.includes(p)}" data-act="free-set" data-k="${k}" data-p="${p}">${l}</button>`).join('')}</div>`); }
   return `<div class="scrim" data-act="close-modal"><div class="sheet"><h3>متى فاضي؟</h3>
-    <p class="muted" style="font-size:.84rem;margin:4px 0 10px">علّم الأوقات التي تناسبك. تظهر لمجموعاتك على شريط الأيام، وونسة 🤖 يختار المواعيد التي يكون فيها أكثركم فاضين.</p>
+    <p class="muted" style="font-size:.84rem;margin:4px 0 10px">علّم الأوقات التي تناسبك، فتظهر لمجموعاتك على شريط الأيام.</p>
     <div class="frlist">${rows.join('')}</div><button type="button" class="btn block" style="margin-top:12px" data-act="close-modal">تم</button></div></div>`;
 }
 function awayModal() {
   const st = S.mySt || {}, t = todayKey(), t2 = dkey(dayAt(2)), travel = (S.modal && S.modal.kind) === 'travel';
   return `<div class="scrim" data-act="close-modal"><div class="sheet"><h3 class="moodlab">${ico(travel ? 'plane' : 'suitcase')}${travel ? 'مسافر' : 'مو موجود'}</h3>
-    <p class="muted" style="font-size:.84rem;margin:4px 0 12px">${travel ? 'تظهر شخصيتك بحقيبة سفر، ويعرف أفراد مجموعاتك أنك مسافر، وونسة 🤖 لا يقترح مواعيد في هذه الأيام.' : 'مشغول في هذه الأيام؟ يعرف أفراد مجموعاتك، وونسة 🤖 لا يقترح مواعيد فيها.'}</p>
+    <p class="muted" style="font-size:.84rem;margin:4px 0 12px">${travel ? 'تظهر شخصيتك بحقيبة سفر، ويعرف أفراد مجموعاتك أنك مسافر.' : 'مشغول في هذه الأيام؟ يعرف أفراد مجموعاتك.'}</p>
     <form data-form="away"><input type="hidden" name="kind" value="${travel ? 'travel' : 'busy'}"><div class="row"><span style="flex:1"><label for="awF">من</label><input id="awF" name="from" type="date" min="${t}" value="${esc(st.away_from || t)}" required></span>
     <span style="flex:1"><label for="awT">إلى</label><input id="awT" name="to" type="date" min="${t}" value="${esc(st.away_to || t2)}" required></span></div>
     <button class="btn primary block" style="margin-top:14px">حفظ</button></form>
@@ -4009,7 +4009,7 @@ function payCard(o) {
   let sug = '';
   if (p.complete) {
     const sp = o.places.find(x => x.id === p.suggest);
-    sug = sp ? `<div class="paysug">${ico('target')}<div style="flex:1"><small>اقتراح ونسة · ضمن الميزانية ومفضّل من الأكثر</small><b>${esc(sp.name)}</b><small>${money(priceOf(o, sp.id), cur)} للشخص تقريباً · ${n(sp.votes)} صوت</small></div>${o.phase === 'voting' && S.odraft.place !== sp.id ? `<button type="button" class="btn small primary" data-act="opick-place" data-id="${sp.id}">اختره</button>` : ''}</div>`
+    sug = sp ? `<div class="paysug">${ico('target')}<div style="flex:1"><small>اقتراح · ضمن الميزانية ومفضّل من الأكثر</small><b>${esc(sp.name)}</b><small>${money(priceOf(o, sp.id), cur)} للشخص تقريباً · ${n(sp.votes)} صوت</small></div>${o.phase === 'voting' && S.odraft.place !== sp.id ? `<button type="button" class="btn small primary" data-act="opick-place" data-id="${sp.id}">اختره</button>` : ''}</div>`
       : `<div class="paysug none">${ico('question')}<div><b>لا يوجد مطعم ضمن الميزانية</b><small>أضيفوا مطعماً بسعر أقل من ${p.budget != null ? money(p.budget, cur) : 'الميزانية'} للشخص.</small></div></div>`;
   }
   return `<h2>نظام الدفع 💳</h2><div class="panel paycard"><div class="paymode">${ico(mic)}<div style="flex:1"><b>النظام ${ml}</b><small>${md}</small></div>
@@ -4048,7 +4048,7 @@ function newOutingView() {
   const srcItems = src ? src.items.map(i => i.title) : null;
   const presets = [...new Set([...PRESET_ITEMS.desert, ...PRESET_ITEMS.sea, ...(srcItems || [])])];
   return `${backTo(kind)}
-    <h1 class="roundtitle">${k.ic} ${src ? (src.noShift ? 'اقتراح ونسة 🤖' : 'تكرار: ' + esc(src.title)) : rest ? 'عزومة مطعم جديدة' : quiz ? 'ليلة كويز جديدة' : k.name + ' جديدة'}</h1>
+    <h1 class="roundtitle">${k.ic} ${src ? (src.noShift ? 'اقتراح جاهز' : 'تكرار: ' + esc(src.title)) : rest ? 'عزومة مطعم جديدة' : quiz ? 'ليلة كويز جديدة' : k.name + ' جديدة'}</h1>
     <form class="panel" data-form="create-outing" style="margin-top:12px">
       <label for="ofT">العنوان</label><input id="ofT" name="title" maxlength="60" required value="${esc(src ? src.title : S.newTitle || (rest ? 'عشاء المطعم' : quiz ? 'ليلة كويز' : k.name + ' الويكند'))}">
       <label for="ofN">${quiz ? 'الشروط (اختياري)' : 'ملاحظة (اختياري)'}</label><input id="ofN" name="note" maxlength="300" value="${esc(src && src.note || '')}" placeholder="${quiz ? 'مثال: فرق من شخصين، والخاسر يعزم الفائز' : rest ? 'مثال: نلبس رسمي، والحجز لـ ٨ أشخاص' : 'مثال: نجتمع عند بيت أبو أحمد الساعة ٣'}">
