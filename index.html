@@ -3662,8 +3662,9 @@ function railEvents() {
   const ev = ((S.xov && S.xov.events) || []).filter(e => S.allMode || e.g === S.gid).map(e => ({ ...e, off: dayOff(e.at) }));
   return ev.filter(e => e.off >= RAIL_PAST && e.off <= RAIL_FUT);
 }
+const RAIL_ON = false;   // the days arc is switched off for now
 function railHtml() {
-  if (S.newPage) return '';
+  if (S.newPage || !RAIL_ON) return '';
   const evs = railEvents(), need = new Set(((S.xov && S.xov.todo) || []).map(x => x.id)), sel = S.railDay ?? 0;
   let t = '';
   for (let o = RAIL_PAST; o <= RAIL_FUT; o++) { const es = evs.filter(e => e.off === o), k = dkey(dayAt(o));
