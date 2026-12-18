@@ -1359,6 +1359,7 @@ img.poster,.mv img{filter:none}
 .bpo.on{border-color:#121212;box-shadow:2px 3px 0 #121212}
 .bpo .bph{width:54px;height:54px;display:block}.bpo .bph svg{width:100%;height:100%}
 .bpo small{font-size:.64rem;font-weight:800;text-align:center;line-height:1.2}
+.bpsq{display:flex;gap:4px;margin-top:3px}.bpsq button{width:16px;height:16px;border-radius:4px;border:2px solid #121212;padding:0;cursor:pointer}.bpsq button.on{outline:2px solid #121212;outline-offset:2px}
 .bpo i{width:30px;height:30px;border-radius:50%;border:2px solid #121212;display:block}
 .ppnew{margin-top:10px}
 /* the bubbles around the character */
@@ -1650,11 +1651,11 @@ const BP = {
   hair: { n: 'الشعر', m: ['أصلع', 'أفرو', 'قصير', 'نابت', 'للكتفين', 'شماغ'], w: ['طويل', 'للكتفين', 'أفرو', 'قصير'] },
   beard: { n: 'اللحية', o: ['بدون', 'كثيفة', 'سكسوكة', 'خفيفة', 'شنب'] },
   glass: { n: 'النظارة', o: ['بدون', 'نظارة نظر', 'شمسية'] },
-  wear: { n: 'اللبس', m: ['تيشيرت أحمر', 'تيشيرت أزرق', 'تيشيرت أخضر', 'ثوب أبيض', 'ثوب بني'], w: ['فستان أحمر', 'فستان أزرق', 'فستان أخضر', 'مخطط أحمر', 'مخطط أزرق', 'مخطط أخضر', 'عباية وطرحة'] }
+  wear: { n: 'اللبس', m: ['تيشيرت أحمر', 'تيشيرت أزرق', 'تيشيرت أخضر', 'ثوب أبيض', 'ثوب بني'], w: ['فستان أحمر', 'فستان أزرق', 'فستان أخضر', 'عباية وطرحة'] }
 };
 const BP_KEYS = ['g', 'skin', 'body', 'hair', 'beard', 'glass', 'wear'];
 const bpList = (k, o) => BP[k].o || (o.g ? BP[k].w : BP[k].m);
-const bpTabs = o => ['wear', 'hair', 'beard', 'glass', 'body', 'skin'].filter(k => !(o.g && k === 'beard') && !(o.g && o.wear === 6 && k === 'hair') && !(!o.g && o.wear < 3 && false));
+const bpTabs = o => ['wear', 'hair', 'beard', 'glass', 'body', 'skin'].filter(k => !(o.g && k === 'beard') && !(o.g && o.wear === 3 && k === 'hair') && !(!o.g && o.wear < 3 && false));
 function bpFix(o) {
   o.g = o.g ? 1 : 0;
   ['skin', 'body', 'hair', 'beard', 'glass', 'wear'].forEach(k => { const n = bpList(k, o).length; o[k] = Math.max(0, Math.min(n - 1, o[k] | 0)); });
@@ -1667,55 +1668,58 @@ const bpOf = a => { const d = String(a).slice(2).split('').map(Number), o = {}; 
 const bpCode = o => 'd:' + BP_KEYS.map(k => o[k] || 0).join('');
 function bpParts(o) {
   const sk = BP.skin.o[o.skin], hair = '#2a211c', dk = '#121212', w = [0.6, 0.8, 1][o.body], X = v => (v * w).toFixed(1);
-  let back = '', top = '', beard = '', eyes = '', body = '';
-  const face = `<ellipse cx="0" cy="-62" rx="14.5" ry="16.5" fill="${sk}"/>`;
-  const curls = (pts, r) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${hair}"/>`).join('');
-  const shortTop = `<path d="M-15 -67 C-17 -84 17 -84 15 -67 C12 -73 5 -75.5 0 -75 C-5 -75.5 -12 -73 -15 -67 Z" fill="${hair}"/>`;
-  const longBack = y => `<path d="M-17 -66 C-19 -88 19 -88 17 -66 L19 ${y} C12 ${y + 3} 8 ${y + 2} 6 ${y - 2} L-6 ${y - 2} C-8 ${y + 2} -12 ${y + 3} -19 ${y} Z" fill="${hair}"/>`;
-  const fringe = `<path d="M-15 -66 C-16 -84 16 -84 15 -66 C10 -75 -4 -77 -15 -66 Z" fill="${hair}"/>`;
-  const afro = curls([[-16, -64], [-15, -73], [-10, -80], [-3, -83], [4, -83], [11, -80], [16, -73], [17, -64]], 6.2);
-  const abaya = o.g && o.wear === 6, thobe = !o.g && o.wear >= 3;
+  const abaya = o.g && o.wear === 3, thobe = !o.g && o.wear >= 3;
+  // the head is drawn in the base character's space (352 units, turned three-quarters to the left)
+  const FACE = `<path d="M114 130 C100 152 98 192 108 216 C118 240 150 248 174 236 C192 226 200 204 198 176 L192 130 Z" fill="${sk}" stroke-dasharray="330 14 600"/>`;
+  const SKULL = `<ellipse cx="222" cy="180" rx="11" ry="15" fill="${sk}"/><path d="M108 214 C96 180 96 134 112 108 C132 80 182 70 214 92 C240 112 242 160 228 196 C218 222 198 240 174 244 C150 248 118 238 108 214 Z" fill="${sk}" stroke-dasharray="520 14 900"/>`;
+  const longBack = y => `<path d="M122 120 C126 72 172 56 214 74 C246 92 252 138 250 188 L262 ${y} C240 ${y + 12} 206 ${y + 12} 186 ${y + 4} L180 204 Z" fill="${hair}"/>`;
+  const frontLong = y => `<path d="M94 138 C98 104 126 84 160 84 C192 84 212 102 210 130 C200 126 160 124 118 136 C108 166 106 206 116 ${y} L94 ${y + 10} C86 214 86 168 94 138 Z" fill="${hair}"/>`;
+  const afro = [[100, 158], [104, 120], [126, 92], [160, 76], [196, 80], [226, 100], [242, 134], [240, 172], [226, 204]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="27" fill="${hair}"/>`).join('');
+  const shortHair = `<path d="M104 156 C96 108 136 72 184 74 C226 78 246 116 236 164 C232 180 226 190 220 196 C220 172 214 152 204 140 C172 130 138 132 110 146 Z" fill="${hair}"/>`;
+  let back = '', face = SKULL, top = '';
   if (!o.g) {
-    if (o.hair === 0) top = `<path d="M-7 -75 C-4 -77 0 -77 3 -76" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>`;
-    else if (o.hair === 1) top = afro;
-    else if (o.hair === 2) top = shortTop;
-    else if (o.hair === 3) top = `<path d="M-14.6 -64 C-15.5 -82 15.5 -82 14.6 -64 C10 -72 -10 -72 -14.6 -64 Z" fill="${hair}" stroke="none" opacity=".42"/>`;
-    else if (o.hair === 4) { back = longBack(-46); top = fringe; }
-    else { back = `<path d="M-17 -70 C-18 -92 18 -92 17 -70 L23 -40 C17 -37 12 -38 9 -41 L10 -58 L-10 -58 L-9 -41 C-12 -38 -17 -37 -23 -40 Z" fill="url(#ddsh)"/>`;
-      top = `<path d="M-15.5 -70 C-12 -81 12 -81 15.5 -70 C9 -74 -9 -74 -15.5 -70 Z" fill="url(#ddsh)"/><path d="M-14 -78 C-6 -83 6 -83 14 -78" fill="none" stroke-width="4.2"/>`; }
+    if (o.hair === 0) top = `<path d="M142 92 C156 86 172 86 184 90" fill="none" stroke="#fff" stroke-width="7" opacity=".75"/>`;
+    else if (o.hair === 1) back = afro;
+    else if (o.hair === 2) top = shortHair;
+    else if (o.hair === 3) top = shortHair.replace(`fill="${hair}"`, `fill="${hair}" stroke="none" opacity=".4"`);
+    else if (o.hair === 4) { back = longBack(250); face = FACE; top = frontLong(222); }
+    else { back = `<path d="M122 120 C126 72 172 56 214 74 C246 92 252 138 250 188 L270 292 C246 304 210 304 186 294 L180 204 Z" fill="url(#ddsh)" stroke-dasharray="480 16 900"/><path d="M226 210 L236 286" fill="none"/>`; face = FACE;
+      top = `<path d="M94 138 C98 112 122 96 150 78 C174 92 210 104 210 130 C200 128 160 126 118 136 C108 166 106 206 116 244 L94 254 C86 214 86 168 94 138 Z" fill="url(#ddsh)"/><path d="M104 112 C132 96 184 92 214 106" fill="none" stroke-width="12"/><path d="M110 98 C138 84 182 82 208 92" fill="none" stroke-width="10"/>`; }
   } else if (abaya) {
-    const t = '#2b2b30';
-    back = `<path d="M-18 -66 C-19 -92 19 -92 18 -66 L22 -40 C10 -34 -10 -34 -22 -40 Z" fill="${t}"/>`;
-    top = `<path d="M-15 -66 C-14 -81 14 -81 15 -66 C10 -76 -10 -76 -15 -66 Z" fill="${t}"/>`;
+    const t = '#1d1d22'; face = FACE;
+    back = `<path d="M122 120 C126 72 172 56 214 74 C246 92 252 138 250 188 L262 286 C240 298 206 298 186 290 L180 204 Z" fill="${t}"/>`;
+    top = `<path d="M94 138 C98 104 126 84 160 84 C192 84 212 102 210 130 C200 126 160 124 118 136 C108 166 106 206 116 244 L94 254 C86 214 86 168 94 138 Z" fill="${t}"/><path d="M112 236 C132 254 168 254 194 236 L198 276 L116 274 Z" fill="${t}"/>`;
   } else {
-    if (o.hair === 0) { back = longBack(-34); top = fringe; }
-    else if (o.hair === 1) { back = longBack(-46); top = fringe; }
-    else if (o.hair === 2) top = afro;
-    else { back = `<path d="M-17 -64 C-19 -88 19 -88 17 -64 L17 -54 C14 -52 12 -54 12 -57 L-12 -57 C-12 -54 -14 -52 -17 -54 Z" fill="${hair}"/>`; top = fringe; }
+    face = FACE;
+    if (o.hair === 0) { back = longBack(286); top = frontLong(244); }
+    else if (o.hair === 1) { back = longBack(240); top = frontLong(214); }
+    else if (o.hair === 2) { back = afro; face = SKULL; }
+    else { back = longBack(196); top = frontLong(190); }
   }
   // beard
-  if (o.beard === 1) beard = `<path d="M-14 -62 C-15 -40 15 -40 14 -62 C10 -54 4 -55 0 -55 C-4 -55 -10 -54 -14 -62 Z" fill="${hair}"/>`;
-  else if (o.beard === 2) beard = `<path d="M-6.5 -55.5 C-3 -58.5 3 -58.5 6.5 -55.5 C3 -56.5 -3 -56.5 -6.5 -55.5 Z M-4.5 -51 C-4 -45 4 -45 4.5 -51 C2 -49.5 -2 -49.5 -4.5 -51 Z" fill="${hair}"/>`;
-  else if (o.beard === 3) beard = [[-11, -57], [-9, -53], [-6, -50], [-2.5, -48.5], [2.5, -48.5], [6, -50], [9, -53], [11, -57], [-4, -53], [0, -51.5], [4, -53], [-3, -56], [3, -56]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".75" fill="${dk}" stroke="none"/>`).join('');
-  else if (o.beard === 4) beard = `<path d="M-6.5 -55.5 C-3 -58.5 3 -58.5 6.5 -55.5 C3 -56.5 -3 -56.5 -6.5 -55.5 Z" fill="${hair}"/>`;
+  let beard = '';
+  if (o.beard === 1) beard = `<path d="M108 196 C108 240 138 262 166 257 C190 252 202 228 200 196 C188 212 172 218 154 218 C134 218 118 210 108 196 Z" fill="${hair}"/>`;
+  else if (o.beard === 2) beard = `<path d="M134 214 C146 204 168 204 180 214 C168 211 146 211 134 214 Z" fill="${hair}"/><path d="M144 232 C146 250 168 252 172 232 C164 236 152 236 144 232 Z" fill="${hair}"/>`;
+  else if (o.beard === 3) beard = [[114, 204], [118, 218], [126, 230], [138, 238], [152, 242], [166, 240], [180, 234], [190, 222], [194, 208], [132, 222], [146, 228], [162, 228], [176, 222], [140, 212], [172, 212]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="${dk}" stroke="none"/>`).join('');
+  else if (o.beard === 4) beard = `<path d="M132 214 C146 202 168 202 182 214 C168 210 146 210 132 214 Z" fill="${hair}"/>`;
   // eyes and glasses
-  eyes = `<ellipse cx="-5" cy="-63" rx="1.9" ry="2.5" fill="${dk}" stroke="none"/><ellipse cx="5" cy="-63" rx="1.9" ry="2.5" fill="${dk}" stroke="none"/>`;
-  if (o.g) eyes += `<path d="M-7.5 -66.5 L-8.5 -68 M-5 -66.5 L-5 -68.5 M7.5 -66.5 L8.5 -68 M5 -66.5 L5 -68.5" stroke-width="1.4"/>`;
-  if (o.glass === 1) eyes += `<circle cx="-5.5" cy="-63" r="4.6" fill="none" stroke-width="2"/><circle cx="5.5" cy="-63" r="4.6" fill="none" stroke-width="2"/><path d="M-1 -63.5 L1 -63.5" stroke-width="2"/>`;
-  else if (o.glass === 2) eyes = `<path d="M-10.5 -66 L-1.5 -66 L-2 -61 C-3 -59 -9 -59 -10 -61 Z M1.5 -66 L10.5 -66 L10 -61 C9 -59 3 -59 2 -61 Z" fill="${dk}" stroke-width="1.6"/><path d="M-1.5 -65 L1.5 -65" stroke-width="1.6"/>`;
+  let eyes = `<g transform="translate(138,180)"><circle class="eye" r="6.5" fill="${dk}"/></g><g transform="translate(166,180)"><circle class="eye" r="6.5" fill="${dk}"/></g>`;
+  if (o.g) eyes += `<path d="M131 168 L127 160 M139 166 L139 157 M163 166 L163 157 M171 168 L175 160" stroke-width="5"/>`;
+  if (o.glass === 1) eyes += `<circle cx="136" cy="181" r="15" fill="none" stroke-width="6.5"/><circle cx="170" cy="181" r="15" fill="none" stroke-width="6.5"/><path d="M151 179 L155 179 M185 178 L204 172" stroke-width="6.5"/>`;
+  else if (o.glass === 2) eyes = `<path d="M118 168 L152 168 L150 186 C147 196 124 196 121 186 Z M156 168 L190 168 L187 186 C184 196 161 196 158 186 Z" fill="${dk}" stroke-width="5.5"/><path d="M190 170 L206 166" stroke-width="6"/>`;
+  const mouth = `<ellipse class="mo" cx="156" cy="226" rx="${o.beard === 1 ? 9 : 0}" ry="${o.beard === 1 ? 1 : 0}" fill="#E5736B"/>`;
   // body
   const torso = (f, flare = 22) => `<path d="M-${X(16)} -40 C-${X(flare)} -30 -${X(flare + 2)} -12 -${X(flare)} -2 L${X(flare)} -2 C${X(flare + 2)} -12 ${X(flare)} -30 ${X(16)} -40 Z" fill="${f}" stroke-dasharray="70 6 200"/>`;
+  let body;
   if (!o.g && !thobe) body = torso('#46679a') + `<path d="M0 -13 L0 -2" fill="none" stroke-width="2"/>`
-    + `<path d="M-${X(16)} -40 C-${X(21)} -33 -${X(22.3)} -27 -${X(22.8)} -20 L${X(22.8)} -20 C${X(22.3)} -27 ${X(21)} -33 ${X(16)} -40 Z" fill="${BP_COL[o.wear]}"/><path d="M-6 -40 C-4 -34 4 -34 6 -40" fill="none"/>`;
+    + `<path d="M-${X(16)} -40 C-${X(21)} -33 -${X(22.3)} -27 -${X(22.8)} -20 L${X(22.8)} -20 C${X(22.3)} -27 ${X(21)} -33 ${X(16)} -40 Z" fill="${BP_COL[o.wear]}"/>`;
   else if (thobe) body = torso(o.wear === 3 ? '#fff' : '#8a5a3a') + '<path d="M0 -36 L0 -22" fill="none"/>';
-  else if (abaya) body = torso('#2b2b30', 24);
-  else { const c = BP_COL[o.wear % 3]; body = torso(c, 24) + '<path d="M-6 -40 C-4 -35 4 -35 6 -40" fill="none" stroke-width="2"/>';
-    if (o.wear >= 3) body += [-33, -26, -19, -12, -6].map(y => { const hw = (w * (17 + (y + 40) / 38 * 9) - 2.5).toFixed(1); return `<path d="M-${hw} ${y} L${hw} ${y}" stroke="#fff" stroke-width="2.6"/>`; }).join(''); }
-  const hx = (4 + 22 * w).toFixed(1);
+  else if (abaya) body = torso('#1d1d22', 24);
+  else body = torso(BP_COL[o.wear], 24);
+  const hx = (4 + 22 * w).toFixed(1), fx = (8 * Math.max(w, .7)).toFixed(1), frx = (7 * Math.max(w, .7)).toFixed(1);
   const hands = `<g class="hand hl"><circle cx="-${hx}" cy="-18" r="5" fill="${sk}"/></g><g class="hand hr"><circle cx="${hx}" cy="-18" r="5" fill="${sk}"/></g>`;
-  const fx = (8 * Math.max(w, .7)).toFixed(1), frx = (7 * Math.max(w, .7)).toFixed(1);
   const feet = `<g><ellipse cx="-${fx}" cy="-1" rx="${frx}" ry="3.2" fill="#121212"/><ellipse cx="${fx}" cy="-1" rx="${frx}" ry="3.2" fill="#121212"/></g>`;
-  return { head: `<g class="hd"><g transform="translate(0,-40) scale(1.4) translate(0,45.5)" stroke-width="2">${back}${face}${beard}${eyes}${top}</g></g>`, body: `<g>${body}</g>`, hands, feet };
+  return { head: `<g class="hd" transform="translate(0,-62) scale(.3) translate(-176,-176)" stroke-width="9.3">${back}${face}${beard}${eyes}${mouth}${top}</g>`, body: `<g>${body}</g>`, hands, feet };
 }
 // one character drawing for everything: avatars (head), the GO scene and the picker (full)
 function ddSvg(kind, mode = 'full', solid, mood) {
@@ -1762,11 +1766,14 @@ function builderModal(m) {
   const opt = (v, i) => { if (!o.g && tab === 'hair' && i === 5 && o.wear < 3) return '';
     const x = bpFix({ ...o, [tab]: i });
     return `<button type="button" class="bpo${o[tab] === i ? ' on' : ''}" data-act="bp-set" data-k="${tab}" data-i="${i}" aria-label="${esc(sw ? BP.skin.n + ' ' + (i + 1) : v)}">${sw ? `<i style="background:${v}"></i>` : `<span class="bph">${ddSvg(bpCode(x), tab === 'wear' || tab === 'body' ? 'full' : 'head')}</span><small>${esc(v)}</small>`}</button>`; };
+  const grp = (name, vals) => { const cur = vals.includes(o.wear) ? o.wear : vals[0], x = bpFix({ ...o, wear: cur });
+    return `<div class="bpo${vals.includes(o.wear) ? ' on' : ''}" role="button" data-act="bp-set" data-k="wear" data-i="${cur}"><span class="bph">${ddSvg(bpCode(x), 'full')}</span><small>${name}</small><span class="bpsq">${vals.map((v, j) => `<button type="button" class="${o.wear === v ? 'on' : ''}" style="background:${BP_COL[j]}" data-act="bp-set" data-k="wear" data-i="${v}" aria-label="${name} ${j + 1}"></button>`).join('')}</span></div>`; };
+  const wearOpts = tab !== 'wear' ? '' : (o.g ? grp('فستان', [0, 1, 2]) + opt('عباية وطرحة', 3) : grp('تيشيرت وجينز', [0, 1, 2]) + opt('ثوب أبيض', 3) + opt('ثوب بني', 4));
   return `<div class="scrim" data-act="close-modal"><div class="sheet bpsheet"><h3>صمّم شخصيتك</h3>
     <div class="bpfig">${ddSvg(bpCode(o), 'full')}</div>
     <div class="bpg">${['رجل', 'امرأة'].map((t, i) => `<button type="button" class="${o.g === i ? 'on' : ''}" data-act="bp-g" data-i="${i}">${t}</button>`).join('')}</div>
     <div class="bptabs">${tabs.map(k => `<button type="button" class="${k === tab ? 'on' : ''}" data-act="bp-tab" data-k="${k}">${BP[k].n}</button>`).join('')}</div>
-    <div class="bpopts${sw ? ' sw' : ''}">${list.map(opt).join('')}</div>
+    <div class="bpopts${sw ? ' sw' : ''}">${wearOpts || list.map(opt).join('')}</div>
     <div class="row" style="margin-top:12px"><button type="button" class="btn" data-act="bp-rand">🎲 عشوائي</button><button type="button" class="btn primary" style="flex:1" data-act="bp-save">اعتمد شخصيتي</button></div>
     <button type="button" class="btn block" style="margin-top:8px" data-act="close-modal">إغلاق</button></div></div>`;
 }
@@ -5729,7 +5736,7 @@ const acts = {
   'rail-today': () => { S.railDay = null; render(); },
   'day-new': () => { S.goPop = 'new'; S.popIn = true; renderSoft(); S.popIn = false; },
   'bp-open': () => { const a = S.me && S.me.avatar; S.modal = { type: 'builder', tab: 'wear', o: isBuilt(a) ? bpOf(a) : bpFix({ g: 0, skin: 1, body: 1, hair: 5, beard: 1, glass: 0, wear: 3 }) }; render(); },
-  'bp-g': t => { const o = S.modal.o; if (o.g === +t.dataset.i) return; o.g = +t.dataset.i; o.wear = o.g ? 6 : 3; o.hair = o.g ? 0 : 5; bpFix(o); render(); },
+  'bp-g': t => { const o = S.modal.o; if (o.g === +t.dataset.i) return; o.g = +t.dataset.i; o.wear = 3; o.hair = o.g ? 0 : 5; bpFix(o); render(); },
   'bp-tab': t => { S.modal.tab = t.dataset.k; render(); },
   'bp-set': t => { const o = S.modal.o; o[t.dataset.k] = +t.dataset.i; if (!o.g && t.dataset.k === 'wear' && o.wear >= 3 && o.hair === 2) o.hair = 5; bpFix(o); render(); },
   'bp-rand': () => { const o = S.modal.o; ['skin', 'body', 'hair', 'beard', 'glass', 'wear'].forEach(k => o[k] = Math.floor(Math.random() * bpList(k, o).length)); bpFix(o); render(); },
