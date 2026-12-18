@@ -452,6 +452,11 @@ input::placeholder,textarea::placeholder{color:#a9a8b1}
 .avbtn{border:0;width:50px;height:50px;background:#fff;box-shadow:var(--shadow);border-radius:50%}
 .avbtn .av{width:40px;height:40px;font-size:22px}
 .status{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+/* fixed slots in the header: nothing moves when the name, group or status line changes */
+.top .hello h1.hname{font-size:1rem;line-height:22px;height:22px;margin:0;white-space:nowrap;overflow:hidden}
+.top .hello .gbrand{height:26px;align-items:center}
+.top .hello .status{height:20px;line-height:20px;white-space:nowrap;overflow:hidden;font-size:.8rem}
+.top{min-height:calc(96px + env(safe-area-inset-top));box-sizing:border-box}
 
 /* bottom tab bar */
 .nav.tabbar{position:fixed;inset-inline:0;bottom:0;z-index:16;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;
@@ -2974,10 +2979,10 @@ function header() {
   const d = S.data, g = d.group, admin = canManage() || d.member.is_admin;
   const first = (d.member.name || '').trim().split(/\s+/)[0];
   return `<header class="top" style="display:flex;align-items:center;gap:10px">
-    <div class="hello"><h1>أهلاً ${esc(first)} 👋</h1>
+    <div class="hello"><h1 class="hname">${esc(first)}</h1>
       <button class="gbrand" data-act="${((S.xov && S.xov.groups) || (S.me && S.me.groups) || []).length > 1 ? 'gos-groups' : 'groups'}" aria-label="تبديل المجموعة"><span class="brand">${esc(S.allMode ? 'كل المجموعات' : S.newPage ? 'مجموعة جديدة' : g.name)}</span>${S.allMode || S.newPage ? '' : `<span class="kind">${KIND[g.kind][0]}</span>`}<span class="caret">▾</span></button>
       ${S.view === 'home' ? `<p class="status">${S.allMode || S.newPage ? '&nbsp;' : esc(statusLine(d))}</p>` : ''}</div>
-    ${admin ? `<button class="iconbtn" data-act="toggle-admin" aria-label="الإدارة" aria-pressed="${S.view === 'admin'}">${ico('gear', 'hdrico')}</button>` : ''}
+    <button class="iconbtn" data-act="toggle-admin" aria-label="الإدارة" aria-pressed="${S.view === 'admin'}"${admin ? '' : ' style="visibility:hidden" tabindex="-1"'}>${ico('gear', 'hdrico')}</button>
     <button class="avbtn" data-act="open-profile" aria-label="حسابي">${av(d.member.avatar, d.member.name)}</button></header>
 `;
 }
