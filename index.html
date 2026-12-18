@@ -1329,6 +1329,13 @@ img.poster,.mv img{filter:none}
 .seatform label{display:block;font-size:.7rem;font-weight:800;color:#6b6b74;margin:6px 0 3px}
 .seatform input,.seatform textarea{width:100%;border:2px solid #121212;border-radius:12px;padding:7px 10px;font:inherit;font-size:.82rem;background:#fff;resize:none}
 .seatform .row{display:flex;gap:8px}
+.smapw{position:relative;width:fit-content;max-width:100%;margin:0 auto;cursor:crosshair;line-height:0}
+.smapw img{display:block;max-width:100%;max-height:62cqh;border-radius:12px;border:2px solid #121212}
+.smpin{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.35);pointer-events:none}
+.smpin .av{width:20px!important;height:20px!important;margin:0!important}
+.smpin.mine{box-shadow:0 0 0 2px #F5B700,0 2px 6px rgba(0,0,0,.35)}
+.smapup{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border:2px solid #121212;border-radius:20px;font-size:.82rem;font-weight:900;cursor:pointer;background:#fff}
+.smapup .ico{width:20px;height:20px}
 .ppnew{margin-top:10px}
 /* the bubbles around the character */
 .menuscrim{position:fixed;inset:0;z-index:38;background:color-mix(in srgb,var(--velvet) 55%,transparent);animation:fadein .2s}
@@ -3970,6 +3977,12 @@ document.addEventListener('pointerdown', e => {
   e.stopPropagation(); e.preventDefault();
   if (t.classList.contains('goq')) clipPlay(); else clipStop(t);
 }, true);
+// tapping the seat map puts my pin there
+document.addEventListener('click', e => { const w = e.target.closest && e.target.closest('.smapw'); if (!w || e.target.closest('.smpin')) return;
+  const img = w.querySelector('img'), b = img.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+  if (x < 0 || x > 1 || y < 0 || y > 1) return;
+  if (S.smap && S.smap.pins) { S.smap.pins = S.smap.pins.filter(p => !p.mine).concat([{ x, y, mine: true, n: (S.me || {}).name, a: (S.me || {}).avatar }]); renderSoft(); }
+  guard(async () => { await grpc('seatmap_pin', { p_x: x, p_y: y }); await loadSeatMap(); }); });
 const CLIPS_ON = false;   // the «?» and the scenes are switched off for now
 function clipStart(k) { if (!CLIPS_ON) return ''; const live = CLIP_LIVE && CLIP_LIVE.k === k; return `<div class="goclip" data-k="${k || ''}"></div>${k ? `<button type="button" class="goq${live ? ' hide' : ''}" aria-label="ما هذا؟">?</button>` : ''}`; }
 function clipMount() {
@@ -4408,6 +4421,29 @@ function parseBooking(t) {
   seats = [...new Set(seats.filter(x => x >= 1 && x <= 99))].slice(0, 12);
   return row && seats.length ? { row, seats } : null;
 }
+/* the cinema's own seat map: someone photographs it from the booking page, everyone taps where they sit (the picture stays in the group, nobody else sees it) */
+async function loadSeatMap() {
+  try { const m = await grpc('seatmap_get'); if (m && m.path && !m.url) { const j = await storage('POST', `sign/seatmaps/${m.path}`, JSON.stringify({ expiresIn: 3600 })); m.url = `${SB_URL}/storage/v1${j.signedURL}`; } S.smap = m || false; }
+  catch { S.smap = S.smap || false; }
+  if (S.goPop === 'clap') renderSoft();
+}
+async function uploadSeatMap(file) {
+  if (!/^image\//.test(file.type)) throw fail('bad_file');
+  const blob = await shrink(file, 1400, 0.85); if (blob.size > 3 * 1048576) throw fail('bad_file');
+  const path = `${S.gid}/${S.data.round.id}/${uuid()}.jpg`;
+  await storage('POST', `seatmaps/${path}`, blob, 'image/jpeg');
+  await grpc('seatmap_set', { p_path: path });
+}
+function seatMapCard() {
+  const m = S.smap;
+  const pick = `<label class="smapup"><input type="file" name="smapf" accept="image/*" hidden>${ico('photo')}<span>${m ? 'صورة جديدة' : 'صوّر خريطة المقاعد'}</span></label>`;
+  if (m === undefined) return '<p class="ppm">جارٍ التحميل…</p>';
+  if (!m) return `<p class="ppm" style="margin-bottom:10px">خذ لقطة شاشة لخريطة المقاعد من موقع السينما بعد ما تحجز، وارفعها هنا. بعدها كل واحد يضغط على مكانه فيها.</p>${pick}`;
+  const me = (m.pins || []).find(x => x.mine);
+  return `<div class="smapw" data-smap="1"><img src="${esc(m.url || '')}" alt="خريطة المقاعد" draggable="false">${(m.pins || []).map(x => `<span class="smpin${x.mine ? ' mine' : ''}" style="left:${(x.x * 100).toFixed(2)}%;top:${(x.y * 100).toFixed(2)}%">${av(x.a, x.n)}</span>`).join('')}</div>
+    <p class="ppm" style="margin:8px 0">${me ? 'هذا مكانك. اضغط مكاناً آخر لتغييره.' : 'اضغط على الصورة في مكان مقعدك.'}</p>
+    <div class="ppb">${me ? '<button type="button" data-act="smap-unpin">شِل علامتي</button>' : ''}${pick}</div>`;
+}
 function seatStrip() {
   const L = S.rseats;
   if (!L) return '<p class="ppm">جارٍ التحميل…</p>';
@@ -4457,6 +4493,7 @@ function cinemaPop(d) {
     home ? { k: 'home', t: 'أي بيت؟', h: homeStep(d) } : null,
     { k: 'films', t: voting ? 'التصويت' : 'السهرة', h: main },
     !voting && venueOf(d) !== 'home' ? { k: 'seats', t: 'المقاعد', h: seatStrip() } : null,
+    !voting && venueOf(d) !== 'home' ? { k: 'smap', t: 'خريطة السينما', h: seatMapCard() } : null,
     voting ? { k: 'picks', t: 'ترشيحات المجموعات', h: picksRow() } : null,
     voting ? { k: 'cine', t: 'في السينما الآن', h: discoverSections('cine') } : null,
     voting ? { k: 'stream', t: 'في البيت · على المنصات', h: discoverSections('home') } : null]);
@@ -5605,6 +5642,7 @@ const acts = {
   }),
   'pop-step': t => { const c = [...document.querySelectorAll('.gopop .pcard')].findIndex(x => x.dataset.k === t.dataset.s); if (c >= 0) cardGo(c, true); },
   'pcard-go': t => cardGo(+t.dataset.i, true),
+  'smap-unpin': () => guard(async () => { await grpc('seatmap_pin', { p_x: null, p_y: null }); await loadSeatMap(); }),
   'seat-form': () => { S.seatForm = !S.seatForm; renderSoft(); },
   'seat-pick': t => guard(async () => { await grpc('seat_pick', { p_row: t.dataset.r, p_seat: +t.dataset.s }); await loadSeats(); }),
   'seat-booked': () => guard(async () => { await grpc('seat_booked', { p_booked: true }); await loadSeats(); toast('تمام، مقعدك محجوز ✓'); }),
@@ -5629,7 +5667,7 @@ const acts = {
   'gos-open': () => { S.popCard = null; if (S.orbKey === 'new' && S.data && !S.allMode && !S.newPage) { S.goPop = 'new'; S.popIn = true; renderSoft(); S.popIn = false; return; }
     if (S.orbKey === 'plate' && S.data && !S.allMode && !S.newPage) { loadFoodBox(); S.goPop = 'plate'; S.popIn = true; renderSoft(); S.popIn = false; return; }
     if ((S.orbKey === 'tent' || S.orbKey === 'brain') && S.data && !S.allMode && !S.newPage) { S.goPop = S.orbKey; S.popIn = true; renderSoft(); S.popIn = false; return; }
-    if (S.orbKey === 'clap' && S.data && !S.allMode && !S.newPage) { loadRecs(); if (S.data.round && S.data.round.phase !== 'cancelled') { loadHomeBox(); loadSeats(); } S.popStep = null; S.hostForm = false; S.goPop = 'clap'; S.popIn = true; renderSoft(); S.popIn = false; return; } S.goSheet = S.orbKey; S.goSheetShown = false; render(); requestAnimationFrame(() => requestAnimationFrame(() => { S.goSheetShown = true; const g = $('#gos'); if (g) g.classList.add('open'); })); },
+    if (S.orbKey === 'clap' && S.data && !S.allMode && !S.newPage) { loadRecs(); if (S.data.round && S.data.round.phase !== 'cancelled') { loadHomeBox(); loadSeats(); loadSeatMap(); } S.popStep = null; S.hostForm = false; S.goPop = 'clap'; S.popIn = true; renderSoft(); S.popIn = false; return; } S.goSheet = S.orbKey; S.goSheetShown = false; render(); requestAnimationFrame(() => requestAnimationFrame(() => { S.goSheetShown = true; const g = $('#gos'); if (g) g.classList.add('open'); })); },
   'gos-close': () => { const g = $('#gos'); if (g) g.classList.remove('open'); S.goSheetShown = false; setTimeout(() => { if (!S.goSheetShown) { S.goSheet = null; const b = $('.gosbody'); if (b) b.innerHTML = ''; } }, 320); },
   'gos-groups': () => { S.goSheet = null; S.goSheetShown = false; S.modal = { type: 'gpick' }; render(); },
   'all-mode': () => { S.modal = null; S.newPage = false; S.allMode = true; S.view = 'home'; loadOverview(); render(); window.scrollTo(0, 0); },
@@ -6099,6 +6137,8 @@ document.addEventListener('change', e => {
     readShowtimes(file).then(items => { S.stItems = items; render(); }).catch(e => { S.stItems = null; render(); toast(errText(e.code), true); });
     return;
   }
+  if (i.matches('input[name=smapf]')) { const file = i.files[0]; if (!file) return;
+    guard(async () => { toast('جارٍ رفع الخريطة…'); await uploadSeatMap(file); await loadSeatMap(); toast('رُفعت الخريطة، اضغط مكان مقعدك'); }); return; }
   if (i.matches('input[name=tkf]')) {
     const file = i.files[0]; if (!file) return;
     guard(async () => { toast('جارٍ رفع التذكرة…'); await uploadTicket(i.dataset.owner, file); await reload('رُفعت التذكرة'); });
