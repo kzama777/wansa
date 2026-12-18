@@ -1329,6 +1329,17 @@ img.poster,.mv img{filter:none}
 .seatform label{display:block;font-size:.7rem;font-weight:800;color:#6b6b74;margin:6px 0 3px}
 .seatform input,.seatform textarea{width:100%;border:2px solid #121212;border-radius:12px;padding:7px 10px;font:inherit;font-size:.82rem;background:#fff;resize:none}
 .seatform .row{display:flex;gap:8px}
+.hall{direction:ltr}
+.hscr{height:14px;margin:0 14% 8px;border-top:3px solid #121212;border-radius:50% 50% 0 0/100% 100% 0 0;font-size:.58rem!important;font-weight:800;color:#8b8b94;text-align:center;padding-top:1px}
+.hgrid{display:grid;grid-template-columns:14px 1fr;gap:3px 4px;align-items:center}
+.hrl{font-size:.58rem!important;font-weight:900;color:#8b8b94;text-align:center}
+.hrow{display:grid;gap:2px}
+.hs{position:relative;aspect-ratio:1;min-width:0;padding:0;border-radius:3px 3px 2px 2px;border:1.5px solid #9a9aa4;background:#fff;cursor:pointer}
+.hs.sold{background:#d9d9de;border-color:#d9d9de;cursor:default}
+.hs.held{border-style:dashed;border-color:#121212;background:#FFF4D6}
+.hs.mine,.hs.mem{border-color:#121212}.hs.mine{box-shadow:0 0 0 2px #F5B700}
+.hs .av{position:absolute;inset:-2px;width:auto!important;height:auto!important;border:0;margin:0}
+.slegend .lg.sold{background:#d9d9de;border-color:#d9d9de}
 .smapw{position:relative;width:fit-content;max-width:100%;margin:0 auto;cursor:crosshair;line-height:0}
 .smapw img{display:block;max-width:100%;max-height:62cqh;border-radius:12px;border:2px solid #121212}
 .smpin{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.35);pointer-events:none}
@@ -4433,9 +4444,39 @@ async function uploadSeatMap(file) {
   const path = `${S.gid}/${S.data.round.id}/${uuid()}.jpg`;
   await storage('POST', `seatmaps/${path}`, blob, 'image/jpeg');
   await grpc('seatmap_set', { p_path: path });
+  S.smapReading = true; if (S.goPop === 'clap') renderSoft();
+  try {
+    const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = () => rej(fail('bad_image')); fr.readAsDataURL(blob); });
+    const jwt = await token(), r = await fetch(`${SB_URL}/functions/v1/read_seatmap`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json' }, body: JSON.stringify({ group: S.gid, image: b64, media_type: 'image/jpeg' }) });
+    const lay = await r.json().catch(() => null);
+    if (r.ok && lay && lay.rows) {
+      await grpc('seatmap_layout', { p_layout: lay });
+      const sel = lay.rows.flatMap(x => x.seats.filter(q => q.s === 'selected').map(q => ({ row: x.row, n: q.n })));
+      if (sel.length) { const row = sel[0].row; await grpc('seat_set', { p_row: row, p_seats: sel.filter(q => q.row === row).map(q => q.n), p_booked: true }).catch(() => {}); }
+      return { seats: lay.rows.reduce((a, x) => a + x.seats.length, 0), mine: sel.length };
+    }
+    return null;
+  } finally { S.smapReading = false; }
+}
+function hallGrid(lay) {
+  const L = S.rseats || [], at = (r, k) => L.find(x => x.row === r && x.seat === k);
+  const cols = Math.max(...lay.rows.map(x => Math.max(...x.seats.map(q => q.col)))) + 1;
+  const rows = lay.screen === 'bottom' ? lay.rows.slice().reverse() : lay.rows;
+  const body = rows.map(x => `<b class="hrl">${esc(x.row)}</b><div class="hrow" style="grid-template-columns:repeat(${cols},1fr)">${x.seats.map(q => {
+    const c = at(x.row, q.n), cls = c ? (c.mine ? 'mine' : c.held ? 'held' : 'mem') : q.s === 'taken' ? 'sold' : 'free';
+    return `<button type="button" class="hs ${cls}" style="grid-column:${q.col + 1}" ${cls === 'sold' || cls === 'mem' ? 'disabled' : `data-act="seat-pick" data-r="${esc(x.row)}" data-s="${q.n}"`} aria-label="${esc(x.row + q.n)}${c && c.n ? ' ' + esc(c.n) : ''}">${c && c.n ? av(c.a, c.n) : ''}</button>`; }).join('')}</div>`).join('');
+  const scr = '<div class="hscr">الشاشة</div>';
+  return `<div class="hall">${lay.screen === 'bottom' ? '' : scr}<div class="hgrid">${body}</div>${lay.screen === 'bottom' ? scr : ''}</div>`;
 }
 function seatMapCard() {
   const m = S.smap;
+  if (S.smapReading) return '<p class="ppm">أقرأ المقاعد من الصورة… لحظات</p><div class="ppfilms"><span class="ppph"></span><span class="ppph"></span><span class="ppph"></span></div>';
+  if (m && m.layout && m.layout.rows) {
+    const mine = (S.rseats || []).find(x => x.mine);
+    return `${hallGrid(m.layout)}<div class="slegend"><span><i class="lg mine"></i>مقعدك</span><span><i class="lg held"></i>محجوز لكم</span><span><i class="lg free"></i>فاضي</span><span><i class="lg sold"></i>مباع</span></div>
+      <p class="ppm" style="margin:6px 0">${mine ? `مقعدك ${esc(mine.row)}${n(mine.seat)}. اضغط مقعداً آخر لتغييره.` : 'اضغط على مقعدك.'}</p>
+      <div class="ppb"><label class="smapup"><input type="file" name="smapf" accept="image/*" hidden>${ico('photo')}<span>صورة جديدة</span></label></div>`;
+  }
   const pick = `<label class="smapup"><input type="file" name="smapf" accept="image/*" hidden>${ico('photo')}<span>${m ? 'صورة جديدة' : 'صوّر خريطة المقاعد'}</span></label>`;
   if (m === undefined) return '<p class="ppm">جارٍ التحميل…</p>';
   if (!m) return `<p class="ppm" style="margin-bottom:10px">خذ لقطة شاشة لخريطة المقاعد من موقع السينما بعد ما تحجز، وارفعها هنا. بعدها كل واحد يضغط على مكانه فيها.</p>${pick}`;
@@ -6138,7 +6179,8 @@ document.addEventListener('change', e => {
     return;
   }
   if (i.matches('input[name=smapf]')) { const file = i.files[0]; if (!file) return;
-    guard(async () => { toast('جارٍ رفع الخريطة…'); await uploadSeatMap(file); await loadSeatMap(); toast('رُفعت الخريطة، اضغط مكان مقعدك'); }); return; }
+    guard(async () => { toast('جارٍ رفع الخريطة وقراءتها…'); const got = await uploadSeatMap(file); await Promise.all([loadSeatMap(), loadSeats()]);
+      toast(got ? `قرأت ${n(got.seats)} مقعداً${got.mine ? `، ومقاعدك المحددة ${n(got.mine)}` : ''}. اختاروا أماكنكم` : 'ما قدرت أقرأ المقاعد من الصورة، اضغطوا أماكنكم عليها مباشرة'); }); return; }
   if (i.matches('input[name=tkf]')) {
     const file = i.files[0]; if (!file) return;
     guard(async () => { toast('جارٍ رفع التذكرة…'); await uploadTicket(i.dataset.owner, file); await reload('رُفعت التذكرة'); });
