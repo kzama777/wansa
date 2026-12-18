@@ -1052,6 +1052,15 @@ img.poster,.mv img{filter:none}
 .gosay div{position:absolute;inset:0;transition:opacity .18s,transform .22s}.gosay div.out{opacity:0;transform:translateY(4px)}
 .gosay b{display:block;font-size:1.05rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ivory)}
 .gosay small{display:block;font-size:.8rem;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gosay i{font-style:normal;color:#F06A3E}
+.urg{width:1.25em;height:1.25em;vertical-align:-.3em;margin-inline-end:4px;overflow:visible;display:inline-block}
+.urg .uh,.urg .um{transform-box:view-box;transform-origin:0 0}
+.urg .uh{animation:urgh 5.3s cubic-bezier(.6,-.3,.3,1.4) infinite}
+.urg .um{animation:urgm 3.7s cubic-bezier(.7,0,.2,1.5) infinite}
+.urg>g{transform-box:view-box;transform-origin:0 0;animation:urgw 4.1s ease-in-out infinite}
+@keyframes urgh{0%{transform:rotate(40deg)}14%{transform:rotate(160deg)}20%{transform:rotate(130deg)}38%{transform:rotate(330deg)}46%{transform:rotate(300deg)}62%{transform:rotate(-20deg)}78%{transform:rotate(210deg)}100%{transform:rotate(400deg)}}
+@keyframes urgm{0%{transform:rotate(0)}10%{transform:rotate(250deg)}16%{transform:rotate(200deg)}30%{transform:rotate(540deg)}44%{transform:rotate(470deg)}58%{transform:rotate(90deg)}72%{transform:rotate(620deg)}86%{transform:rotate(580deg)}100%{transform:rotate(720deg)}}
+@keyframes urgw{0%,70%,100%{transform:rotate(-9deg)}74%{transform:rotate(-20deg)}78%{transform:rotate(4deg)}82%{transform:rotate(-16deg)}86%{transform:rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){.urg .uh,.urg .um,.urg>g{animation:none}}
 .gohint{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:.7rem;font-weight:600;color:#b9b9c0;pointer-events:none;transition:opacity .4s}.gohint.gone{opacity:0}
 .goscrim{position:fixed;inset:0;background:rgba(19,19,22,.18);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
 .gosheet{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;max-height:80dvh;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -10px 40px rgba(19,19,22,.12);transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);padding:0 18px calc(env(safe-area-inset-bottom,0px) + 22px);overflow:auto;z-index:41}
@@ -2970,6 +2979,8 @@ function statusLine(d) {
   const ws = nightSlot(d);
   return ws && new Date(ws.starts_at) > Date.now() ? `سهرتكم بعد ${left(ws.starts_at)} 🍿` : 'بانتظار السهرة القادمة';
 }
+/* a small doodle clock with hands that spin at random: shown wherever something needs doing soon */
+const URG = '<svg class="urg" viewBox="-13 -14 26 27" aria-hidden="true"><g stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-9)"><path d="M-8 -9.5 L-5.5 -7 M8 -9.5 L5.5 -7" fill="none"/><circle cx="-7.4" cy="-9.8" r="2.6" fill="#121212"/><circle cx="7.4" cy="-9.8" r="2.6" fill="#121212"/><path d="M-5.5 7.5 L-7.5 10.5 M5.5 7.5 L7.5 10.5" fill="none"/><circle r="8.6" fill="#fff"/><path d="M0 -6.4 L0 -5.2 M6.4 0 L5.2 0 M0 6.4 L0 5.2 M-6.4 0 L-5.2 0" stroke-width="1.4" fill="none"/><g class="uh"><path d="M0 0 L0 -3.6" fill="none"/></g><g class="um"><path d="M0 0 L0 -5.8" fill="none" stroke-width="1.7"/></g><circle r="1.1" fill="#121212" stroke="none"/></g></svg>';
 const VTITLE = { cinema: 'السينما', outings: 'الطلعات', quizzes: 'الكويزات', outing: '', 'outing-new': 'جديد', records: 'الأرشيف', admin: 'الإدارة' };
 function backBar() {
   const t = S.view === 'outing' ? ((S.outing && S.outing.title) || '') : VTITLE[S.view] || '';
@@ -4449,7 +4460,7 @@ function foodPop() {
   const fb = S.fbox || { loading: true }, boss = can('create_round');
   const o = fb.o, voting = o && o.phase === 'voting', wp = o && !voting && o.places.find(p => p.id === o.winner.place_id), ws = o && !voting && o.slots.find(s => s.id === o.winner.slot_id);
   const cur = o ? o.currency : myCur(), nm = k => (PTYPES[k] || ['مطعم'])[0];
-  const st = !o ? '' : voting ? (o.my_vote ? 'صوّتّ ✓' : '● صوّت الآن') : 'تحدّد';
+  const st = !o ? '' : voting ? (o.my_vote ? 'صوّتّ ✓' : URG + 'صوّت الآن') : 'تحدّد';
   let top = '';
   if (fb.loading) top = '<div class="ppfilms"><span class="ppph"></span><span class="ppph"></span><span class="ppph"></span></div>';
   else if (voting) {
@@ -4640,7 +4651,7 @@ function cinemaPop(d) {
   const films = voting ? d.movies.slice(0, 3) : wm ? [wm] : [];
   const place = venueOf(d) === 'home' ? (d.host ? 'في بيت ' + d.host.n : 'في البيت') : (r.show_cinema || r.place || '');
   const meta = ws ? `${fmt(ws.starts_at)}${place ? ' · ' + place : ''}` : `${place ? place + ' · ' : ''}يُغلق التصويت ${ago(r.vote_deadline)}`;
-  const st = voting ? (d.my_vote ? 'صوّتّ ✓' : '● صوّت الآن') : 'تحدّد الموعد';
+  const st = voting ? (d.my_vote ? 'صوّتّ ✓' : URG + 'صوّت الآن') : 'تحدّد الموعد';
   const lead = ws || (d.slots || []).slice().sort((a, b) => (b.voters || []).length - (a.voters || []).length || new Date(a.starts_at) - new Date(b.starts_at))[0];
   const showLine = lead ? slotLabel(lead.starts_at) : '';
   const home = voting && isHomeRound(d);
@@ -4729,7 +4740,7 @@ function goScene(d) {
       <div class="oring">${its.map((a, i) => `<button type="button" class="oit${i === cur ? ' on' : ''}" data-i="${i}" data-key="${a.key}" data-clip="${clipKind(a) || ''}" aria-label="${esc(a.n)}">${ico(a.ic)}${a.dot && !(S.mySt && S.mySt.mute) ? '<u></u>' : ''}</button>`).join('')}</div>
       ${N ? clipStart(clipKind(its[cur])) : ''}
       <div class="ognd"></div>${propsHtml(d)}<button type="button" class="gome" data-act="me-menu" aria-label="خياراتي" aria-expanded="${!!S.meMenu}">${meSvg}</button>${meMenuHtml()}
-      ${rd ? `<div class="gosay"><div><b>${esc(rd.t)}</b><small>${rd.dot ? '<i>● </i>' : ''}${esc(rd.s)}</small></div></div>` : N ? `<div class="gosay">${its.map((a, i) => `<div class="${i === cur ? '' : 'out'}"><b>${esc(a.t)}</b><small>${a.dot ? '<i>● </i>' : ''}${esc(a.s || '')}</small></div>`).join('')}</div>` : empty}
+      ${rd ? `<div class="gosay"><div><b>${esc(rd.t)}</b><small>${rd.dot ? URG : ''}${esc(rd.s)}</small></div></div>` : N ? `<div class="gosay">${its.map((a, i) => `<div class="${i === cur ? '' : 'out'}"><b>${esc(a.t)}</b><small>${a.dot ? URG : ''}${esc(a.s || '')}</small></div>`).join('')}</div>` : empty}
       </div>
       <div class="goground" id="goground" aria-hidden="true"></div>${goDots()}${whenHtml()}${railHtml()}
       ${S.goHinted ? '' : '<div class="gohint">لفّ الرموز · اسحب تحت قدميك لتبدّل المجموعة</div>'}</div>
