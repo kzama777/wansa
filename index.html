@@ -1307,8 +1307,11 @@ img.poster,.mv img{filter:none}
 /* never cut words with «…»: text wraps onto the next line instead */
 .gopop .pcard *{white-space:normal!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;overflow-wrap:anywhere}
 .gopop .ppfilm .ppt2,.gopop .ppfilm small{overflow:visible!important;line-height:1.35}
+.gopop .ppav.below{flex-wrap:nowrap!important;justify-content:center}.gopop .ppfilm .ppav.below .av{width:22px;height:22px;flex:none;margin:0 -4px}
 .gopop .fpls{gap:6px;margin:8px 0}.gopop .fpl{padding:6px 10px;border-radius:14px}.gopop .fpl .ppav.below{height:20px}.gopop .fpl .ppav .av{width:18px;height:18px}.gopop .fpl>.ico{width:24px;height:24px}
-.gopop .ppfilms .ppfilm{flex:0 0 min(calc((100% - 24px) / 3), 84px)}
+.gopop .pcard{container-type:size}
+.gopop .ppfilms .ppfilm{flex:0 0 min(calc((100% - 24px) / 3), 84px, 24cqh)}
+.gopop .ppfilms.one .ppfilm{flex:0 0 min(34%, 30cqh)}
 .ppnew{margin-top:10px}
 /* the bubbles around the character */
 .menuscrim{position:fixed;inset:0;z-index:38;background:color-mix(in srgb,var(--velvet) 55%,transparent);animation:fadein .2s}
@@ -4337,11 +4340,31 @@ function cardGo(i, smooth) {
 }
 // no scrolling inside a box: a card that holds more than fits is shrunk to fit
 function fitCards() {
-  document.querySelectorAll('.gopop .pcard').forEach(c => { const i = c.firstElementChild; if (!i) return; i.style.zoom = '';
-    const room = c.clientHeight - 2, need = i.scrollHeight; c.classList.toggle('over', need > room); });
+  // what does not fit in a card moves to a new card after it (lists move item by item), so nothing is ever cut
+  const tr = $('.gopop .pcards'); if (!tr) return;
+  const LISTS = '.fpls,.hvlist,.qcrow,.glist,.obtns';
+  for (let guard = 0; guard < 12; guard++) {
+    const c = [...tr.children].find(x => x.firstElementChild && x.firstElementChild.scrollHeight > x.clientHeight - 2); if (!c) break;
+    const inn = c.firstElementChild, kids = [...inn.children].filter(x => !x.classList.contains('pct'));
+    if (kids.length < 1) break;
+    let nx = c.nextElementSibling;
+    if (!nx || !nx.dataset.cont || nx.dataset.cont !== c.dataset.k) {
+      nx = document.createElement('section'); nx.className = 'pcard'; nx.dataset.k = c.dataset.k + '+'; nx.dataset.cont = c.dataset.k; nx.setAttribute('aria-label', c.getAttribute('aria-label') || '');
+      const t = inn.querySelector(':scope>.pct'); nx.innerHTML = `<div class="pcin">${t ? t.outerHTML : ''}</div>`; c.after(nx);
+    }
+    const dst = nx.firstElementChild, last = kids[kids.length - 1], ref = dst.querySelector(':scope>.pct') ? dst.children[1] || null : dst.firstChild;
+    if (last.matches(LISTS) && last.children.length > 1) {
+      let box = dst.querySelector(':scope>[data-split="' + kids.length + '"]');
+      if (!box) { box = last.cloneNode(false); box.dataset.split = kids.length; dst.insertBefore(box, ref); }
+      box.insertBefore(last.lastElementChild, box.firstChild);
+    } else if (kids.length > 1) dst.insertBefore(last, ref);
+    else break;
+  }
+  const dots = $('.gopop .pdots'); if (dots) { const n = tr.children.length, i = (S.popCard && S.popCard.key === S.goPop ? S.popCard.i : 0);
+    dots.innerHTML = n > 1 ? [...tr.children].map((c, j) => `<button type="button" class="${j === i ? 'on' : ''}" data-act="pcard-go" data-i="${j}" aria-label="${esc(c.getAttribute('aria-label') || '')}"></button>`).join('') : ''; }
 }
 function initCards() {
-  const tr = $('.gopop .pcards'); if (!tr) return; fitCards(); setTimeout(fitCards, 400); if (tr._on) return; tr._on = 1;
+  const tr = $('.gopop .pcards'); if (!tr) return; fitCards(); setTimeout(fitCards, 400); setTimeout(fitCards, 1500); if (tr._on) return; tr._on = 1;
   cardGo(+tr.dataset.i || 0, false);
   let t = null; tr.addEventListener('scroll', () => { cancelAnimationFrame(t); t = requestAnimationFrame(() => {
     const i = Math.round(Math.abs(tr.scrollLeft) / Math.max(1, tr.clientWidth)); if (!S.popCard || S.popCard.i !== i || S.popCard.key !== S.goPop) { S.popCard = { key: S.goPop, i }; document.querySelectorAll('.gopop .pdots button').forEach((b, j) => b.classList.toggle('on', j === i)); }
