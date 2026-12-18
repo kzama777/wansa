@@ -1347,6 +1347,18 @@ img.poster,.mv img{filter:none}
 .smpin.mine{box-shadow:0 0 0 2px #F5B700,0 2px 6px rgba(0,0,0,.35)}
 .smapup{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border:2px solid #121212;border-radius:20px;font-size:.82rem;font-weight:900;cursor:pointer;background:#fff}
 .smapup .ico{width:20px;height:20px}
+.bpsheet h3{text-align:center}
+.bpfig{width:150px;height:190px;margin:4px auto 8px}.bpfig svg{width:100%;height:100%}
+.bptabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}.bptabs::-webkit-scrollbar{display:none}
+.bptabs button{flex:none;height:32px;padding:0 14px;border-radius:16px;border:2px solid #121212;background:#fff;font:inherit;font-size:.78rem;font-weight:800;color:#131316}
+.bptabs button.on{background:#121212;color:#fff}
+.bpopts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;min-height:180px;align-content:start}
+.bpopts.sw{grid-template-columns:repeat(6,1fr)}
+.bpo{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:2px solid #e3e3e8;border-radius:14px;background:#fff;font:inherit;color:#131316;cursor:pointer}
+.bpo.on{border-color:#121212;box-shadow:2px 3px 0 #121212}
+.bpo .bph{width:54px;height:54px;display:block}.bpo .bph svg{width:100%;height:100%}
+.bpo small{font-size:.64rem;font-weight:800;text-align:center;line-height:1.2}
+.bpo i{width:30px;height:30px;border-radius:50%;border:2px solid #121212;display:block}
 .ppnew{margin-top:10px}
 /* the bubbles around the character */
 .menuscrim{position:fixed;inset:0;z-index:38;background:color-mix(in srgb,var(--velvet) 55%,transparent);animation:fadein .2s}
@@ -1629,10 +1641,60 @@ const DD_FX = {
   gloomy: '<g class="fx"><path d="M-22 -110 C-29 -110 -32 -117 -27 -122 C-27 -131 -16 -135 -11 -129 C-7 -138 9 -138 13 -129 C22 -133 31 -125 26 -116 C30 -111 26 -108 21 -108 L-18 -108 C-20 -108 -21 -109 -22 -110 Z" fill="#4a4a52"/><path class="drop d1" d="M-12 -102 L-13.5 -96" fill="none" stroke="#5c7cfa"/><path class="drop d2" d="M0 -102 L-1.5 -96" fill="none" stroke="#5c7cfa"/><path class="drop d3" d="M12 -102 L10.5 -96" fill="none" stroke="#5c7cfa"/></g>',
   excited: '<g class="fx conf">' + [['#E2453C', -18, 0], ['#F2C14E', -6, .35], ['#8E9BF5', 8, .7], ['#5BBF8A', 18, 1.05], ['#F3A39C', -12, 1.4], ['#8E9BF5', 12, 1.75]].map(([c, x, d]) => `<circle class="cf" cx="${x}" cy="-96" r="${5 + (Math.abs(x) % 4)}" fill="${c}" style="--d:${d}s" stroke-width="1.6"/>`).join('') + '</g>'
 };
+/* ----- build-your-own character: the person picks each part; code «d:» + six digits (skin, head, beard, eyes, outfit, colour) ----- */
+const BP = {
+  skin: { n: 'البشرة', o: ['#F4D3C2', '#EBC0A0', '#E0AC86', '#C68A5E', '#8D5A3B', '#5E3A26'] },
+  top: { n: 'الرأس', o: ['الشماغ', 'الغترة', 'الحجاب', 'الكاب', 'شعر قصير', 'شعر مجعّد', 'شعر طويل', 'أصلع', 'طاقية صوف'] },
+  beard: { n: 'اللحية', o: ['بدون', 'خفيفة', 'قصيرة', 'كثيفة', 'شنب'] },
+  eyes: { n: 'العيون', o: ['عادية', 'رموش', 'نظارة', 'نظارة شمسية', 'نعسانة'] },
+  wear: { n: 'اللبس', o: ['ثوب', 'عباية', 'تيشيرت', 'هودي'] },
+  col: { n: 'اللون', o: ['#E2453C', '#F2C14E', '#5BBF8A', '#8E9BF5', '#F3A39C', '#2F6FDE', '#7C5CFC', '#3a3a42'] }
+};
+const BP_KEYS = ['skin', 'top', 'beard', 'eyes', 'wear', 'col'];
+const isBuilt = a => /^d:\d{6}$/.test(a || '');
+const bpOf = a => { const d = String(a).slice(2).split('').map(Number), o = {}; BP_KEYS.forEach((k, i) => o[k] = Math.min(d[i] || 0, BP[k].o.length - 1)); return o; };
+const bpCode = o => 'd:' + BP_KEYS.map(k => o[k] || 0).join('');
+function bpParts(o) {
+  const sk = BP.skin.o[o.skin], cl = BP.col.o[o.col], hair = '#2a211c', dk = '#121212';
+  let back = '', top = '', face = `<ellipse cx="0" cy="-62" rx="14.5" ry="16.5" fill="${sk}"/>`, beard = '', eyes = '', body = '';
+  // head and hair
+  const cloth = (fill, agal) => { back = `<path d="M-17 -70 C-18 -92 18 -92 17 -70 L23 -40 C17 -37 12 -38 9 -41 L10 -58 L-10 -58 L-9 -41 C-12 -38 -17 -37 -23 -40 Z" fill="${fill}"/>`;
+    top = `<path d="M-15.5 -70 C-12 -81 12 -81 15.5 -70 C9 -74 -9 -74 -15.5 -70 Z" fill="${fill}"/>` + (agal ? `<path d="M-14 -78 C-6 -83 6 -83 14 -78" fill="none" stroke-width="4.2"/>` : ''); };
+  if (o.top === 0) cloth('url(#ddsh)', 1);
+  else if (o.top === 1) cloth('#fff', 1);
+  else if (o.top === 2) { back = `<path d="M-18 -66 C-19 -92 19 -92 18 -66 L22 -40 C10 -34 -10 -34 -22 -40 Z" fill="${cl}"/>`; top = `<path d="M-15 -66 C-14 -81 14 -81 15 -66 C10 -76 -10 -76 -15 -66 Z" fill="${cl}"/>`; }
+  else if (o.top === 3) top = `<path d="M-15 -70 C-16 -86 16 -86 15 -70 Z" fill="${cl}"/><path d="M-16 -70 C-6 -67 10 -66 22 -70 C14 -73 -6 -74 -16 -70 Z" fill="${cl}"/><circle cx="0" cy="-84" r="2" fill="${dk}" stroke="none"/>`;
+  else if (o.top === 4) top = `<path d="M-15 -67 C-17 -84 17 -84 15 -67 C12 -73 5 -75.5 0 -75 C-5 -75.5 -12 -73 -15 -67 Z" fill="${hair}"/>`;
+  else if (o.top === 5) top = [[-14, -70], [-10, -77], [-3, -80], [4, -80], [11, -77], [15, -70], [-16, -63], [16, -63]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.4" fill="${hair}"/>`).join('');
+  else if (o.top === 6) { back = `<path d="M-17 -66 C-19 -88 19 -88 17 -66 L19 -42 C12 -39 8 -40 6 -44 L-6 -44 C-8 -40 -12 -39 -19 -42 Z" fill="${hair}"/>`; top = `<path d="M-15 -66 C-16 -84 16 -84 15 -66 C10 -75 -4 -77 -15 -66 Z" fill="${hair}"/>`; }
+  else if (o.top === 7) top = `<path d="M-7 -75 C-4 -77 0 -77 3 -76" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>`;
+  else if (o.top === 8) top = `<path d="M-15.5 -68 C-16 -88 16 -88 15.5 -68 Z" fill="${cl}"/><path d="M-16.5 -68 L16.5 -68 L16 -73 L-16 -73 Z" fill="${cl}"/><circle cx="0" cy="-88" r="3.4" fill="${cl}"/>`;
+  // beard
+  if (o.beard === 1) beard = `<path d="M-13 -60 C-12 -48 12 -48 13 -60 C9 -52 -9 -52 -13 -60 Z" fill="${dk}" stroke="none" opacity=".22"/>`;
+  else if (o.beard === 2) beard = `<path d="M-13.5 -61 C-13 -47 13 -47 13.5 -61 C10 -53 4 -54 0 -54 C-4 -54 -10 -53 -13.5 -61 Z" fill="${hair}"/>`;
+  else if (o.beard === 3) beard = `<path d="M-14 -62 C-15 -40 15 -40 14 -62 C10 -54 4 -55 0 -55 C-4 -55 -10 -54 -14 -62 Z" fill="${hair}"/>`;
+  else if (o.beard === 4) beard = `<path d="M-6.5 -55.5 C-3 -58.5 3 -58.5 6.5 -55.5 C3 -56.5 -3 -56.5 -6.5 -55.5 Z" fill="${hair}"/>`;
+  // eyes
+  const dots = `<ellipse cx="-5" cy="-63" rx="1.9" ry="2.5" fill="${dk}" stroke="none"/><ellipse cx="5" cy="-63" rx="1.9" ry="2.5" fill="${dk}" stroke="none"/>`;
+  if (o.eyes === 0) eyes = dots;
+  else if (o.eyes === 1) eyes = dots + `<path d="M-7.5 -66.5 L-8.5 -68 M-5 -66.5 L-5 -68.5 M7.5 -66.5 L8.5 -68 M5 -66.5 L5 -68.5" stroke-width="1.4"/>`;
+  else if (o.eyes === 2) eyes = dots + `<circle cx="-5.5" cy="-63" r="4.6" fill="none" stroke-width="2"/><circle cx="5.5" cy="-63" r="4.6" fill="none" stroke-width="2"/><path d="M-1 -63.5 L1 -63.5" stroke-width="2"/>`;
+  else if (o.eyes === 3) eyes = `<path d="M-10.5 -66 L-1.5 -66 L-2 -61 C-3 -59 -9 -59 -10 -61 Z M1.5 -66 L10.5 -66 L10 -61 C9 -59 3 -59 2 -61 Z" fill="${dk}" stroke-width="1.6"/><path d="M-1.5 -65 L1.5 -65" stroke-width="1.6"/>`;
+  else eyes = `<path d="M-7.5 -62.5 C-6 -61 -4 -61 -2.5 -62.5 M2.5 -62.5 C4 -61 6 -61 7.5 -62.5" fill="none" stroke-width="2"/>`;
+  // body
+  const torso = f => `<path d="M-16 -40 C-22 -30 -24 -12 -22 -2 L22 -2 C24 -12 22 -30 16 -40 Z" fill="${f}" stroke-dasharray="70 6 200"/>`;
+  if (o.wear === 0) body = torso('#fff') + '<path d="M0 -36 L0 -20" fill="none"/>';
+  else if (o.wear === 1) body = torso('#2b2b30') + `<path d="M-3 -38 L0 -10 L3 -38" fill="none" stroke="${cl}" stroke-width="2"/>`;
+  else if (o.wear === 2) body = torso(cl) + '<path d="M-6 -40 C-4 -34 4 -34 6 -40" fill="none"/>';
+  else body = torso(cl) + '<path d="M-10 -18 L10 -18 L8 -8 L-8 -8 Z" fill="none" stroke-width="2"/><path d="M-4 -38 L-4 -30 M4 -38 L4 -30" stroke-width="1.6"/>';
+  const head = `<g class="hd">${back}${face}${beard}${eyes}${top}</g>`;
+  return { head, body: `<g>${body}</g>`, hands: DD_HANDS.replace(/fill="#F4D3C2"/g, `fill="${sk}"`) };
+}
 // one character drawing for everything: avatars (head), the GO scene and the picker (full)
 function ddSvg(kind, mode = 'full', solid, mood) {
   let head = DD_HEAD[kind] || DD_HEAD.saudi, body = DD_BODY[kind] || DD_BODY.saudi, hands = DD_HANDS;
-  if (!DD_HEAD[kind] || solid) {   // no character chosen yet: the standard shape in one solid colour
+  if (isBuilt(kind)) ({ head, body, hands } = bpParts(bpOf(kind)));
+  if ((!DD_HEAD[kind] && !isBuilt(kind)) || solid) {   // no character chosen yet: the standard shape in one solid colour
     const c = solid || '#c9c9d1', paint = s => s.replace(/fill="(url\(#ddsh\)|#(?!121212)[0-9A-Fa-f]{3,6})"/g, `fill="${c}"`);
     head = paint(head); body = paint(body); hands = paint(hands);
   }
@@ -1651,7 +1713,7 @@ const PRESETS = [
   { id: 'p:c3', name: 'الكاب', dd: 'cap' }, { id: 'p:c4', name: 'المحجّبة', dd: 'hijab' }, { id: 'p:c5', name: 'الجد', dd: 'grandpa' },
   { id: 'p:c6', name: 'الصغير', dd: 'kid' }, { id: 'p:c7', name: 'المجعّد', dd: 'curly' }, { id: 'p:c8', name: 'البنت', dd: 'girl' }
 ];
-const presetOf = a => PRESETS.find(x => x.id === a);
+const presetOf = a => PRESETS.find(x => x.id === a) || (isBuilt(a) ? { id: a, name: 'شخصيتي', dd: a } : undefined);
 const presetCode = x => encP({ ...x.code, k: x.bg });
 const STD_CHAR = { s: 1, a: 0, h: 0, c: 0, e: 0, i: 0, b: 0, r: 0, w: 1, o: 0, t: 0, k: 0 };
 const SOLIDS = ['#ff6b6b', '#4dabf7', '#ffd43b', '#69db7c', '#da77f2', '#ffa94d', '#38d9a9', '#f783ac', '#748ffc', '#a9e34b', '#3bc9db', '#ff8787', '#e599f7', '#ffc078', '#63e6be', '#91a7ff'];
@@ -1668,6 +1730,17 @@ async function openChars() {
   try { S.modal.taken = await grpc('chars_taken'); } catch { S.modal.taken = []; }
   if (S.modal && S.modal.type === 'chars') chLayout();
 }
+function builderModal(m) {
+  const o = m.o, tab = m.tab || 'top', def = BP[tab];
+  const opt = (v, i) => { const x = { ...o, [tab]: i }, sw = tab === 'skin' || tab === 'col';
+    return `<button type="button" class="bpo${o[tab] === i ? ' on' : ''}" data-act="bp-set" data-i="${i}" aria-label="${esc(sw ? def.n + ' ' + (i + 1) : v)}">${sw ? `<i style="background:${v}"></i>` : `<span class="bph">${ddSvg(bpCode(x), tab === 'wear' ? 'full' : 'head')}</span><small>${esc(v)}</small>`}</button>`; };
+  return `<div class="scrim" data-act="close-modal"><div class="sheet bpsheet"><h3>صمّم شخصيتك</h3>
+    <div class="bpfig">${ddSvg(bpCode(o), 'full')}</div>
+    <div class="bptabs">${BP_KEYS.map(k => `<button type="button" class="${k === tab ? 'on' : ''}" data-act="bp-tab" data-k="${k}">${BP[k].n}</button>`).join('')}</div>
+    <div class="bpopts${tab === 'skin' || tab === 'col' ? ' sw' : ''}">${def.o.map(opt).join('')}</div>
+    <div class="row" style="margin-top:12px"><button type="button" class="btn" data-act="bp-rand">🎲 عشوائي</button><button type="button" class="btn primary" style="flex:1" data-act="bp-save">اعتمد شخصيتي</button></div>
+    <button type="button" class="btn block" style="margin-top:8px" data-act="close-modal">إغلاق</button></div></div>`;
+}
 function charsModal(m) {
   const mine = S.me && S.me.avatar;
   return `<div class="scrim" data-act="close-modal"><div class="sheet chsheet"><h3>اختر شخصيتك</h3>
@@ -1676,6 +1749,7 @@ function charsModal(m) {
     <div class="chinfo"><b id="chname">&nbsp;</b><small id="chstate">&nbsp;</small></div>
     <div class="chdots">${PRESETS.map((_, i) => `<i data-i="${i}"></i>`).join('')}</div>
     <button type="button" class="btn primary block" id="chpick" data-act="char-choose">اختر هذه الشخصية</button>
+    <button type="button" class="btn block" style="margin-top:8px" data-act="bp-open">✏️ صمّم شخصيتك بنفسك</button>
     <button type="button" class="btn block" style="margin-top:8px" data-act="close-modal">إغلاق</button></div></div>`;
 }
 function chTaken(x) { const t = S.modal && S.modal.taken; return t ? t.find(y => y.char === x.id && !y.mine) : null; }
@@ -2897,6 +2971,7 @@ function modalView() {
       <button type="button" class="grow" data-act="all-mode"><span class="gic">🗂️</span><span class="gtx"><b>الكل</b><small>مواعيدي ومطلوباتي وفلوسي في كل المجموعات</small></span></button>
       ${gs.map(g => `<button type="button" class="grow" data-act="pick-group" data-id="${g.id}"><span class="gic">${KIND[g.kind] ? KIND[g.kind][1] : ''}</span><span class="gtx"><b>${esc(g.name)}</b><small>${g.todo ? `${n(g.todo)} مطلوب منك` : 'لا شيء مطلوب منك'}</small></span>${g.id === S.gid && !S.allMode ? '<span class="gtag">الحالية</span>' : ''}</button>`).join('')}</div><button type="button" class="btn block" style="margin-top:12px" data-act="groups">إدارة المجموعات / مجموعة جديدة</button></div></div>`; }
   if (m.type === 'chars') return charsModal(m);
+  if (m.type === 'builder') return builderModal(m);
   if (m.type === 'mood') return moodModal();
   if (m.type === 'free') return freeModal();
   if (m.type === 'away') return awayModal();
@@ -5624,6 +5699,11 @@ const acts = {
   'mymood-set': t => guard(async () => { const m = t.dataset.m || null; await rpc('set_mood', { p_mood: m }); S.dayMood = m; S.modal = null; loadMoods().then(() => renderSoft()); render(); toast(m ? `مزاجك اليوم: ${MOODS[m][1]} ${MOODS[m][0]}` : 'رجعت عادي'); }),
   'rail-today': () => { S.railDay = null; render(); },
   'day-new': () => { S.goPop = 'new'; S.popIn = true; renderSoft(); S.popIn = false; },
+  'bp-open': () => { const a = S.me && S.me.avatar; S.modal = { type: 'builder', tab: 'top', o: isBuilt(a) ? bpOf(a) : { skin: 1, top: 0, beard: 2, eyes: 0, wear: 0, col: 0 } }; render(); },
+  'bp-tab': t => { S.modal.tab = t.dataset.k; render(); },
+  'bp-set': t => { S.modal.o[S.modal.tab] = +t.dataset.i; render(); },
+  'bp-rand': () => { const o = S.modal.o; BP_KEYS.forEach(k => o[k] = Math.floor(Math.random() * BP[k].o.length)); render(); },
+  'bp-save': () => acts['char-set']({ dataset: { id: bpCode(S.modal.o) } }),
   'char-choose': () => { const x = PRESETS[Math.round(S.modal.pos)]; if (x) acts['char-set']({ dataset: { id: x.id } }); },
   'char-set': t => guard(async () => { await rpc('set_char', { p_char: t.dataset.id }); S.modal = null; await loadMe(); if (S.screen === 'app') await load(); render(); toast('أهلاً بشخصيتك ✨'); }),
   'qc-open': () => { S.modal = { type: 'qc' }; render(); },
