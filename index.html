@@ -1235,6 +1235,15 @@ img.poster,.mv img{filter:none}
 .fpl .fpa.done{border-style:dashed;color:#8b8b94;border-color:#c9c9d0}
 .cmm{display:block;font-size:.64rem;font-weight:800;color:#6b6b74;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmm i{font-style:normal;color:#F06A3E}
+.fform{display:flex;gap:6px;margin:8px 0 2px}.fform input,.fform select{flex:1;min-width:0;height:36px;border:2px solid #121212;border-radius:12px;padding:0 10px;font:inherit;font-size:.8rem;background:#fff;color:#131316}
+.fform select{flex:0 0 92px;padding:0 6px}.fform button{flex:none;height:36px;padding:0 14px;border-radius:12px;border:0;background:#121212;color:#fff;font:inherit;font-size:.78rem;font-weight:900}
+.fbk{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px;border:2.5px solid #121212;border-radius:16px;background:#fff}.fbk.ok{background:#eef8f1}
+.fok{flex:none;width:26px;height:26px;border-radius:50%;background:#121212;color:#fff;display:grid;place-items:center;font-weight:900}.fbk>div{flex:1;min-width:0;display:flex;flex-direction:column}.fbk b{font-size:.86rem;font-weight:900}.fbk small{font-size:.7rem;font-weight:700;color:#6b6b74}.fbk .ico{width:22px;height:22px}
+.flink{display:block;margin:6px auto 0;border:0;background:none;font:inherit;font-size:.72rem;font-weight:800;color:#8b8b94;text-decoration:underline}
+.fols{display:flex;flex-direction:column;gap:4px;margin:8px 0}.fols span{padding:6px 10px;border-radius:12px;background:#f3f3f6;font-size:.8rem;font-weight:800}
+.fbill{display:flex;gap:8px;margin:8px 0}.fbill>div{flex:1;padding:10px;border:2.5px solid #121212;border-radius:16px;background:#fff;text-align:center}.fbill b{display:block;font-size:1.05rem;font-weight:900}.fbill small{font-size:.68rem;font-weight:800;color:#6b6b74}
+.fng{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.fng button{height:32px;padding:0 12px;border-radius:16px;border:2px solid #121212;background:#fff;font:inherit;font-size:.76rem;font-weight:900;color:#131316}.fng button.on{background:#121212;color:#fff}
+.fpl .fpa.on{background:#121212;color:#fff}
 .fchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.fchips span{padding:3px 10px;border-radius:12px;border:2px solid #121212;font-size:.7rem;font-weight:900;background:#fff}
 .fchips span.no{border-style:dashed;color:#8b8b94;border-color:#c9c9d0}
 .ftaste{display:flex;align-items:center;gap:10px;margin:10px 0 2px;padding:10px;border:2.5px dashed #c9c9d0;border-radius:16px}
@@ -4440,9 +4449,10 @@ async function loadFoodBox() {
   try {
     if (!S.outings) await loadOutings();
     const act = foodActive();
-    const [o, picks, gt, mt] = await Promise.all([act ? grpc('get_outing', { p_outing: act.id }).catch(() => null) : null, grpc('food_picks').catch(() => []), grpc('group_food_taste').catch(() => null),
-      S.ftaste !== undefined ? S.ftaste : rpc('my_food_taste').catch(() => null)]);
-    Object.assign(fb, { loading: false, o, picks: picks || [], gt }); S.ftaste = mt || null;
+    const [o, picks, gt, mt, wish, nogo, mynogo, ord, ours] = await Promise.all([act ? grpc('get_outing', { p_outing: act.id }).catch(() => null) : null, grpc('food_picks').catch(() => []), grpc('group_food_taste').catch(() => null),
+      S.ftaste !== undefined ? S.ftaste : rpc('my_food_taste').catch(() => null), grpc('wish_list').catch(() => []), grpc('group_nogo').catch(() => []), rpc('my_nogo').catch(() => []),
+      grpc('order_get').catch(() => null), grpc('our_places').catch(() => [])]);
+    Object.assign(fb, { loading: false, o, picks: picks || [], gt, wish: wish || [], nogo: nogo || [], mynogo: mynogo || [], ord, ours: ours || [] }); S.ftaste = mt || null;
     if (S.fbox !== fb) return;
     renderSoft();
     await loadComm([...(o ? o.places.map(placeKey) : []), ...(picks || []).map(p => p.key)]);
@@ -4484,17 +4494,78 @@ function foodPop() {
     ${gl.length ? `<div class="fchips">${gl.map(k => `<span>${esc(nm(k))}</span>`).join('')}${gd.map(k => `<span class="no">بدون ${esc(nm(k))}</span>`).join('')}</div>` : '<p class="ppm" style="white-space:normal;margin:6px 0">يتضح ذوق المجموعة عندما يجيب الأعضاء على أسئلة الأكل.</p>'}
     ${S.ftaste ? '' : `<div class="ftaste">${ico('plate')}<div><b>ذوقك في الأكل</b><small>١١ سؤالاً بالاختيار · لا يراها أحد</small></div><button type="button" data-act="fq-open">ابدأ</button></div>`}`;
   // three picks from where groups really went
-  const ex = new Set(o ? o.places.map(placeKey) : []), picks = fb.loading ? [] : foodRank(fb.picks || [], gt, ex), added = S.fadded || {};
+  const ex = new Set(o ? o.places.map(placeKey) : []), avoid = new Set(fb.nogo || []), picks = fb.loading ? [] : foodRank((fb.picks || []).filter(p => !avoid.has(p.ptype)), gt, ex), added = S.fadded || {};
   const pk = fb.loading ? '' : `<div class="ppsec"><span class="ppsect">${ico('trophy')}اقتراحات لكم</span></div>
     ${picks.length ? `<div class="fpls">${picks.map((p, i) => `<div class="fpl">${ico('plate')}<span class="fpx"><b>${esc(p.name)}</b><small>${esc(nm(p.ptype))}${p.mine ? '، رحتوه قبل' : p.groups ? '، راحته ' + n(p.groups) + ' مجموعات' : ''}</small>${commLine(p.key, cur)}</span>
         ${voting ? (added[p.key] ? '<span class="fpa done">أُضيف ✓</span>' : `<button type="button" class="fpa" data-act="fpick-add" data-i="${i}">أضفه</button>`) : !o && boss ? `<button type="button" class="fpa" data-act="fpick-start" data-i="${i}">صوّتوا</button>` : ''}</div>`).join('')}</div>`
       : '<p class="ppm" style="white-space:normal;margin:6px 0 4px">تظهر هنا المطاعم اللي رحتوها في مجموعاتك، والمطاعم اللي اتفقت عليها مجموعتان أو أكثر.</p>'}`;
   S.fpicksShown = picks;
-  return popCards('مطعم', 'plate', st, voting && !o.my_vote, [{ k: 'vote', t: voting ? 'التصويت' : o ? 'المطعم' : 'مطعم', h: top }, { k: 'taste', t: 'ذوق المجموعة', h: taste.replace(/<div class="ppsec">.*?<\/div>/, '') }, { k: 'picks', t: 'اقتراحات لكم', h: pk.replace(/<div class="ppsec">.*?<\/div>/, '') }]);
+  const more = fb.loading ? {} : foodMore(fb, o, voting, wp, ws, cur, nm);
+  return popCards('مطعم', 'plate', st, voting && !o.my_vote, [{ k: 'vote', t: voting ? 'التصويت' : o ? 'المطعم' : 'مطعم', h: top }, more.book, more.order, more.bill, more.wish, more.ours,
+    { k: 'taste', t: 'ذوق المجموعة', h: taste.replace(/<div class="ppsec">.*?<\/div>/, '') }, more.nogo, { k: 'picks', t: 'اقتراحات لكم', h: pk.replace(/<div class="ppsec">.*?<\/div>/, '') }]);
   return `<div class="gopop${S.popIn ? ' in' : ''}" role="dialog" aria-label="مطعم">
     <div class="ppk">${ico('plate')}<span>مطعم</span>${st ? `<span class="ppst${voting && !o.my_vote ? ' act' : ''}">${st}</span>` : ''}</div>
     ${top}<div class="ppdiv"></div>${taste}${pk}
   </div>`;
+}
+/* more cards in the food box: booking, tonight's order, the bill, want-to-try, our places, what we don't eat */
+function foodGo(p) {
+  if (!p) return; const fb = S.fbox;
+  if (fb && fb.o && fb.o.phase === 'voting') return guard(async () => { await grpc('outing_place', { p_outing: fb.o.id, p_action: 'add', p_name: p.name, p_ptype: p.ptype || 'r_arabic', p_price: null, p_map_url: p.map_url || null });
+    fb.o = await grpc('get_outing', { p_outing: fb.o.id }); renderSoft(); toast('أُضيف للتصويت'); });
+  S.goPop = null; S.newKind = 'restaurant'; S.newTitle = null;
+  S.orepeat = { kind: 'restaurant', title: 'عشاء في ' + p.name, places: [{ name: p.name, ptype: p.ptype || 'r_arabic', map_url: p.map_url || '' }], slots: [], items: [], currency: myCur() };
+  S.view = 'outing-new'; render(); window.scrollTo(0, 0);
+}
+const NOGO = [['r_seafood', 'البحري'], ['spicy', 'الحار'], ['r_asian', 'الآسيوي'], ['r_burger', 'البرجر'], ['r_italian', 'الإيطالي'], ['r_grill', 'المشويات'], ['nuts', 'المكسرات'], ['dairy', 'الألبان']];
+function orderLines(items) { const c = {}; items.forEach(x => { const k = x.trim(); c[k] = (c[k] || 0) + 1; }); return Object.entries(c).map(([k, v]) => (v > 1 ? n(v) + '× ' : '') + k); }
+function foodMore(fb, o, voting, wp, ws, cur, nm) {
+  const out = {}, now = Date.now() + (S.offset || 0), roster = ((S.data && S.data.roster) || []).length;
+  // the booking
+  if (o && wp && !voting) {
+    const bk = o.booking || {}, t = ws ? new Date(ws.starts_at).getTime() : 0, soon = t && t - now < 6 * 36e5 && t > now;
+    out.book = { k: 'book', t: 'الحجز', h: `<div class="ppm">${esc(wp.name)}${ws ? '، ' + esc(slotLabel(ws.starts_at)) : ''}${o.going && o.going.length ? '، ' + n(o.going.length) + ' أشخاص' : ''}</div>` + (bk.done
+      ? `<div class="fbk ok"><span class="fok">✓</span><div><b>تم الحجز</b>${bk.note ? `<small>${esc(bk.note)}</small>` : ''}</div>${bk.mine ? '<button type="button" class="fpa" data-act="fbook" data-a="undo">تعديل</button>' : ''}</div>`
+      : bk.by ? (bk.mine
+        ? `<form class="fform" data-form="fbook-done"><input name="note" maxlength="120" placeholder="محجوز باسم…، طاولة لـ…، الساعة…"><button type="submit">تم الحجز</button></form><button type="button" class="flink" data-act="fbook" data-a="release">ما راح أقدر أحجز</button>`
+        : `<div class="fbk">${soon ? URG : ''}<div><b>أحد الشلة تكفّل بالحجز</b><small>لم يؤكده بعد</small></div></div>`)
+      : `<div class="fbk">${soon ? URG : ''}<div><b>ما أحد حجز بعد</b><small>أول من يضغط يتكفّل بالحجز</small></div></div><div class="ppb"><button type="button" class="p" data-act="fbook" data-a="claim">أنا أحجز</button></div>`) };
+  }
+  // tonight's order (home delivery): each one writes what they want, the list is joined without names
+  const od = fb.ord;
+  out.order = { k: 'order', t: 'وش نطلب الليلة؟', h: od
+    ? `<div class="ppm">من ${esc(od.place)}، ${n(od.n)}${roster ? ' من ' + n(roster) : ''} طلبوا</div>
+      <form class="fform" data-form="ford-set"><input name="item" maxlength="200" placeholder="طلبك… مثال: ٢ مسحب حار" value="${esc(od.mine || '')}"><button type="submit">${od.mine ? 'تعديل' : 'أضف'}</button></form>
+      ${od.items.length ? `<div class="fols">${orderLines(od.items).map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
+      <div class="ppb">${od.items.length ? '<button type="button" class="p" data-act="ford-copy">انسخ الطلب</button>' : ''}<button type="button" data-act="ford-close">أنهِ الطلب</button></div>`
+    : `<div class="ppm">جالسين في البيت؟ اختاروا المطعم، وكل واحد يكتب طلبه، ويطلع لكم طلب واحد جاهز.</div>
+      <form class="fform" data-form="ford-start"><input name="place" maxlength="80" placeholder="من وين نطلب؟" required><button type="submit">ابدأ</button></form>` };
+  // the bill: only my own share
+  if (o && wp && !voting && o.my_vote && ws && new Date(ws.starts_at).getTime() < now + 36e5) {
+    const me = S.data && S.data.member && S.data.member.id, mine = (o.settle || []).filter(x => x.from.id === me || x.to.id === me), pm = o.pay && o.pay.mode;
+    out.bill = { k: 'bill', t: 'الحساب', h: `<div class="fbill"><div><b>${money(o.total || 0, cur)}</b><small>المجموع</small></div><div><b>${o.share != null ? money(o.share, cur) : '—'}</b><small>${pm === 'kr' || pm === 'gulf' ? 'نصيبك' : 'على كل واحد'}</small></div></div>
+      ${mine.length ? mine.map(x => x.from.id === me ? `<div class="settle out">ادفع لـ <b>${esc(x.to.n)}</b> <span>${money(x.amount, cur)}</span></div>` : `<div class="settle in"><b>${esc(x.from.n)}</b> يدفع لك <span>${money(x.amount, cur)}</span></div>`).join('') : o.total > 0 ? '<div class="ppm">حسابك مسوّى ✓</div>' : ''}
+      ${pm === 'kr' ? `<form class="fform" data-form="fbill-order"><input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="كم كان طلبك؟" value="${o.pay.my_order != null ? esc(o.pay.my_order) : ''}"><button type="submit">حفظ</button></form>` : ''}
+      <form class="fform" data-form="fbill-add"><input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="دفعت الفاتورة؟ كم المبلغ" required><button type="submit">سجّل</button></form>` };
+  }
+  // want to try
+  const wl = (fb.wish || []).slice(0, 6);
+  out.wish = { k: 'wish', t: 'نبي نجرّبها', h: `${wl.length ? `<div class="fpls">${wl.map((w, i) => `<div class="fpl">${ico('plate')}<span class="fpx"><b>${esc(w.name)}</b><small>${w.ptype ? esc(nm(w.ptype)) : 'مطعم'}${w.n ? '، ' + n(w.n) + ' متحمسين' : ''}</small></span>
+        <button type="button" class="fpa${w.me ? ' on' : ''}" data-act="fwish-vote" data-id="${w.id}" aria-pressed="${!!w.me}" aria-label="متحمس">${w.me ? '♥' : '♡'}</button>
+        ${voting ? `<button type="button" class="fpa" data-act="fwish-go" data-i="${i}">أضفه</button>` : !o ? `<button type="button" class="fpa" data-act="fwish-go" data-i="${i}">صوّتوا</button>` : ''}</div>`).join('')}</div>` : '<div class="ppm">سمعتوا عن مطعم ودكم تجربونه؟ أضيفوه هنا، ويطلع في اقتراحات التصويت القادم.</div>'}
+      <form class="fform" data-form="fwish-add"><select name="pt" aria-label="النوع">${ptypesFor('restaurant').sort((x, y) => (x[0] === 'r' ? 0 : 1) - (y[0] === 'r' ? 0 : 1)).map(k => `<option value="${k}">${esc(PTYPES[k][0])}</option>`).join('')}</select><input name="name" maxlength="80" placeholder="اسم المطعم" required><button type="submit">أضف</button></form>` };
+  S.fwishShown = wl;
+  // our places
+  const ol = (fb.ours || []).slice(0, 6);
+  out.ours = ol.length ? { k: 'ours', t: 'أماكننا', h: `<div class="fpls">${ol.map((p, i) => `<div class="fpl">${ico('plate')}<span class="fpx"><b>${esc(p.name)}</b><small>${p.ptype ? esc(nm(p.ptype)) + '، ' : ''}${p.visits > 1 ? 'رحناه ' + n(p.visits) + ' مرات' : 'رحناه مرة'}${p.stars ? '، ★ ' + n(p.stars) : ''}</small></span>
+      ${!o ? `<button type="button" class="fpa" data-act="fours-go" data-i="${i}">نرجع له</button>` : voting ? `<button type="button" class="fpa" data-act="fours-go" data-i="${i}">أضفه</button>` : ''}</div>`).join('')}</div>` } : null;
+  S.foursShown = ol;
+  // what we don't eat: my own choices, and the group's list without names
+  const mine = new Set(fb.mynogo || []), grp = (fb.nogo || []).map(k => (NOGO.find(x => x[0] === k) || [k, nm(k)])[1]);
+  out.nogo = { k: 'nogo', t: 'ما ناكله', h: `<div class="ppm">اختر اللي ما تاكله، ونتجنّبه في الاقتراحات. ما يعرف أحد مين اختاره.</div>
+    <div class="fng">${NOGO.map(([k, l]) => `<button type="button" class="${mine.has(k) ? 'on' : ''}" data-act="fnogo" data-k="${k}" aria-pressed="${mine.has(k)}">${esc(l)}</button>`).join('')}</div>
+    ${grp.length ? `<div class="ppm" style="margin-top:8px">نتجنّب للشلة: ${grp.map(esc).join('، ')}</div>` : ''}` };
+  return out;
 }
 /* every box: one fixed size, the header on top, and its content as cards — one topic per card, swiped sideways */
 function popCards(label, icon, status, act, cards) {
@@ -5804,6 +5875,15 @@ const acts = {
   'fpick-add': t => guard(async () => { const fb = S.fbox, p = (S.fpicksShown || [])[+t.dataset.i]; if (!fb || !fb.o || !p) return;
     await grpc('outing_place', { p_outing: fb.o.id, p_action: 'add', p_name: p.name, p_ptype: p.ptype || 'r_arabic', p_price: null, p_map_url: p.map_url || null });
     S.fadded = { ...(S.fadded || {}), [p.key]: 1 }; fb.o = await grpc('get_outing', { p_outing: fb.o.id }); renderSoft(); toast('أُضيف للتصويت'); }),
+  fbook: t => guard(async () => { const fb = S.fbox; if (!fb || !fb.o) return; await grpc('outing_booking', { p_outing: fb.o.id, p_action: t.dataset.a }); fb.o = await grpc('get_outing', { p_outing: fb.o.id }); renderSoft(); if (t.dataset.a === 'claim') toast('شكراً! أكّد بعد ما تحجز'); }),
+  'ford-copy': () => { const od = S.fbox && S.fbox.ord; if (!od) return; const txt = 'طلب من ' + od.place + ':\n' + orderLines(od.items).map(x => '• ' + x).join('\n');
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('نُسخ الطلب'), () => toast('ما قدرت أنسخ')); },
+  'ford-close': () => guard(async () => { const fb = S.fbox; if (!fb || !fb.ord) return; await grpc('order_close', { p_order: fb.ord.id }); fb.ord = null; renderSoft(); }),
+  'fwish-vote': t => guard(async () => { await grpc('wish_vote', { p_id: t.dataset.id }); S.fbox.wish = await grpc('wish_list'); renderSoft(); }),
+  'fwish-go': t => foodGo((S.fwishShown || [])[+t.dataset.i]),
+  'fours-go': t => foodGo((S.foursShown || [])[+t.dataset.i]),
+  fnogo: t => guard(async () => { const fb = S.fbox, k = t.dataset.k, m = new Set(fb.mynogo || []); m.has(k) ? m.delete(k) : m.add(k); fb.mynogo = [...m];
+    await rpc('set_nogo', { p_items: fb.mynogo }); fb.nogo = await grpc('group_nogo'); renderSoft(); }),
   'fpick-start': t => { const p = (S.fpicksShown || [])[+t.dataset.i]; if (!p) return; S.goPop = null;
     S.newKind = 'restaurant'; S.newTitle = null; S.orepeat = { kind: 'restaurant', title: 'عشاء في ' + p.name, places: [{ name: p.name, ptype: p.ptype, map_url: p.map_url || '' }], slots: [], items: [], currency: myCur() };
     S.view = 'outing-new'; render(); window.scrollTo(0, 0); },
@@ -6147,6 +6227,13 @@ async function loadMembers() {
 }
 
 const forms = {
+  'fbook-done': f => guard(async () => { const fb = S.fbox; await grpc('outing_booking', { p_outing: fb.o.id, p_action: 'done', p_note: val(f, 'note') }); fb.o = await grpc('get_outing', { p_outing: fb.o.id }); renderSoft(); toast('تم تأكيد الحجز'); }),
+  'ford-start': f => guard(async () => { await grpc('order_start', { p_place: val(f, 'place') }); S.fbox.ord = await grpc('order_get'); renderSoft(); }),
+  'ford-set': f => guard(async () => { const fb = S.fbox; await grpc('order_set', { p_order: fb.ord.id, p_item: val(f, 'item') }); fb.ord = await grpc('order_get'); renderSoft(); toast('وصل طلبك'); }),
+  'fbill-add': f => guard(async () => { const fb = S.fbox; await grpc('outing_expense', { p_outing: fb.o.id, p_action: 'add', p_title: 'الفاتورة', p_amount: +val(f, 'amount') }); fb.o = await grpc('get_outing', { p_outing: fb.o.id }); renderSoft(); toast('سُجّل المبلغ'); }),
+  'fbill-order': f => guard(async () => { const fb = S.fbox, a = val(f, 'amount'); await grpc('outing_pay', { p_outing: fb.o.id, p_action: 'order', p_amount: a ? +a : null }); fb.o = await grpc('get_outing', { p_outing: fb.o.id }); renderSoft(); toast('سُجّل طلبك'); }),
+  'fwish-add': f => guard(async () => { await grpc('wish_add', { p_name: val(f, 'name'), p_ptype: val(f, 'pt') || null, p_map_url: null }); S.fbox.wish = await grpc('wish_list'); renderSoft(); toast('أُضيف للقائمة'); }),
+
   'dev-login': f => guard(async () => {
     const { error } = await sb.auth.signInWithPassword({ email: val(f, 'email'), password: val(f, 'pw') });
     if (error) { toast('البريد أو كلمة المرور غير صحيحة', true); return; }
