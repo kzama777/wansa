@@ -1312,6 +1312,23 @@ img.poster,.mv img{filter:none}
 .gopop .pcard{container-type:size}
 .gopop .ppfilms .ppfilm{flex:0 0 min(calc((100% - 24px) / 3), 84px, 24cqh)}
 .gopop .ppfilms.one .ppfilm{flex:0 0 min(34%, 30cqh)}
+.sscreen{height:16px;margin:4px 18px 10px;border-radius:0 0 50% 50%/0 0 100% 100%;border-top:3px solid #121212;font-size:.6rem!important;font-weight:800;color:#8b8b94;text-align:center;padding-top:2px}
+.srow{display:flex;align-items:center;gap:6px;direction:ltr;margin-bottom:6px}
+.srow>b{width:18px;flex:none;font-size:.82rem;font-weight:900;text-align:center}
+.sseats{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(24px,1fr));gap:4px}
+.sst{position:relative;aspect-ratio:1;min-width:0;padding:0;border-radius:7px 7px 4px 4px;border:2px solid #121212;background:#fff;display:grid;place-items:center;font:inherit;color:#131316;cursor:pointer}
+.sst small{font-size:.58rem!important;font-weight:800!important}
+.sst .av{position:absolute;inset:1px;width:auto!important;height:auto!important;border:0;margin:0}.sst .av+small{display:none}
+.sst.free{border-color:#d0d0d8;color:#8b8b94}
+.sst.held{border-style:dashed;background:#FFF4D6}
+.sst.mine{box-shadow:0 0 0 2px #F5B700}
+.sst.taken{cursor:default}
+.sst i{position:absolute;right:-5px;top:-6px;width:13px;height:13px;border-radius:50%;background:#2FB67C;color:#fff;font-size:.5rem;font-style:normal;display:grid;place-items:center}
+.slegend{display:flex;gap:12px;justify-content:center;margin-top:6px}.slegend span{display:flex;align-items:center;gap:4px;font-size:.66rem!important;color:#6b6b74}
+.slegend .lg{width:11px;height:11px;border-radius:3px;border:2px solid #121212;display:inline-block}.slegend .lg.free{border-color:#d0d0d8}.slegend .lg.held{border-style:dashed;background:#FFF4D6}.slegend .lg.mine{box-shadow:0 0 0 2px #F5B700}
+.seatform label{display:block;font-size:.7rem;font-weight:800;color:#6b6b74;margin:6px 0 3px}
+.seatform input,.seatform textarea{width:100%;border:2px solid #121212;border-radius:12px;padding:7px 10px;font:inherit;font-size:.82rem;background:#fff;resize:none}
+.seatform .row{display:flex;gap:8px}
 .ppnew{margin-top:10px}
 /* the bubbles around the character */
 .menuscrim{position:fixed;inset:0;z-index:38;background:color-mix(in srgb,var(--velvet) 55%,transparent);animation:fadein .2s}
@@ -1454,7 +1471,7 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 const APP = 'ونسة';
 const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' } }) : null;
 
-const ERR = {
+const ERR = { seat_taken: 'هذا المقعد أخذه أحد قبلك',
   host_taken:'سبقك أحد بالعزيمة 👑', host_only:'العازم وحده يحدد الميزانية', no_mode:'اختر نظام الدفع أولاً', not_gulf:'العزيمة متاحة في النظام الخليجي فقط', not_kr:'تسجيل الطلبات في النظام الكوري فقط', bad_mode:'نظام دفع غير صحيح', bad_count:'العدد بين ١ و٥٠', voting_closed:'انتهى التصويت',
   char_taken:'هذه الشخصية مأخوذة في إحدى مجموعاتك، اختر غيرها',
   not_enough:'لم يكتمل عدد المشاركين بعد',
@@ -4375,6 +4392,47 @@ function itemPop(d) {
   const h = it.sheet(), m = h.match(/<span class="opill( act)?">([^<]*)<\/span>/);   // the item's own heading becomes the box header
   return popCards(it.n, it.ic, m ? m[2] : '', !!(m && m[1]), [{ k: 'main', t: '', h: h.replace(/<div class="okick">[\s\S]*?<\/div>/, '') }]);
 }
+/* ----- seats: one row strip — I put my booked seat, the group picks the seats beside me ----- */
+async function loadSeats() { try { S.rseats = await grpc('seat_list'); } catch { S.rseats = S.rseats || []; } if (S.goPop === 'clap') renderSoft(); }
+// read a booking message: «Row F Seats 9, 10» · «صف F مقعد ٩» · «F9 F10» (read on the phone only, never sent anywhere)
+function parseBooking(t) {
+  t = String(t || '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).toUpperCase();
+  let row = (t.match(/(?:ROW|صف|الصف)\s*[:\-#]?\s*([A-Z]{1,2})\b/) || [])[1] || null, seats = [];
+  const sm = t.match(/(?:SEATS?|المقاعد|مقاعد|المقعد|مقعد)\s*(?:NO\.?|رقم)?\s*[:\-#]?\s*((?:[A-Z]{0,2}\s?-?\s?\d{1,2}\s*(?:,|،|و|&|AND|\/)?\s*)+)/);
+  if (sm) seats = [...sm[1].matchAll(/([A-Z]{0,2})\s?-?\s?(\d{1,2})/g)].map(x => { if (x[1] && !row) row = x[1]; return +x[2]; });
+  if (!row || !seats.length) {
+    const toks = [...t.matchAll(/\b([A-Z]{1,2})\s?-?(\d{1,2})\b/g)].filter(x => !['AM', 'PM', 'HD', 'ID', 'NO'].includes(x[1]));
+    if (toks.length) { const cnt = {}; toks.forEach(x => cnt[x[1]] = (cnt[x[1]] || 0) + 1); const best = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+      row = row || best; if (!seats.length) seats = toks.filter(x => x[1] === row).map(x => +x[2]); }
+  }
+  seats = [...new Set(seats.filter(x => x >= 1 && x <= 99))].slice(0, 12);
+  return row && seats.length ? { row, seats } : null;
+}
+function seatStrip() {
+  const L = S.rseats;
+  if (!L) return '<p class="ppm">جارٍ التحميل…</p>';
+  const mine = L.find(x => x.mine), booker = L.find(x => x.booked && x.by_me === false && x.by) || L.find(x => x.booked);
+  const form = `<form data-form="seat-book" class="seatform">
+      <div class="row"><span style="flex:1"><label for="sbR">الصف</label><input id="sbR" name="row" maxlength="2" placeholder="F" autocapitalize="characters" value="${esc(mine ? mine.row : '')}"></span>
+      <span style="flex:1"><label for="sbS">مقعدي</label><input id="sbS" name="seat" inputmode="numeric" placeholder="9" value="${esc(mine ? mine.seat : '')}"></span></div>
+      <label for="sbT">أو الصق رسالة الحجز</label><textarea id="sbT" name="txt" rows="2" placeholder="مثال: Row F · Seats 9, 10, 11"></textarea>
+      <div class="ppb"><button class="p" type="submit">ثبّت المقاعد</button>${L.length ? '<button type="button" data-act="seat-form">إلغاء</button>' : ''}</div>
+      <p class="ppm">المقعد الأول لك، والباقي محجوز للشلة يختارون منه. الرسالة تُقرأ في جوالك فقط.</p></form>`;
+  if (!L.length || S.seatForm) return (L.length ? '' : '<p class="ppm" style="margin-bottom:8px">حجزت من موقع السينما؟ اكتب مقعدك، والشلة يختارون مقاعدهم جنبك.</p>') + form;
+  const rows = {}; L.forEach(x => (rows[x.row] = rows[x.row] || []).push(x));
+  const strip = Object.keys(rows).sort().map(r => {
+    const xs = rows[r], nums = xs.map(x => x.seat), lo = Math.max(1, Math.min(...nums) - 2), hi = Math.max(...nums) + 2, from = hi - lo > 11 ? Math.max(1, (mine && mine.row === r ? mine.seat : nums[0]) - 5) : lo, to = Math.min(hi, from + 11);
+    let cells = '';
+    for (let k = from; k <= to; k++) { const x = xs.find(y => y.seat === k);
+      const cls = !x ? 'free' : x.mine ? 'mine' : x.held ? 'held' : 'taken';
+      cells += `<button type="button" class="sst ${cls}" data-act="seat-pick" data-r="${r}" data-s="${k}" ${cls === 'taken' ? 'disabled' : ''} aria-label="${esc(r + k)}${x && x.n ? ' ' + esc(x.n) : ''}">${x && x.n ? av(x.a, x.n) : ''}<small>${n(k)}</small>${x && x.booked ? '<i>✓</i>' : ''}</button>`; }
+    return `<div class="srow"><b>${r}</b><div class="sseats">${cells}</div></div>`;
+  }).join('');
+  const say = mine ? `مقعدك ${mine.row}${n(mine.seat)}${mine.booked ? ' · محجوز ✓' : ' · لم تحجزه بعد'}` : booker ? `${esc(booker.by_me ? 'أنت' : booker.by)} حجز ${booker.row}${n(booker.seat)} · اختر مقعدك جنبه` : 'اختر مقعدك';
+  return `<div class="ppm" style="margin-bottom:8px">${say}</div><div class="sscreen">الشاشة</div>${strip}
+    <div class="slegend"><span><i class="lg mine"></i>مقعدك</span><span><i class="lg held"></i>محجوز لكم</span><span><i class="lg free"></i>فاضي</span></div>
+    <div class="ppb" style="margin-top:8px">${mine && !mine.booked ? '<button type="button" class="p" data-act="seat-booked">حجزته ✓</button>' : ''}<button type="button" data-act="seat-form">${mine ? 'غيّر من رسالة الحجز' : 'حجزت مقاعد؟'}</button></div>`;
+}
 function cinemaPop(d) {
   const r = d.round; if (!r || r.phase === 'cancelled') return cinemaIdlePop();
   const voting = r.phase === 'voting', wm = !voting && d.movies.find(x => x.id === d.winner.movie_id), ws = !voting && nightSlot(d);
@@ -4398,6 +4456,7 @@ function cinemaPop(d) {
     { k: 'clash', t: 'نفس الفيلم', h: filmClashCard(d) },
     home ? { k: 'home', t: 'أي بيت؟', h: homeStep(d) } : null,
     { k: 'films', t: voting ? 'التصويت' : 'السهرة', h: main },
+    !voting && venueOf(d) !== 'home' ? { k: 'seats', t: 'المقاعد', h: seatStrip() } : null,
     voting ? { k: 'picks', t: 'ترشيحات المجموعات', h: picksRow() } : null,
     voting ? { k: 'cine', t: 'في السينما الآن', h: discoverSections('cine') } : null,
     voting ? { k: 'stream', t: 'في البيت · على المنصات', h: discoverSections('home') } : null]);
@@ -5546,6 +5605,9 @@ const acts = {
   }),
   'pop-step': t => { const c = [...document.querySelectorAll('.gopop .pcard')].findIndex(x => x.dataset.k === t.dataset.s); if (c >= 0) cardGo(c, true); },
   'pcard-go': t => cardGo(+t.dataset.i, true),
+  'seat-form': () => { S.seatForm = !S.seatForm; renderSoft(); },
+  'seat-pick': t => guard(async () => { await grpc('seat_pick', { p_row: t.dataset.r, p_seat: +t.dataset.s }); await loadSeats(); }),
+  'seat-booked': () => guard(async () => { await grpc('seat_booked', { p_booked: true }); await loadSeats(); toast('تمام، مقعدك محجوز ✓'); }),
   'host-form': () => { S.popIn = false; S.hostForm = !S.hostForm; renderSoft(); },
   'host-off': () => guard(async () => { await grpc('offer_host', { p_on: false, p_capacity: null, p_from: null, p_to: null, p_platforms: [] }); S.popIn = false; await loadHomeBox(); toast('ألغيت عرض بيتك'); }),
   'host-vote': t => guard(async () => { const id = t.dataset.id, again = S.hst && S.hst.my_vote === id; await grpc('vote_host', { p_host: again ? null : id }); S.popIn = false; await loadHomeBox(); }),
@@ -5567,7 +5629,7 @@ const acts = {
   'gos-open': () => { S.popCard = null; if (S.orbKey === 'new' && S.data && !S.allMode && !S.newPage) { S.goPop = 'new'; S.popIn = true; renderSoft(); S.popIn = false; return; }
     if (S.orbKey === 'plate' && S.data && !S.allMode && !S.newPage) { loadFoodBox(); S.goPop = 'plate'; S.popIn = true; renderSoft(); S.popIn = false; return; }
     if ((S.orbKey === 'tent' || S.orbKey === 'brain') && S.data && !S.allMode && !S.newPage) { S.goPop = S.orbKey; S.popIn = true; renderSoft(); S.popIn = false; return; }
-    if (S.orbKey === 'clap' && S.data && !S.allMode && !S.newPage) { loadRecs(); if (S.data.round && S.data.round.phase !== 'cancelled') loadHomeBox(); S.popStep = null; S.hostForm = false; S.goPop = 'clap'; S.popIn = true; renderSoft(); S.popIn = false; return; } S.goSheet = S.orbKey; S.goSheetShown = false; render(); requestAnimationFrame(() => requestAnimationFrame(() => { S.goSheetShown = true; const g = $('#gos'); if (g) g.classList.add('open'); })); },
+    if (S.orbKey === 'clap' && S.data && !S.allMode && !S.newPage) { loadRecs(); if (S.data.round && S.data.round.phase !== 'cancelled') { loadHomeBox(); loadSeats(); } S.popStep = null; S.hostForm = false; S.goPop = 'clap'; S.popIn = true; renderSoft(); S.popIn = false; return; } S.goSheet = S.orbKey; S.goSheetShown = false; render(); requestAnimationFrame(() => requestAnimationFrame(() => { S.goSheetShown = true; const g = $('#gos'); if (g) g.classList.add('open'); })); },
   'gos-close': () => { const g = $('#gos'); if (g) g.classList.remove('open'); S.goSheetShown = false; setTimeout(() => { if (!S.goSheetShown) { S.goSheet = null; const b = $('.gosbody'); if (b) b.innerHTML = ''; } }, 320); },
   'gos-groups': () => { S.goSheet = null; S.goSheetShown = false; S.modal = { type: 'gpick' }; render(); },
   'all-mode': () => { S.modal = null; S.newPage = false; S.allMode = true; S.view = 'home'; loadOverview(); render(); window.scrollTo(0, 0); },
@@ -6014,6 +6076,11 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('submit', e => {
   const f = e.target.closest('[data-form]'); if (!f) return;
+  if (f.dataset.form === 'seat-book') { e.preventDefault(); const fd = new FormData(f);
+    const p = parseBooking(fd.get('txt')) || (/^[A-Za-z]{1,2}$/.test(String(fd.get('row')).trim()) && +String(fd.get('seat')).replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)) ? { row: String(fd.get('row')).trim().toUpperCase(), seats: [+String(fd.get('seat')).replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c))] } : null);
+    if (!p) { toast('ما قدرت أقرأ الصف والمقعد. اكتبهم بنفسك.'); return; }
+    guard(async () => { await grpc('seat_set', { p_row: p.row, p_seats: p.seats, p_booked: true }); S.seatForm = false; await loadSeats(); toast(`ثبّتنا ${p.row}${n(p.seats[0])}${p.seats.length > 1 ? ` و${n(p.seats.length - 1)} للشلة` : ''}`); });
+    return; }
   e.preventDefault(); const fn = forms[f.dataset.form]; if (fn) fn(f);
 });
 document.addEventListener('change', e => {
