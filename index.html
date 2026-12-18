@@ -1723,7 +1723,7 @@ function bpParts(o) {
   const hx = (4 + 22 * w).toFixed(1), fx = (8 * Math.max(w, .7)).toFixed(1), frx = (7 * Math.max(w, .7)).toFixed(1);
   const hands = `<g class="hand hl"><circle cx="-${hx}" cy="-18" r="5" fill="${sk}"/></g><g class="hand hr"><circle cx="${hx}" cy="-18" r="5" fill="${sk}"/></g>`;
   const feet = `<g><ellipse cx="-${fx}" cy="-1" rx="${frx}" ry="3.2" fill="#121212"/><ellipse cx="${fx}" cy="-1" rx="${frx}" ry="3.2" fill="#121212"/></g>`;
-  return { head: `<g class="hd" transform="translate(0,-62) scale(.3) translate(-176,-176)" stroke-width="9.3">${back}${face}${beard}${eyes}${mouth}${top}</g>`, body: `<g>${body}</g>`, hands, feet };
+  return { head: `<g class="hd" transform="translate(0,-56) scale(.3) translate(-176,-176)" stroke-width="9.3">${back}${face}${beard}${eyes}${mouth}${top}</g>`, body: `<g>${body}</g>`, hands, feet };
 }
 // one character drawing for everything: avatars (head), the GO scene and the picker (full)
 function ddSvg(kind, mode = 'full', solid, mood) {
