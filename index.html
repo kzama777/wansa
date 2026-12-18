@@ -1698,10 +1698,14 @@ function bpParts(o) {
   }
   // beard
   let beard = '';
-  if (o.beard === 1) beard = `<path d="M108 196 C108 240 138 262 166 257 C190 252 202 228 200 196 C188 212 172 218 154 218 C134 218 118 210 108 196 Z" fill="${hair}"/>`;
-  else if (o.beard === 2) beard = `<path d="M134 214 C146 204 168 204 180 214 C168 211 146 211 134 214 Z" fill="${hair}"/><path d="M144 232 C146 250 168 252 172 232 C164 236 152 236 144 232 Z" fill="${hair}"/>`;
-  else if (o.beard === 3) beard = [[114, 204], [118, 218], [126, 230], [138, 238], [152, 242], [166, 240], [180, 234], [190, 222], [194, 208], [132, 222], [146, 228], [162, 228], [176, 222], [140, 212], [172, 212]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="${dk}" stroke="none"/>`).join('');
-  else if (o.beard === 4) beard = `<path d="M132 214 C146 202 168 202 182 214 C168 210 146 210 132 214 Z" fill="${hair}"/>`;
+  const BEARD = `M106 148 C97 178 100 216 116 237 C132 257 166 263 190 249 C208 237 219 214 221 190 L207 184 C205 203 197 213 185 215 C171 207 143 207 129 213 C119 206 115 188 116 158 Z`;
+  if (o.beard === 1) beard = `<path d="${BEARD}" fill="${hair}"/>`;
+  else if (o.beard === 2) beard = `<path d="M131 214 C144 203 170 203 183 214 L180 223 C178 238 168 247 157 247 C146 247 136 238 134 223 Z" fill="${hair}"/><path d="M147 225 L167 225" stroke="${sk}" stroke-width="5"/>`;
+  else if (o.beard === 3) { let d = ''; for (let y = 154; y <= 254; y += 10) for (let x = 100; x <= 222; x += 10) {
+      const xx = x + ((y / 10) % 2 ? 5 : 0), side = xx < 118 || xx > 200, jaw = y > 214 && y < 256 - Math.abs(xx - 156) * 0.35, lip = y > 206 && y < 214 && xx > 132 && xx < 182;
+      if ((side && y < 226 && !(xx > 200 && y < 186) && !(xx > 214)) || jaw || lip) d += `<circle cx="${xx}" cy="${y}" r="2.3" fill="${dk}" stroke="none"/>`; }
+    beard = `<clipPath id="bpjaw"><path d="M108 214 C96 180 96 134 112 108 C132 80 182 70 214 92 C240 112 242 160 228 196 C218 222 198 240 174 244 C150 248 118 238 108 214 Z"/></clipPath><g clip-path="url(#bpjaw)"><path d="${BEARD}" fill="${hair}" stroke="none" opacity=".22"/>${d}</g>`; }
+  else if (o.beard === 4) beard = `<path d="M130 214 C144 201 170 201 184 214 C170 209 144 209 130 214 Z" fill="${hair}"/>`;
   // eyes and glasses
   let eyes = `<g transform="translate(138,180)"><circle class="eye" r="6.5" fill="${dk}"/></g><g transform="translate(166,180)"><circle class="eye" r="6.5" fill="${dk}"/></g>`;
   if (o.g) eyes += `<path d="M131 168 L127 160 M139 166 L139 157 M163 166 L163 157 M171 168 L175 160" stroke-width="5"/>`;
