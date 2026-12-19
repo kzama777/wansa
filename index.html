@@ -1265,6 +1265,14 @@ img.poster,.mv img{filter:none}
 .hs.sold.t-prem,.hs.sold.t-vip,.hs.sold.t-wc{background:#d9d9de;border-color:#d9d9de}.hs.sold.t-wc::after{content:''}
 .lg.t-prem{border-color:#5BBF8A!important;background:#eaf7ef!important}.lg.t-vip{border-color:#C9A227!important;background:#fff6dc!important}.lg.t-wc{border-color:#2F6FDE!important;background:#eaf1fd!important}
 .hpick{display:flex;flex-direction:column;gap:6px;margin:4px 0}.hpc small{font-size:.7rem;font-weight:900;color:#6b6b74}.hpc .fng{margin:4px 0 0}
+.reelw{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0}.reelw small{font-size:.7rem;font-weight:800;color:#6b6b74}
+.reel{position:relative;width:100%;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px calc(50% - 30px);direction:ltr;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);
+  background:repeating-linear-gradient(90deg,#121212 0 2px,transparent 2px 12px) center bottom/100% 6px no-repeat}
+.reel::-webkit-scrollbar{display:none}
+.reel button{flex:0 0 60px;height:38px;scroll-snap-align:center;border:2.5px solid #121212;border-radius:12px;background:#fff;font:inherit;font-size:.86rem;font-weight:900;color:#131316;
+  transform:scale(calc(1 - var(--d, 0) * .25)) rotateY(calc(var(--d, 0) * 25deg));opacity:calc(1 - var(--d, 0) * .5);transition:background .2s}
+.reel button.on{background:#121212;color:#fff}
 .fform{display:flex;gap:6px;margin:8px 0 2px}.fform input,.fform select{flex:1;min-width:0;height:36px;border:2px solid #121212;border-radius:12px;padding:0 10px;font:inherit;font-size:.8rem;background:#fff;color:#131316}
 .fform select{flex:0 0 92px;padding:0 6px}.fform button{flex:none;height:36px;padding:0 14px;border-radius:12px;border:0;background:#121212;color:#fff;font:inherit;font-size:.78rem;font-weight:900}
 .fbk{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px;border:2.5px solid #121212;border-radius:16px;background:#fff}.fbk.ok{background:#eef8f1}
@@ -4613,13 +4621,14 @@ function bdayPop() {
     : `<div class="ppm">ما فيه أعياد ميلاد قريبة. تأكد إن كل واحد مضيف عيد ميلاده.</div><div class="ppb"><button type="button" class="p" data-act="open-profile">أضف عيد ميلادك</button></div>` });
   if (p) {
     const g = p.gifts || [];
-    cards.push({ k: 'gift', t: 'الهدية', h: `${g.length ? `<div class="fpls">${g.slice(0, 5).map(x => `<div class="fpl static">${ico('cake')}<span class="fpx"><b>${esc(x.title)}${x.top && g.length > 1 ? ' 👑' : ''}</b><small>${x.price != null ? money(x.price, cur) + '، ' : ''}${n(x.n)} يبونها</small></span>
+    cards.push({ k: 'gift', t: 'الهدية', h: `${g.length ? `<div class="fpls">${g.slice(0, 5).map(x => `<div class="fpl static">${ico('cake')}<span class="fpx"><b>${esc(x.title)}${x.top && g.length > 1 ? ' 👑' : ''}</b><small>${x.price != null ? money(x.price, cur) + '، ' : ''}${n(x.n)} يبونها${x.top && p.pool ? '، نصيبك ' + money(p.pool.share, cur) : ''}</small></span>
         <button type="button" class="fpa${x.me ? ' on' : ''}" data-act="bd-gvote" data-id="${x.id}" aria-pressed="${!!x.me}" aria-label="أبيها">${x.me ? '♥' : '♡'}</button></div>`).join('')}</div>` : '<div class="ppm">وش نجيب له؟ اقترحوا، وصوّتوا بالقلب.</div>'}
       <form class="fform" data-form="bd-gift"><input name="title" maxlength="80" placeholder="فكرة هدية" required><input name="price" type="number" inputmode="decimal" min="0" step="1" placeholder="السعر" style="flex:0 0 76px"><button type="submit">أضف</button></form>` });
     const pl = p.pool;
     cards.push({ k: 'pool', t: 'القطّة', h: `<div class="fng">${[['pool', 'نشتريها سوا'], ['each', 'كل واحد يجيب هديته']].map(([k, l]) => `<button type="button" class="${p.mode === k ? 'on' : ''}" data-act="bd-mode" data-m="${k}" aria-pressed="${p.mode === k}">${l}</button>`).join('')}</div>
       ${p.mode === 'pool' && p.solo ? `<div class="fbk"><span class="fok">🎁</span><div><b>بتجيب هديتك لوحدك</b><small>الباقين يتقاسمون الهدية بدونك</small></div><button type="button" class="fpa" data-act="bd-solo">أشارك معهم</button></div>`
-      : p.mode === 'pool' ? (pl ? `<div class="fbill"><div><b>${money(pl.price, cur)}</b><small>${esc(pl.gift)}</small></div><div><b>${money(pl.share, cur)}</b><small>نصيبك</small></div></div>
+      : p.mode === 'pool' ? (pl ? `<div class="fbill"><div><b>${money(pl.budget, cur)}</b><small>${pl.pct < 100 ? `الميزانية، ${n(pl.pct)}٪ من سعر ${esc(pl.gift)}` : 'ميزانية ' + esc(pl.gift)}</small></div><div><b>${money(pl.share, cur)}</b><small>نصيبك</small></div></div>
+          <div class="reelw"><small>ميزانيتي</small><div class="reel" data-reel="1">${[100, 90, 80, 70, 60, 50].map(v => `<button type="button" class="${pl.my_pct === v ? 'on' : ''}" data-act="bd-cut" data-v="${v}" aria-pressed="${pl.my_pct === v}">${n(v)}٪</button>`).join('')}</div><small>${pl.cut_n ? (pl.cut_n === 1 ? 'واحد اقترح تخفيض' : n(pl.cut_n) + ' اقترحوا تخفيض') + '، والميزانية تمشي على رأي الأغلبية' : 'لفّ البكرة لو تبي تخفّض الميزانية'}</small></div>
           <div class="fbk${pl.paid_me ? ' ok' : ''}">${pl.paid_me ? '<span class="fok">✓</span>' : ''}<div><b>${pl.paid_me ? 'دفعت نصيبك' : 'ما دفعت نصيبك بعد'}</b><small>دفع ${n(pl.paid_n)} من ${n(pl.count)}</small></div><button type="button" class="fpa" data-act="bd-paid">${pl.paid_me ? 'تراجع' : 'دفعت'}</button></div><button type="button" class="flink" data-act="bd-solo">أبي أجيب هدية لوحدي</button>`
         : '<div class="ppm">أضيفوا سعر للهدية اللي عليها أكثر أصوات، ونقسمه عليكم.</div><button type="button" class="flink" data-act="bd-solo">أبي أجيب هدية لوحدي</button>')
       : p.mode === 'each' ? '<div class="ppm">كل واحد يجيب هديته بنفسه 🎁</div>' : '<div class="ppm">نشتري هدية وحدة سوا ونتقاسم سعرها، ولا كل واحد يجيب هديته؟</div>'}
@@ -4647,6 +4656,18 @@ function bdayPop() {
   return popCards('عيد ميلاد', 'cake', st, false, cards);
 }
 const BD_HAT = '<span class="bdhat" aria-hidden="true"><svg viewBox="0 0 24 30"><path d="M3 27 L12 3 L21 27 Z" fill="#F2C14E" stroke="#121212" stroke-width="2.4" stroke-linejoin="round"/><path d="M7 17 L15.5 13 M5.5 22 L17.5 17" stroke="#E2453C" stroke-width="2.4"/><circle cx="12" cy="3" r="2.8" fill="#E2453C" stroke="#121212" stroke-width="2"/></svg></span><span class="bdconf" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>';
+// the little budget reel: centre the chosen value, and pick whatever stops in the middle after a swipe
+function initReel() {
+  document.querySelectorAll('.reel[data-reel]').forEach(r => {
+    const on = r.querySelector('.on'); if (on && !r.dataset.init) { r.scrollLeft = on.offsetLeft - (r.clientWidth - on.offsetWidth) / 2; }
+    if (r.dataset.init) return; r.dataset.init = '1'; let tm;
+    r.addEventListener('scroll', () => { clearTimeout(tm); r.querySelectorAll('button').forEach(b => { const c = b.offsetLeft + b.offsetWidth / 2 - r.scrollLeft - r.clientWidth / 2; b.style.setProperty('--d', Math.min(1, Math.abs(c) / 90).toFixed(2)); });
+      tm = setTimeout(() => { const mid = r.scrollLeft + r.clientWidth / 2; let best = null, bd = 1e9; r.querySelectorAll('button').forEach(b => { const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = b; } });
+        if (best && !best.classList.contains('on')) { S.reelBusy = false; acts['bd-cut'](best); } }, 380); }, { passive: true });
+    r.dispatchEvent(new Event('scroll'));
+  });
+}
+
 const bdPlan = () => S.bday && S.bday.plan;
 async function bdDo(fn, ok) { await fn(); await loadBday(true); if (ok) toast(ok); }
 
@@ -4997,7 +5018,7 @@ function initGround() {
 }
 function initOrbit() {
   const stage = $('#ostage'); if (!stage || stage.dataset.ready) return; stage.dataset.ready = '1';
-  initGround(); fitGos(); initRail(); clipMount(); initCards();
+  initGround(); fitGos(); initRail(); clipMount(); initCards(); initReel();
   if (!+stage.dataset.n) return;
   const N = +stage.dataset.n, STEP = N <= 5 ? 40 : Math.max(360 / N, 36), P = N * STEP, R = 100, hub = $('#ohub');
   const items = [...stage.querySelectorAll('.oit')], says = [...stage.querySelectorAll('.gosay>div')];
@@ -6056,6 +6077,7 @@ const acts = {
   'bd-gvote': t => guard(() => bdDo(() => grpc('bday_gift_vote', { p_gift: t.dataset.id }))),
   'bd-mode': t => guard(() => bdDo(() => grpc('bday_mode', { p_uid: bdPlan().uid, p_mode: bdPlan().mode === t.dataset.m ? null : t.dataset.m }))),
   'bd-solo': () => guard(() => bdDo(() => grpc('bday_solo', { p_uid: bdPlan().uid }))),
+  'bd-cut': t => { if (S.reelBusy) return; guard(() => bdDo(() => grpc('bday_cut', { p_uid: bdPlan().uid, p_pct: +t.dataset.v }))); },
   'bd-paid': () => guard(() => bdDo(() => grpc('bday_paid', { p_uid: bdPlan().uid }))),
   'bd-ovote': t => guard(() => bdDo(() => grpc('bday_opt_vote', { p_opt: t.dataset.id }))),
   'bd-book': t => guard(() => bdDo(() => grpc('bday_book', { p_uid: bdPlan().uid, p_action: t.dataset.a }), t.dataset.a === 'claim' ? 'شكراً! أكّد بعد ما تحجز' : '')),
