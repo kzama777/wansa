@@ -1050,7 +1050,8 @@ img.poster,.mv img{filter:none}
 .gos .ognd{left:-22px;top:36px;width:44px}
 .gosay{position:absolute;left:-150px;width:300px;top:34px;height:60px;text-align:center;pointer-events:none}
 .gocrew{position:absolute;left:-150px;width:300px;top:110px;height:52px;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-items:end;pointer-events:none}
-.gocrew span{display:block;height:52px}.gocrew svg{width:100%;height:100%;display:block}
+.gocrew span,.gocrew .gcm{display:block;height:52px;padding:0;border:0;background:none}.gocrew svg{width:100%;height:100%;display:block;pointer-events:none}
+.gocrew .gcm{pointer-events:auto;cursor:pointer;opacity:.35;filter:grayscale(.7);transition:opacity .35s,filter .35s,transform .2s}.gocrew .gcm.lit{opacity:1;filter:none}.gocrew .gcm:active{transform:scale(.94)}
 .gos.menuing .gocrew{opacity:0}
 .gosay div{position:absolute;inset:0;transition:opacity .18s,transform .22s}.gosay div.out{opacity:0;transform:translateY(4px)}
 .gosay b{display:block;font-size:1.05rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ivory)}
@@ -4679,7 +4680,8 @@ function initReel() {
 function crewHtml(d) {
   if (!d || S.allMode || S.newPage) return '';
   const me = d.member && d.member.id, ro = ((d.roster || []).filter(x => x.id !== me && x.id !== (S.me && S.me.id))).slice(0, 7);
-  return `<div class="gocrew" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => { const x = ro[i]; return `<span>${x ? (presetOf(x.a) ? ddSvg(presetOf(x.a).dd, 'full') : noCharSvg(x.n, 'full')) : ''}</span>`; }).join('')}</div>`;
+  const lit = S.crewLit || {}, now = Date.now();
+  return `<div class="gocrew">${Array.from({ length: 7 }, (_, i) => { const x = ro[i]; return x ? `<button type="button" class="gcm${lit[x.id] > now ? ' lit' : ''}" data-act="crew-tap" data-id="${esc(x.id)}" aria-label="${esc(x.n)}">${presetOf(x.a) ? ddSvg(presetOf(x.a).dd, 'full') : noCharSvg(x.n, 'full')}</button>` : '<span></span>'; }).join('')}</div>`;
 }
 const bdPlan = () => S.bday && S.bday.plan;
 async function bdDo(fn, ok) { await fn(); await loadBday(true); if (ok) toast(ok); }
@@ -5022,6 +5024,7 @@ function initGround() {
   g.addEventListener('pointerdown', e => { s = { x: e.clientX, y: e.clientY, id: e.pointerId }; try { g.setPointerCapture(e.pointerId); } catch { /* ignore */ } });
   g.addEventListener('pointermove', e => { if (!s) return; const dx = e.clientX - s.x; const gos = $('#gos'); if (gos) gos.style.setProperty('--gx', Math.max(-60, Math.min(60, dx)) + 'px'); });
   const end = e => { if (!s) return; const dx = e.clientX - s.x, dy = e.clientY - s.y; s = null; const gos = $('#gos'); if (gos) gos.style.removeProperty('--gx');
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) { const c = document.elementsFromPoint(e.clientX, e.clientY).find(el => el.classList && el.classList.contains('gcm')); if (c) acts['crew-tap'](c); return; }
     if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
     const pages = goPages(), i = pages.indexOf(goPageNow()), j = i + (dx > 0 ? 1 : -1);   // RTL: finger to the right = next
     if (j < 0 || j >= pages.length) return;
@@ -6086,6 +6089,8 @@ const acts = {
   'fours-go': t => foodGo((S.foursShown || [])[+t.dataset.i]),
   fnogo: t => guard(async () => { const fb = S.fbox, k = t.dataset.k, m = new Set(fb.mynogo || []); m.has(k) ? m.delete(k) : m.add(k); fb.mynogo = [...m];
     await rpc('set_nogo', { p_items: fb.mynogo }); fb.nogo = await grpc('group_nogo'); renderSoft(); }),
+  'crew-tap': t => { const id = t.dataset.id; S.crewLit = { ...(S.crewLit || {}), [id]: Date.now() + 25e3 }; t.classList.add('lit');
+    clearTimeout((S.crewTm || {})[id]); S.crewTm = { ...(S.crewTm || {}), [id]: setTimeout(() => { document.querySelectorAll(`.gcm[data-id="${CSS.escape(id)}"]`).forEach(b => b.classList.remove('lit')); }, 25e3) }; },
   'bd-pick': t => guard(async () => { const b = await grpc('bday_get', { p_uid: t.dataset.id }); S.bday = { ...b, gid: S.gid, at: Date.now() }; S.popCard = 1; renderSoft(); }),
   'bd-gvote': t => guard(() => bdDo(() => grpc('bday_gift_vote', { p_gift: t.dataset.id }))),
   'bd-mode': t => guard(() => bdDo(() => grpc('bday_mode', { p_uid: bdPlan().uid, p_mode: bdPlan().mode === t.dataset.m ? null : t.dataset.m }))),
