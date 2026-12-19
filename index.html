@@ -1056,6 +1056,7 @@ img.poster,.mv img{filter:none}
 .gosay b{display:block;font-size:1.05rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ivory)}
 .gosay small{display:block;font-size:.8rem;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gosay i{font-style:normal;color:#F06A3E}
 .urg{width:1.25em;height:1.25em;vertical-align:-.3em;margin-inline-end:4px;overflow:visible;display:inline-block}
+.urg.off{visibility:hidden}.urg.off *{animation:none!important}
 .urg .uh,.urg .um{transform-box:view-box;transform-origin:0 0}
 .urg .uh{animation:urgh 5.3s cubic-bezier(.6,-.3,.3,1.4) infinite}
 .urg .um{animation:urgm 3.7s cubic-bezier(.7,0,.2,1.5) infinite}
@@ -3035,6 +3036,7 @@ function statusLine(d) {
 }
 /* a small doodle clock with hands that spin at random: shown wherever something needs doing soon */
 const URG = '<svg class="urg" viewBox="-13 -14 26 27" aria-hidden="true"><g stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-9)"><path d="M-8 -9.5 L-5.5 -7 M8 -9.5 L5.5 -7" fill="none"/><circle cx="-7.4" cy="-9.8" r="2.6" fill="#121212"/><circle cx="7.4" cy="-9.8" r="2.6" fill="#121212"/><path d="M-5.5 7.5 L-7.5 10.5 M5.5 7.5 L7.5 10.5" fill="none"/><circle r="8.6" fill="#fff"/><path d="M0 -6.4 L0 -5.2 M6.4 0 L5.2 0 M0 6.4 L0 5.2 M-6.4 0 L-5.2 0" stroke-width="1.4" fill="none"/><g class="uh"><path d="M0 0 L0 -3.6" fill="none"/></g><g class="um"><path d="M0 0 L0 -5.8" fill="none" stroke-width="1.7"/></g><circle r="1.1" fill="#121212" stroke="none"/></g></svg>';
+const URG_OFF = URG.replace('class="urg"', 'class="urg off"');
 const VTITLE = { cinema: 'السينما', outings: 'الطلعات', quizzes: 'الكويزات', outing: '', 'outing-new': 'جديد', records: 'الأرشيف', admin: 'الإدارة' };
 function backBar() {
   const t = S.view === 'outing' ? ((S.outing && S.outing.title) || '') : VTITLE[S.view] || '';
@@ -5004,7 +5006,7 @@ function goScene(d) {
       <div class="oring">${its.map((a, i) => `<button type="button" class="oit${i === cur ? ' on' : ''}" data-i="${i}" data-key="${a.key}" data-clip="${clipKind(a) || ''}" aria-label="${esc(a.n)}">${ico(a.ic)}${a.dot && !(S.mySt && S.mySt.mute) ? '<u></u>' : ''}</button>`).join('')}</div>
       ${N ? clipStart(clipKind(its[cur])) : ''}
       <div class="ognd"></div>${propsHtml(d)}<button type="button" class="gome" data-act="me-menu" aria-label="خياراتي" aria-expanded="${!!S.meMenu}">${meSvg}${S.bday && S.bday.mine && S.bday.mine.days === 0 ? BD_HAT : ''}</button>${meMenuHtml()}
-      ${rd ? `<div class="gosay"><div><b>${esc(rd.t)}</b><small>${rd.dot ? URG : ''}${esc(rd.s)}</small></div></div>` : N ? `<div class="gosay">${its.map((a, i) => `<div class="${i === cur ? '' : 'out'}"><b>${esc(a.t)}</b><small>${a.dot ? URG : ''}${esc(a.s || '')}</small></div>`).join('')}</div>` : empty}${crewHtml(d)}
+      ${rd ? `<div class="gosay"><div><b>${esc(rd.t)}</b><small>${rd.dot ? URG : URG_OFF}${esc(rd.s)}</small></div></div>` : N ? `<div class="gosay">${its.map((a, i) => `<div class="${i === cur ? '' : 'out'}"><b>${esc(a.t)}</b><small>${a.dot ? URG : URG_OFF}${esc(a.s || '')}</small></div>`).join('')}</div>` : empty}${crewHtml(d)}
       </div>
       <div class="goground" id="goground" aria-hidden="true"></div>${goDots()}${whenHtml()}${railHtml()}
       ${S.goHinted ? '' : '<div class="gohint">لفّ الرموز · اسحب تحت قدميك لتبدّل المجموعة</div>'}</div>
