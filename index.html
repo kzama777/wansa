@@ -1260,6 +1260,11 @@ img.poster,.mv img{filter:none}
 .gbrand .caret{position:relative}.gdot{position:absolute;top:-2px;inset-inline-end:-6px;width:8px;height:8px;border-radius:50%;background:#F06A3E;border:1.5px solid #fff}
 .gextras{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .gmerge{padding:12px;border:2.5px solid #121212;border-radius:16px;background:#fff;display:flex;flex-direction:column;gap:3px}.gmerge b{font-size:.88rem;font-weight:900}.gmerge small{font-size:.74rem;font-weight:700;color:#6b6b74;line-height:1.5}
+.hs.t-prem{border-color:#5BBF8A;background:#eaf7ef}.hs.t-vip{border-color:#C9A227;background:#fff6dc;border-radius:6px 6px 3px 3px}
+.hs.t-wc{border-color:#2F6FDE;background:#eaf1fd}.hs.t-wc::after{content:'♿';position:absolute;inset:0;display:grid;place-items:center;font-size:.5rem;color:#2F6FDE}
+.hs.sold.t-prem,.hs.sold.t-vip,.hs.sold.t-wc{background:#d9d9de;border-color:#d9d9de}.hs.sold.t-wc::after{content:''}
+.lg.t-prem{border-color:#5BBF8A!important;background:#eaf7ef!important}.lg.t-vip{border-color:#C9A227!important;background:#fff6dc!important}.lg.t-wc{border-color:#2F6FDE!important;background:#eaf1fd!important}
+.hpick{display:flex;flex-direction:column;gap:6px;margin:4px 0}.hpc small{font-size:.7rem;font-weight:900;color:#6b6b74}.hpc .fng{margin:4px 0 0}
 .fform{display:flex;gap:6px;margin:8px 0 2px}.fform input,.fform select{flex:1;min-width:0;height:36px;border:2px solid #121212;border-radius:12px;padding:0 10px;font:inherit;font-size:.8rem;background:#fff;color:#131316}
 .fform select{flex:0 0 92px;padding:0 6px}.fform button{flex:none;height:36px;padding:0 14px;border-radius:12px;border:0;background:#121212;color:#fff;font:inherit;font-size:.78rem;font-weight:900}
 .fbk{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px;border:2.5px solid #121212;border-radius:16px;background:#fff}.fbk.ok{background:#eef8f1}
@@ -1373,7 +1378,7 @@ img.poster,.mv img{filter:none}
 .sst.mine{box-shadow:0 0 0 2px #F5B700}
 .sst.taken{cursor:default}
 .sst i{position:absolute;right:-5px;top:-6px;width:13px;height:13px;border-radius:50%;background:#2FB67C;color:#fff;font-size:.5rem;font-style:normal;display:grid;place-items:center}
-.slegend{display:flex;gap:12px;justify-content:center;margin-top:6px}.slegend span{display:flex;align-items:center;gap:4px;font-size:.66rem!important;color:#6b6b74}
+.slegend{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;margin-top:6px}.slegend span{display:flex;align-items:center;gap:4px;font-size:.66rem!important;color:#6b6b74;white-space:nowrap!important}
 .slegend .lg{width:11px;height:11px;border-radius:3px;border:2px solid #121212;display:inline-block}.slegend .lg.free{border-color:#d0d0d8}.slegend .lg.held{border-style:dashed;background:#FFF4D6}.slegend .lg.mine{box-shadow:0 0 0 2px #F5B700}
 .seatform label{display:block;font-size:.7rem;font-weight:800;color:#6b6b74;margin:6px 0 3px}
 .seatform input,.seatform textarea{width:100%;border:2px solid #121212;border-radius:12px;padding:7px 10px;font:inherit;font-size:.82rem;background:#fff;resize:none}
@@ -1383,6 +1388,7 @@ img.poster,.mv img{filter:none}
 .hgrid{display:grid;grid-template-columns:14px 1fr;gap:3px 4px;align-items:center}
 .hrl{font-size:.58rem!important;font-weight:900;color:#8b8b94;text-align:center}
 .hrow{display:grid;gap:2px}
+.hall.dense .hgrid{gap:1px 4px}.hall.dense .hrow{gap:1px}.hall.dense .hs{aspect-ratio:1.5;border-width:1px;border-radius:2px}.hall.dense .hrl{font-size:.5rem!important;line-height:1!important}.hrl{line-height:1!important}
 .hs{position:relative;aspect-ratio:1;min-width:0;padding:0;border-radius:3px 3px 2px 2px;border:1.5px solid #9a9aa4;background:#fff;cursor:pointer}
 .hs.sold{background:#d9d9de;border-color:#d9d9de;cursor:default}
 .hs.held{border-style:dashed;border-color:#121212;background:#FFF4D6}
@@ -4797,28 +4803,47 @@ async function uploadSeatMap(file) {
     return null;
   } finally { S.smapReading = false; }
 }
+/* ----- ready-made halls (VOX and muvi): each row is [label, [[first column, how many, type], ...]] from the screen outward ----- */
+const HROWS = (labels, segs) => labels.split('').map(l => [l, segs]);
+const HALLS = [
+  { k: 'vox_gold', c: 'ڤوكس', n: 'جولد / ثيتر', rows: HROWS('ABCDEF', [[0, 2, 'vip'], [3, 2, 'vip'], [6, 2, 'vip'], [9, 2, 'vip']]) },
+  { k: 'vox_prem', c: 'ڤوكس', n: 'بريمير', rows: [['A', [[3, 5, 'std'], [8, 1, 'wc'], [9, 6, 'std']]], ...HROWS('BCDE', [[2, 13, 'std']]), ...HROWS('FG', [[2, 13, 'prem']]), ['H', [[0, 16, 'prem']]]] },
+  { k: 'vox_small', c: 'ڤوكس', n: 'بريمير صغيرة', rows: [['A', [[1, 2, 'std'], [3, 1, 'wc'], [4, 4, 'std']]], ...HROWS('BCD', [[1, 8, 'std']]), ...HROWS('EF', [[0, 9, 'prem']])] },
+  { k: 'vox_imax', c: 'ڤوكس', n: 'آيماكس', rows: [['A', [[2, 9, 'std'], [11, 2, 'wc'], [13, 9, 'std']]], ...HROWS('BC', [[0, 23, 'std']]), ...HROWS('DEF', [[1, 22, 'prem']]), ['G', [[0, 24, 'prem']]]] },
+  { k: 'muvi_x', c: 'مُوڤي', n: 'Screen X', rows: [['L', [[0, 3, 'std'], [4, 1, 'std'], [6, 2, 'wc'], [8, 1, 'std'], [10, 2, 'wc'], [13, 3, 'std']]], ...HROWS('KJIHGFED', [[0, 3, 'std'], [4, 8, 'std'], [13, 3, 'std']]), ...HROWS('CB', [[0, 3, 'std'], [4, 7, 'std'], [13, 3, 'std']]), ['A', [[1, 16, 'std']]]] },
+  { k: 'muvi_suite', c: 'مُوڤي', n: 'Suites', rows: [...HROWS('EDCB', [[0, 2, 'vip'], [3, 4, 'vip'], [8, 2, 'vip']]), ['A', [[0, 2, 'wc']]]] },
+  { k: 'muvi_xp', c: 'مُوڤي', n: 'Xperience', rows: [['R', [[0, 6, 'std'], [7, 5, 'wc'], [14, 3, 'wc'], [21, 3, 'std']]], ...HROWS('QPONMLK', [[0, 6, 'std'], [7, 13, 'std'], [21, 3, 'std']]), ...HROWS('JIHGFEDCB', [[0, 6, 'std'], [7, 13, 'std'], [21, 7, 'std']]), ['A', [[0, 28, 'std']]]] }
+];
+function hallLayout(h) {
+  return { screen: 'top', hall: h.k, rows: h.rows.map(([row, segs]) => { let k = 0; return { row, seats: segs.flatMap(([c0, cnt, t]) => Array.from({ length: cnt }, (_, i) => ({ n: ++k, col: c0 + i, s: 'free', t }))) }; }) };
+}
+function hallPicker() {
+  return `<div class="hpick">${['ڤوكس', 'مُوڤي'].map(c => `<div class="hpc"><small>${c}</small><div class="fng">${HALLS.filter(h => h.c === c).map(h => `<button type="button" data-act="hall-pick" data-k="${h.k}">${esc(h.n)}</button>`).join('')}</div></div>`).join('')}</div>`;
+}
+
 function hallGrid(lay) {
   const L = S.rseats || [], at = (r, k) => L.find(x => x.row === r && x.seat === k);
   const cols = Math.max(...lay.rows.map(x => Math.max(...x.seats.map(q => q.col)))) + 1;
   const rows = lay.screen === 'bottom' ? lay.rows.slice().reverse() : lay.rows;
   const body = rows.map(x => `<b class="hrl">${esc(x.row)}</b><div class="hrow" style="grid-template-columns:repeat(${cols},1fr)">${x.seats.map(q => {
     const c = at(x.row, q.n), cls = c ? (c.mine ? 'mine' : c.held ? 'held' : 'mem') : q.s === 'taken' ? 'sold' : 'free';
-    return `<button type="button" class="hs ${cls}" style="grid-column:${q.col + 1}" ${cls === 'sold' || cls === 'mem' ? 'disabled' : `data-act="seat-pick" data-r="${esc(x.row)}" data-s="${q.n}"`} aria-label="${esc(x.row + q.n)}${c && c.n ? ' ' + esc(c.n) : ''}">${c && c.n ? av(c.a, c.n) : ''}</button>`; }).join('')}</div>`).join('');
+    return `<button type="button" class="hs ${cls}${q.t && q.t !== 'std' ? ' t-' + q.t : ''}" style="grid-column:${q.col + 1}" ${cls === 'sold' || cls === 'mem' ? 'disabled' : `data-act="seat-pick" data-r="${esc(x.row)}" data-s="${q.n}"`} aria-label="${esc(x.row + q.n)}${c && c.n ? ' ' + esc(c.n) : ''}">${c && c.n ? av(c.a, c.n) : ''}</button>`; }).join('')}</div>`).join('');
   const scr = '<div class="hscr">الشاشة</div>';
-  return `<div class="hall">${lay.screen === 'bottom' ? '' : scr}<div class="hgrid">${body}</div>${lay.screen === 'bottom' ? scr : ''}</div>`;
+  return `<div class="hall${lay.rows.length > 13 || cols > 22 ? ' dense' : ''}">${lay.screen === 'bottom' ? '' : scr}<div class="hgrid">${body}</div>${lay.screen === 'bottom' ? scr : ''}</div>`;
 }
 function seatMapCard() {
   const m = S.smap;
   if (S.smapReading) return '<p class="ppm">أقرأ المقاعد من الصورة… لحظات</p><div class="ppfilms"><span class="ppph"></span><span class="ppph"></span><span class="ppph"></span></div>';
   if (m && m.layout && m.layout.rows) {
     const mine = (S.rseats || []).find(x => x.mine);
-    return `${hallGrid(m.layout)}<div class="slegend"><span><i class="lg mine"></i>مقعدك</span><span><i class="lg held"></i>محجوز لكم</span><span><i class="lg free"></i>فاضي</span><span><i class="lg sold"></i>مباع</span></div>
+    const ts = new Set(m.layout.rows.flatMap(r => r.seats.map(q => q.t || 'std'))), hn = (HALLS.find(h => h.k === m.layout.hall) || {}).n;
+    return `${hn ? `<p class="ppm" style="margin:0 0 6px">صالة ${esc(hn)}</p>` : ''}${hallGrid(m.layout)}<div class="slegend"><span><i class="lg mine"></i>مقعدك</span><span><i class="lg held"></i>محجوز لكم</span><span><i class="lg free"></i>${ts.size > 1 ? 'عادي' : 'فاضي'}</span>${ts.has('prem') ? '<span><i class="lg free t-prem"></i>بريميوم</span>' : ''}${ts.has('vip') ? '<span><i class="lg free t-vip"></i>فخم</span>' : ''}${ts.has('wc') ? '<span><i class="lg free t-wc"></i>كرسي متحرك</span>' : ''}<span><i class="lg sold"></i>مباع</span></div>
       <p class="ppm" style="margin:6px 0">${mine ? `مقعدك ${esc(mine.row)}${n(mine.seat)}. اضغط مقعداً آخر لتغييره.` : 'اضغط على مقعدك.'}</p>
-      <div class="ppb"><label class="smapup"><input type="file" name="smapf" accept="image/*" hidden>${ico('photo')}<span>صورة جديدة</span></label></div>`;
+      ${S.hallPick ? hallPicker() : ''}<div class="ppb"><button type="button" data-act="hall-open">${S.hallPick ? 'إلغاء' : 'غيّر الصالة'}</button><label class="smapup"><input type="file" name="smapf" accept="image/*" hidden>${ico('photo')}<span>صورة جديدة</span></label></div>`;
   }
   const pick = `<label class="smapup"><input type="file" name="smapf" accept="image/*" hidden>${ico('photo')}<span>${m ? 'صورة جديدة' : 'صوّر خريطة المقاعد'}</span></label>`;
   if (m === undefined) return '<p class="ppm">جارٍ التحميل…</p>';
-  if (!m) return `<p class="ppm" style="margin-bottom:10px">خذ لقطة شاشة لخريطة المقاعد من موقع السينما بعد ما تحجز، وارفعها هنا. بعدها كل واحد يضغط على مكانه فيها.</p>${pick}`;
+  if (!m || !m.path) return `<p class="ppm" style="margin-bottom:8px">اختر نوع الصالة، وكل واحد يضغط على مقعده:</p>${hallPicker()}<p class="ppm" style="margin:8px 0">صالة ثانية؟ صوّر خريطة المقاعد من موقع السينما، ونرسم القاعة منها.</p>${pick}`;
   const me = (m.pins || []).find(x => x.mine);
   return `<div class="smapw" data-smap="1"><img src="${esc(m.url || '')}" alt="خريطة المقاعد" draggable="false">${(m.pins || []).map(x => `<span class="smpin${x.mine ? ' mine' : ''}" style="left:${(x.x * 100).toFixed(2)}%;top:${(x.y * 100).toFixed(2)}%">${av(x.a, x.n)}</span>`).join('')}</div>
     <p class="ppm" style="margin:8px 0">${me ? 'هذا مكانك. اضغط مكاناً آخر لتغييره.' : 'اضغط على الصورة في مكان مقعدك.'}</p>
@@ -6035,6 +6060,8 @@ const acts = {
   'bd-ovote': t => guard(() => bdDo(() => grpc('bday_opt_vote', { p_opt: t.dataset.id }))),
   'bd-book': t => guard(() => bdDo(() => grpc('bday_book', { p_uid: bdPlan().uid, p_action: t.dataset.a }), t.dataset.a === 'claim' ? 'شكراً! أكّد بعد ما تحجز' : '')),
   'bd-claim': t => guard(() => bdDo(() => grpc('bday_item_claim', { p_item: t.dataset.id }))),
+  'hall-open': () => { S.hallPick = !S.hallPick; renderSoft(); },
+  'hall-pick': t => guard(async () => { const h = HALLS.find(x => x.k === t.dataset.k); if (!h) return; await grpc('seatmap_layout', { p_layout: hallLayout(h) }); S.hallPick = false; await loadSeatMap(); toast('صالة ' + h.n + ' جاهزة، اضغط مقعدك'); }),
   'fpick-start': t => { const p = (S.fpicksShown || [])[+t.dataset.i]; if (!p) return; S.goPop = null;
     S.newKind = 'restaurant'; S.newTitle = null; S.orepeat = { kind: 'restaurant', title: 'عشاء في ' + p.name, places: [{ name: p.name, ptype: p.ptype, map_url: p.map_url || '' }], slots: [], items: [], currency: myCur() };
     S.view = 'outing-new'; render(); window.scrollTo(0, 0); },
