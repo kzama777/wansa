@@ -4681,6 +4681,9 @@ function crewHtml(d) {
   if (!d || S.allMode || S.newPage) return '';
   const me = d.member && d.member.id, ro = ((d.roster || []).filter(x => x.id !== me && x.id !== (S.me && S.me.id))).slice(0, 7);
   const lit = S.crewLit || {}, now = Date.now();
+  // until the group fills up, the empty places show stand-in characters (same look, same places)
+  const used = new Set([S.me && S.me.avatar, ...ro.map(x => x.a)]), fill = PRESETS.filter(p => !used.has(p.id));
+  for (let k = 0; ro.length < 7 && k < fill.length; k++) ro.push({ id: 'ph' + k, n: fill[k].name || '', a: fill[k].id, ph: 1 });
   return `<div class="gocrew">${Array.from({ length: 7 }, (_, i) => { const x = ro[i]; return x ? `<button type="button" class="gcm${lit[x.id] > now ? ' lit' : ''}" data-act="crew-tap" data-id="${esc(x.id)}" aria-label="${esc(x.n)}">${presetOf(x.a) ? ddSvg(presetOf(x.a).dd, 'full') : noCharSvg(x.n, 'full')}</button>` : '<span></span>'; }).join('')}</div>`;
 }
 const bdPlan = () => S.bday && S.bday.plan;
