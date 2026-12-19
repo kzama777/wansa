@@ -4571,10 +4571,12 @@ function bdayPop() {
       <form class="fform" data-form="bd-gift"><input name="title" maxlength="80" placeholder="فكرة هدية" required><input name="price" type="number" inputmode="decimal" min="0" step="1" placeholder="السعر" style="flex:0 0 76px"><button type="submit">أضف</button></form>` });
     const pl = p.pool;
     cards.push({ k: 'pool', t: 'القطّة', h: `<div class="fng">${[['pool', 'نشتريها سوا'], ['each', 'كل واحد يجيب هديته']].map(([k, l]) => `<button type="button" class="${p.mode === k ? 'on' : ''}" data-act="bd-mode" data-m="${k}" aria-pressed="${p.mode === k}">${l}</button>`).join('')}</div>
-      ${p.mode === 'pool' ? (pl ? `<div class="fbill"><div><b>${money(pl.price, cur)}</b><small>${esc(pl.gift)}</small></div><div><b>${money(pl.share, cur)}</b><small>نصيبك</small></div></div>
-          <div class="fbk${pl.paid_me ? ' ok' : ''}">${pl.paid_me ? '<span class="fok">✓</span>' : ''}<div><b>${pl.paid_me ? 'دفعت نصيبك' : 'ما دفعت نصيبك بعد'}</b><small>دفع ${n(pl.paid_n)} من ${n(pl.count)}</small></div><button type="button" class="fpa" data-act="bd-paid">${pl.paid_me ? 'تراجع' : 'دفعت'}</button></div>`
-        : '<div class="ppm">أضيفوا سعر للهدية اللي عليها أكثر أصوات، ونقسمه عليكم.</div>')
-      : p.mode === 'each' ? '<div class="ppm">كل واحد يجيب هديته بنفسه 🎁</div>' : '<div class="ppm">نشتري هدية وحدة سوا ونتقاسم سعرها، ولا كل واحد يجيب هديته؟</div>'}` });
+      ${p.mode === 'pool' && p.solo ? `<div class="fbk"><span class="fok">🎁</span><div><b>بتجيب هديتك لوحدك</b><small>الباقين يتقاسمون الهدية بدونك</small></div><button type="button" class="fpa" data-act="bd-solo">أشارك معهم</button></div>`
+      : p.mode === 'pool' ? (pl ? `<div class="fbill"><div><b>${money(pl.price, cur)}</b><small>${esc(pl.gift)}</small></div><div><b>${money(pl.share, cur)}</b><small>نصيبك</small></div></div>
+          <div class="fbk${pl.paid_me ? ' ok' : ''}">${pl.paid_me ? '<span class="fok">✓</span>' : ''}<div><b>${pl.paid_me ? 'دفعت نصيبك' : 'ما دفعت نصيبك بعد'}</b><small>دفع ${n(pl.paid_n)} من ${n(pl.count)}</small></div><button type="button" class="fpa" data-act="bd-paid">${pl.paid_me ? 'تراجع' : 'دفعت'}</button></div><button type="button" class="flink" data-act="bd-solo">أبي أجيب هدية لوحدي</button>`
+        : '<div class="ppm">أضيفوا سعر للهدية اللي عليها أكثر أصوات، ونقسمه عليكم.</div><button type="button" class="flink" data-act="bd-solo">أبي أجيب هدية لوحدي</button>')
+      : p.mode === 'each' ? '<div class="ppm">كل واحد يجيب هديته بنفسه 🎁</div>' : '<div class="ppm">نشتري هدية وحدة سوا ونتقاسم سعرها، ولا كل واحد يجيب هديته؟</div>'}
+      ${p.mode === 'pool' && p.solo_n ? `<div class="ppm">${p.solo_n === 1 ? 'واحد يجيب هديته لوحده' : n(p.solo_n) + ' يجيبون هداياهم لوحدهم'}</div>` : ''}` });
     const places = (p.opts || []).filter(o => o.kind === 'place'), times = (p.opts || []).filter(o => o.kind === 'time'), bk = p.booking || {};
     const optRow = o => `<div class="fpl static">${ico(o.kind === 'place' ? 'map' : 'calendar')}<span class="fpx"><b>${esc(o.kind === 'place' ? o.label : fmt(o.at))}</b><small>${n(o.n)} معها</small></span><button type="button" class="fpa${o.me ? ' on' : ''}" data-act="bd-ovote" data-id="${o.id}" aria-pressed="${!!o.me}">${o.me ? '✓' : 'معها'}</button></div>`;
     cards.push({ k: 'party', t: 'الحفلة', h: `${places.length || times.length ? `<div class="fpls">${places.slice(0, 3).map(optRow).join('')}${times.slice(0, 3).map(optRow).join('')}</div>` : '<div class="ppm">وين ومتى؟ اقترحوا مكان ووقت، وصوّتوا.</div>'}
@@ -5980,6 +5982,7 @@ const acts = {
   'bd-pick': t => guard(async () => { const b = await grpc('bday_get', { p_uid: t.dataset.id }); S.bday = { ...b, gid: S.gid, at: Date.now() }; S.popCard = 1; renderSoft(); }),
   'bd-gvote': t => guard(() => bdDo(() => grpc('bday_gift_vote', { p_gift: t.dataset.id }))),
   'bd-mode': t => guard(() => bdDo(() => grpc('bday_mode', { p_uid: bdPlan().uid, p_mode: bdPlan().mode === t.dataset.m ? null : t.dataset.m }))),
+  'bd-solo': () => guard(() => bdDo(() => grpc('bday_solo', { p_uid: bdPlan().uid }))),
   'bd-paid': () => guard(() => bdDo(() => grpc('bday_paid', { p_uid: bdPlan().uid }))),
   'bd-ovote': t => guard(() => bdDo(() => grpc('bday_opt_vote', { p_opt: t.dataset.id }))),
   'bd-book': t => guard(() => bdDo(() => grpc('bday_book', { p_uid: bdPlan().uid, p_action: t.dataset.a }), t.dataset.a === 'claim' ? 'شكراً! أكّد بعد ما تحجز' : '')),
