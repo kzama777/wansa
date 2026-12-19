@@ -1051,7 +1051,7 @@ img.poster,.mv img{filter:none}
 .gosay{position:absolute;left:-150px;width:300px;top:34px;height:60px;text-align:center;pointer-events:none}
 .gocrew{position:absolute;left:-150px;width:300px;top:110px;height:52px;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-items:end;pointer-events:none}
 .gocrew span,.gocrew .gcm{display:block;height:52px;padding:0;border:0;background:none}.gocrew svg{width:100%;height:100%;display:block;pointer-events:none}
-.gocrew .gcm{pointer-events:auto;cursor:pointer;opacity:.35;filter:grayscale(.7);transition:opacity .35s,filter .35s,transform .2s}.gocrew .gcm.lit{opacity:1;filter:none}.gocrew .gcm:active{transform:scale(.94)}
+.gocrew .gcm{pointer-events:auto;cursor:pointer;opacity:.35;filter:grayscale(.7);transition:opacity .35s,filter .35s,transform .2s}.gocrew .gcm.lit,.gocrew .gcm.on{opacity:1;filter:none}.gocrew .gcm:active{transform:scale(.94)}
 .gos.menuing .gocrew{opacity:0}
 .gosay div{position:absolute;inset:0;transition:opacity .18s,transform .22s}.gosay div.out{opacity:0;transform:translateY(4px)}
 .gosay b{display:block;font-size:1.05rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ivory)}
@@ -1943,7 +1943,7 @@ async function guard(fn) {
 }
 
 /* ---------- data ---------- */
-async function loadMe() { S.me = await rpc('get_me'); return S.me; }
+async function loadMe() { S.me = await rpc('get_me'); ping(); return S.me; }
 /* ----- across groups: my overview (only I see it) and who is busy elsewhere ----- */
 async function loadMoods() { if (!S.gid) return; try { S.gst = await grpc('group_status'); S.gmoods = (S.gst.people || []).filter(x => x.mood); } catch (e) { S.gst = null; S.gmoods = null; } }
 async function loadOverlaps() { try { S.fover = await rpc('film_overlaps'); } catch { S.fover = null; } }
@@ -3126,6 +3126,7 @@ function modalView() {
       <label>عيد ميلادك (اختياري، اليوم والشهر فقط)</label>
       ${S.me && S.me.bday_locked && S.me.bday ? `<p class="lockline">🔒 ${n(S.me.bday.d)} ${MONTHS[S.me.bday.m - 1]}، ثابت ولا يتغيّر</p>` : `<div class="row">${(() => { const b = (S.me && S.me.bday) || (homeData() || {}).my_bday || {}; return `<select name="bd" aria-label="اليوم" style="flex:0 0 96px"><option value="">اليوم</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${b.d === i + 1 ? 'selected' : ''}>${n(i + 1)}</option>`).join('')}</select>
         <select name="bm" aria-label="الشهر" style="flex:1"><option value="">الشهر</option>${MONTHS.map((x, i) => `<option value="${i + 1}" ${b.m === i + 1 ? 'selected' : ''}>${x}</option>`).join('')}</select>`; })()}</div><p class="muted" style="font-size:.74rem;margin:4px 0 0">تدخله مرة وحدة. تقدر تصحّحه خلال يوم من أول حفظ، بعدها يثبت.</p>`}
+      <label class="chk" style="margin:10px 0 4px"><input type="checkbox" name="invis"${S.me && S.me.invisible ? ' checked' : ''}><span><b>وضع الاختفاء</b><small class="muted">ما يبين للشلة إنك أونلاين الحين</small></span></label>
       <label>شخصيتك</label>
       <div class="avpick">${SINGLE_CHAR ? `<span class="avfull">${presetOf(me.avatar) ? ddSvg(presetOf(me.avatar).dd, 'full') : noCharSvg(me.name, 'full')}</span><button type="button" class="btn" style="flex:1" data-act="char-pick"${me.char_locked && !isBuilt(me.avatar) ? ' disabled' : ''}>${me.char_locked ? (isBuilt(me.avatar) ? '✂️ غيّر الشعر أو الجسم' : '🔒 شخصيتك ثابتة') : presetOf(me.avatar) ? 'تغيير شخصيتي' : '✨ اختر شخصيتك'}</button>` : isC3(me.avatar) || isC2(me.avatar) ? `<span class="avfull">${charAny(me.avatar, 'full', 'prof')}</span>` : `<span class="avmid">${av(me.avatar, me.name)}</span>`}${SINGLE_CHAR ? '' : `<button type="button" class="btn" style="flex:1" data-act="open-avatar">${isC3(me.avatar) ? '✂️ تغيير الشعر أو الوزن' : '✨ صمّم شخصيتك'}</button>`}</div>
       <div class="row" style="margin-top:14px"><button class="btn primary" style="flex:1" type="submit">حفظ</button><button type="button" class="btn" data-act="close-modal">إغلاق</button></div>
@@ -4684,7 +4685,7 @@ function crewHtml(d) {
   // until the group fills up, the empty places show stand-in characters (same look, same places)
   const used = new Set([S.me && S.me.avatar, ...ro.map(x => x.a)]), fill = PRESETS.filter(p => !used.has(p.id));
   for (let k = 0; ro.length < 7 && k < fill.length; k++) ro.push({ id: 'ph' + k, n: fill[k].name || '', a: fill[k].id, ph: 1 });
-  return `<div class="gocrew">${Array.from({ length: 7 }, (_, i) => { const x = ro[i]; return x ? `<button type="button" class="gcm${lit[x.id] > now ? ' lit' : ''}" data-act="crew-tap" data-id="${esc(x.id)}" aria-label="${esc(x.n)}">${presetOf(x.a) ? ddSvg(presetOf(x.a).dd, 'full') : noCharSvg(x.n, 'full')}</button>` : '<span></span>'; }).join('')}</div>`;
+  return `<div class="gocrew">${Array.from({ length: 7 }, (_, i) => { const x = ro[i]; return x ? `<button type="button" class="gcm${x.on ? ' on' : ''}${lit[x.id] > now ? ' lit' : ''}" data-act="crew-tap" data-id="${esc(x.id)}" aria-label="${esc(x.n)}">${presetOf(x.a) ? ddSvg(presetOf(x.a).dd, 'full') : noCharSvg(x.n, 'full')}</button>` : '<span></span>'; }).join('')}</div>`;
 }
 const bdPlan = () => S.bday && S.bday.plan;
 async function bdDo(fn, ok) { await fn(); await loadBday(true); if (ok) toast(ok); }
@@ -5908,6 +5909,9 @@ function tick() {
 }
 setInterval(tick, 1000);
 setInterval(() => { if (S.screen === 'app' && !document.hidden) refresh(true); }, 20000);
+// tell the group I'm here (nothing is sent while the app is hidden)
+const ping = () => { if (S.me && !document.hidden) rpc('ping').catch(() => {}); };
+setInterval(ping, 60e3); document.addEventListener('visibilitychange', ping);
 document.addEventListener('visibilitychange', () => { if (S.screen === 'app' && !document.hidden) refresh(true); });
 
 /* ---------- actions ---------- */
@@ -6483,6 +6487,7 @@ const forms = {
     const bd = +val(f, 'bd') || null, bm = +val(f, 'bm') || null, ob = (homeData() || {}).my_bday || {};
     if (bd && bm && !(S.me && S.me.bday_locked) && (bd !== (ob.d || null) || bm !== (ob.m || null))) { await rpc('set_birthday', { p_m: bm, p_d: bd }); S.home = null; await loadMe(); }
     else if (!!bd !== !!bm && !(S.me && S.me.bday_locked)) throw fail('bad_date');
+    { const iv = !!(f.querySelector('[name=invis]') || {}).checked; if (iv !== !!(S.me && S.me.invisible)) await rpc('set_invisible', { p_on: iv }); }
     const c = val(f, 'country'); if (c && c !== (S.me && S.me.country)) { S.mv.now = null; S.mv.region = null; }
     S.modal = null; await loadMe(); if (S.screen === 'app') await load(); render(); toast('حُفظ');
   }),
