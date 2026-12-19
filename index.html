@@ -4451,7 +4451,7 @@ async function loadFoodBox() {
     const act = foodActive();
     const [o, picks, gt, mt, wish, nogo, mynogo, ord, ours] = await Promise.all([act ? grpc('get_outing', { p_outing: act.id }).catch(() => null) : null, grpc('food_picks').catch(() => []), grpc('group_food_taste').catch(() => null),
       S.ftaste !== undefined ? S.ftaste : rpc('my_food_taste').catch(() => null), grpc('wish_list').catch(() => []), grpc('group_nogo').catch(() => []), rpc('my_nogo').catch(() => []),
-      grpc('order_get').catch(() => null), grpc('our_places').catch(() => [])]);
+      null, grpc('our_places').catch(() => [])]);
     Object.assign(fb, { loading: false, o, picks: picks || [], gt, wish: wish || [], nogo: nogo || [], mynogo: mynogo || [], ord, ours: ours || [] }); S.ftaste = mt || null;
     if (S.fbox !== fb) return;
     renderSoft();
@@ -4501,7 +4501,7 @@ function foodPop() {
       : '<p class="ppm" style="white-space:normal;margin:6px 0 4px">تظهر هنا المطاعم اللي رحتوها في مجموعاتك، والمطاعم اللي اتفقت عليها مجموعتان أو أكثر.</p>'}`;
   S.fpicksShown = picks;
   const more = fb.loading ? {} : foodMore(fb, o, voting, wp, ws, cur, nm);
-  return popCards('مطعم', 'plate', st, voting && !o.my_vote, [{ k: 'vote', t: voting ? 'التصويت' : o ? 'المطعم' : 'مطعم', h: top }, more.book, more.order, more.bill, more.wish, more.ours,
+  return popCards('مطعم', 'plate', st, voting && !o.my_vote, [{ k: 'vote', t: voting ? 'التصويت' : o ? 'المطعم' : 'مطعم', h: top }, more.book, more.bill, more.wish, more.ours,
     { k: 'taste', t: 'ذوق المجموعة', h: taste.replace(/<div class="ppsec">.*?<\/div>/, '') }, more.nogo, { k: 'picks', t: 'اقتراحات لكم', h: pk.replace(/<div class="ppsec">.*?<\/div>/, '') }]);
   return `<div class="gopop${S.popIn ? ' in' : ''}" role="dialog" aria-label="مطعم">
     <div class="ppk">${ico('plate')}<span>مطعم</span>${st ? `<span class="ppst${voting && !o.my_vote ? ' act' : ''}">${st}</span>` : ''}</div>
