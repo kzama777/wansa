@@ -1048,7 +1048,10 @@ img.poster,.mv img{filter:none}
 .gos .oit u{top:9px;right:8px}
 .gome{position:absolute;left:-30px;top:-36px;width:60px;border:0;background:none;padding:0;cursor:pointer}.gome svg{width:100%;height:auto;display:block;pointer-events:none}.gome:active{transform:scale(.96)}
 .gos .ognd{left:-22px;top:36px;width:44px}
-.gosay{position:absolute;left:-150px;width:300px;top:62px;height:64px;text-align:center;pointer-events:none}
+.gosay{position:absolute;left:-150px;width:300px;top:36px;height:52px;text-align:center;pointer-events:none}
+.gocrew{position:absolute;left:-150px;width:300px;top:92px;height:56px;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-items:end;pointer-events:none}
+.gocrew span{display:block;height:56px}.gocrew svg{width:100%;height:100%;display:block}
+.gos.menuing .gocrew{opacity:0}
 .gosay div{position:absolute;inset:0;transition:opacity .18s,transform .22s}.gosay div.out{opacity:0;transform:translateY(4px)}
 .gosay b{display:block;font-size:1.05rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ivory)}
 .gosay small{display:block;font-size:.8rem;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gosay i{font-style:normal;color:#F06A3E}
@@ -1061,7 +1064,7 @@ img.poster,.mv img{filter:none}
 @keyframes urgm{0%{transform:rotate(0)}10%{transform:rotate(250deg)}16%{transform:rotate(200deg)}30%{transform:rotate(540deg)}44%{transform:rotate(470deg)}58%{transform:rotate(90deg)}72%{transform:rotate(620deg)}86%{transform:rotate(580deg)}100%{transform:rotate(720deg)}}
 @keyframes urgw{0%,70%,100%{transform:rotate(-9deg)}74%{transform:rotate(-20deg)}78%{transform:rotate(4deg)}82%{transform:rotate(-16deg)}86%{transform:rotate(-6deg)}}
 @media (prefers-reduced-motion:reduce){.urg .uh,.urg .um,.urg>g{animation:none}}
-.gohint{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:.7rem;font-weight:600;color:#b9b9c0;pointer-events:none;transition:opacity .4s}.gohint.gone{opacity:0}
+.gohint{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:.7rem;font-weight:600;color:#b9b9c0;pointer-events:none;transition:opacity .4s}.gohint.gone{opacity:0}
 .goscrim{position:fixed;inset:0;background:rgba(19,19,22,.18);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
 .gosheet{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;max-height:80dvh;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -10px 40px rgba(19,19,22,.12);transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);padding:0 18px calc(env(safe-area-inset-bottom,0px) + 22px);overflow:auto;z-index:41}
 .gos.open .goscrim{opacity:1;pointer-events:auto}.gos.open .gosheet{transform:none}
@@ -1076,7 +1079,7 @@ img.poster,.mv img{filter:none}
 .backgo span{font-size:1.2rem;line-height:1;margin-top:-2px}
 .gosall{display:block;margin:14px auto 0;font-size:.85rem}
 .goground{position:absolute;left:0;right:0;top:calc(100% - 160px);height:120px;touch-action:pan-y;cursor:ew-resize;z-index:1}
-.godots{position:absolute;left:0;right:0;top:auto;bottom:44px;display:flex;justify-content:center;gap:8px;z-index:2}
+.godots{position:absolute;left:0;right:0;top:auto;bottom:8px;display:flex;justify-content:center;gap:8px;z-index:2}
 .gdot{position:relative;width:7px;height:7px;padding:0;border:0;border-radius:4px;background:#d6d6dc;transition:width .25s,background .25s}
 .gdot:before{content:"";position:absolute;inset:-10px -5px}
 .gdot.on{width:20px;background:#111}
@@ -1257,7 +1260,7 @@ img.poster,.mv img{filter:none}
 .gopop.cards.pat-brain{background:#fff url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"%3E%3Cg fill="none" stroke="%23121212" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".075"%3E%3Cg transform="translate%2828 30%29 rotate%28-10%29"%3E%3Cpath d="M-6 -6 Q-6 -14 2 -14 Q10 -14 9 -6 Q8 0 1 2 L1 7"/%3E%3Ccircle cx="1" cy="13" r="1.6"/%3E%3C/g%3E%3Cg transform="translate%2898 28%29 rotate%288%29"%3E%3Cpath d="M-16 -2 Q-16 -10 -8 -10 L8 -10 Q16 -10 16 -2 L16 4 Q16 10 10 10 Q6 10 4 6 L-4 6 Q-6 10 -10 10 Q-16 10 -16 4 Z M-10 -4 L-10 2 M-13 -1 L-7 -1"/%3E%3Ccircle cx="9" cy="-3" r="1.4"/%3E%3Ccircle cx="12" cy="1" r="1.4"/%3E%3C/g%3E%3Cg transform="translate%28156 40%29 rotate%28-14%29"%3E%3Cpath d="M-8 4 Q-12 -2 -10 -8 Q-6 -16 2 -15 Q10 -14 11 -6 Q12 0 7 4 L6 9 L-6 9 Z M-5 13 L5 13"/%3E%3C/g%3E%3Cg transform="translate%2844 104%29 rotate%286%29"%3E%3Cpath d="M-9 -12 L9 -12 L9 -4 Q9 6 0 7 Q-9 6 -9 -4 Z M-9 -8 Q-15 -8 -14 -3 Q-13 2 -8 1 M9 -8 Q15 -8 14 -3 Q13 2 8 1 M0 7 L0 12 M-6 14 L6 14"/%3E%3C/g%3E%3Cg transform="translate%28116 98%29 rotate%28-12%29"%3E%3Crect x="-11" y="-11" width="22" height="22" rx="4"/%3E%3Ccircle cx="-5" cy="-5" r="1.6"/%3E%3Ccircle cx="5" cy="5" r="1.6"/%3E%3Ccircle cx="0" cy="0" r="1.6"/%3E%3C/g%3E%3Cg transform="translate%28166 126%29 rotate%2810%29"%3E%3Cpath d="M-12 8 L12 8 L10 2 L-10 2 Z M-7 2 Q-7 -10 0 -10 Q7 -10 7 2"/%3E%3C/g%3E%3Cg transform="translate%2880 158%29 rotate%2814%29"%3E%3Cpath d="M-6 -6 Q-6 -14 2 -14 Q10 -14 9 -6 Q8 0 1 2 L1 7"/%3E%3Ccircle cx="1" cy="13" r="1.6"/%3E%3C/g%3E%3Cg transform="translate%2822 160%29 rotate%28-6%29"%3E%3Cpath d="M-4 -14 L4 -2 L-2 -2 L4 14"/%3E%3C/g%3E%3Cg transform="translate%28142 168%29 rotate%280%29"%3E%3Ccircle r="2"/%3E%3C/g%3E%3Cg transform="translate%2866 62%29 rotate%280%29"%3E%3Cpath d="M-3 0 L3 0 M0 -3 L0 3"/%3E%3C/g%3E%3Cg transform="translate%28134 62%29 rotate%280%29"%3E%3Ccircle r="1.8"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E') 0 0/180px 180px repeat!important}
 .gopop.cards.pat-cake{background:#fff url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"%3E%3Cg fill="none" stroke="%23121212" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".075"%3E%3Cg transform="translate%2830 32%29 rotate%28-6%29"%3E%3Cpath d="M-14 12 L-14 0 L14 0 L14 12 Z M-14 5 Q-7 9 0 5 Q7 9 14 5 M-6 0 L-6 -8 M6 0 L6 -8 M-6 -11 Q-8 -13 -6 -15 M6 -11 Q4 -13 6 -15"/%3E%3C/g%3E%3Cg transform="translate%28100 26%29 rotate%2810%29"%3E%3Cellipse cx="0" cy="-4" rx="9" ry="11"/%3E%3Cpath d="M0 7 L-2 10 L2 10 Z M0 10 Q4 15 -1 20"/%3E%3C/g%3E%3Cg transform="translate%28156 42%29 rotate%28-12%29"%3E%3Crect x="-12" y="-6" width="24" height="18" rx="2"/%3E%3Cpath d="M-14 -6 L14 -6 M0 -6 L0 12 M0 -6 Q-8 -16 -10 -8 Q-6 -6 0 -6 Q6 -6 10 -8 Q8 -16 0 -6"/%3E%3C/g%3E%3Cg transform="translate%2846 104%29 rotate%2814%29"%3E%3Cpath d="M-11 12 L0 -14 L11 12 Z M-6 2 L6 -2 M-8 8 L8 4"/%3E%3Ccircle cx="0" cy="-15" r="2.4"/%3E%3C/g%3E%3Cg transform="translate%28118 100%29 rotate%28-8%29"%3E%3Cpath d="M-12 -6 L-8 -2 M0 -12 L2 -7 M10 -8 L7 -3 M-14 8 L-9 6 M12 6 L8 5 M-2 12 L0 7"/%3E%3C/g%3E%3Cg transform="translate%28166 128%29 rotate%286%29"%3E%3Cellipse cx="0" cy="-4" rx="9" ry="11"/%3E%3Cpath d="M0 7 L-2 10 L2 10 Z M0 10 Q-4 15 1 20"/%3E%3C/g%3E%3Cg transform="translate%2880 158%29 rotate%28-10%29"%3E%3Cpath d="M-14 12 L-14 0 L14 0 L14 12 Z M-14 5 Q-7 9 0 5 Q7 9 14 5 M0 0 L0 -8 M0 -11 Q-2 -13 0 -15"/%3E%3C/g%3E%3Cg transform="translate%2822 158%29 rotate%288%29"%3E%3Crect x="-10" y="-5" width="20" height="15" rx="2"/%3E%3Cpath d="M-12 -5 L12 -5 M0 -5 L0 10"/%3E%3C/g%3E%3Cg transform="translate%28144 168%29 rotate%280%29"%3E%3Ccircle r="2"/%3E%3C/g%3E%3Cg transform="translate%2866 62%29 rotate%280%29"%3E%3Cpath d="M-3 0 L3 0 M0 -3 L0 3"/%3E%3C/g%3E%3Cg transform="translate%28134 62%29 rotate%280%29"%3E%3Ccircle r="1.8"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E') 0 0/180px 180px repeat!important}
 .gopop.cards .pcard,.gopop.cards .pcin{background:transparent}
-.gbrand .caret{position:relative}.gdot{position:absolute;top:-2px;inset-inline-end:-6px;width:8px;height:8px;border-radius:50%;background:#F06A3E;border:1.5px solid #fff}
+.gbrand .caret{position:relative}.gcdot{position:absolute;top:-2px;inset-inline-end:-6px;width:8px;height:8px;border-radius:50%;background:#F06A3E;border:1.5px solid #fff}
 .gextras{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .gmerge{padding:12px;border:2.5px solid #121212;border-radius:16px;background:#fff;display:flex;flex-direction:column;gap:3px}.gmerge b{font-size:.88rem;font-weight:900}.gmerge small{font-size:.74rem;font-weight:700;color:#6b6b74;line-height:1.5}
 .hs.t-prem{border-color:#5BBF8A;background:#eaf7ef}.hs.t-vip{border-color:#C9A227;background:#fff6dc;border-radius:6px 6px 3px 3px}
@@ -3044,7 +3047,7 @@ function header() {
   return `<header class="top" style="display:flex;align-items:flex-start;gap:10px">
     <button class="avbtn" data-act="open-profile" aria-label="حسابي">${av(d.member.avatar, d.member.name)}</button>
     <div class="hello"><h1 class="hname">${esc(first)}</h1>
-      <button class="gbrand" data-act="gos-groups" aria-label="تبديل المجموعة"><span class="brand">${esc(S.allMode ? 'كل المجموعات' : S.newPage ? 'مجموعة جديدة' : g.name)}</span>${S.allMode || S.newPage ? '' : `<span class="kind">${KIND[g.kind][0]}</span>`}<span class="caret">▾${grpDot() ? '<i class="gdot"></i>' : ''}</span></button>
+      <button class="gbrand" data-act="gos-groups" aria-label="تبديل المجموعة"><span class="brand">${esc(S.allMode ? 'كل المجموعات' : S.newPage ? 'مجموعة جديدة' : g.name)}</span>${S.allMode || S.newPage ? '' : `<span class="kind">${KIND[g.kind][0]}</span>`}<span class="caret">▾${grpDot() ? '<i class="gcdot"></i>' : ''}</span></button>
       ${S.view === 'home' ? `<p class="status">${S.allMode || S.newPage ? '&nbsp;' : esc(statusLine(d))}</p>` : ''}</div>
     <button class="iconbtn" data-act="toggle-admin" aria-label="الإدارة" aria-pressed="${S.view === 'admin'}"${admin ? '' : ' style="visibility:hidden" tabindex="-1"'}>${ico('gear', 'hdrico')}</button></header>
 `;
@@ -4670,6 +4673,12 @@ function initReel() {
   });
 }
 
+// the group's characters lined up under me: seven fixed places, so nothing moves when someone joins or leaves
+function crewHtml(d) {
+  if (!d || S.allMode || S.newPage) return '';
+  const me = d.member && d.member.id, ro = ((d.roster || []).filter(x => x.id !== me && x.id !== (S.me && S.me.id))).slice(0, 7);
+  return `<div class="gocrew" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => { const x = ro[i]; return `<span>${x ? (presetOf(x.a) ? ddSvg(presetOf(x.a).dd, 'full') : noCharSvg(x.n, 'full')) : ''}</span>`; }).join('')}</div>`;
+}
 const bdPlan = () => S.bday && S.bday.plan;
 async function bdDo(fn, ok) { await fn(); await loadBday(true); if (ok) toast(ok); }
 
@@ -4995,7 +5004,7 @@ function goScene(d) {
       <div class="oring">${its.map((a, i) => `<button type="button" class="oit${i === cur ? ' on' : ''}" data-i="${i}" data-key="${a.key}" data-clip="${clipKind(a) || ''}" aria-label="${esc(a.n)}">${ico(a.ic)}${a.dot && !(S.mySt && S.mySt.mute) ? '<u></u>' : ''}</button>`).join('')}</div>
       ${N ? clipStart(clipKind(its[cur])) : ''}
       <div class="ognd"></div>${propsHtml(d)}<button type="button" class="gome" data-act="me-menu" aria-label="خياراتي" aria-expanded="${!!S.meMenu}">${meSvg}${S.bday && S.bday.mine && S.bday.mine.days === 0 ? BD_HAT : ''}</button>${meMenuHtml()}
-      ${rd ? `<div class="gosay"><div><b>${esc(rd.t)}</b><small>${rd.dot ? URG : ''}${esc(rd.s)}</small></div></div>` : N ? `<div class="gosay">${its.map((a, i) => `<div class="${i === cur ? '' : 'out'}"><b>${esc(a.t)}</b><small>${a.dot ? URG : ''}${esc(a.s || '')}</small></div>`).join('')}</div>` : empty}
+      ${rd ? `<div class="gosay"><div><b>${esc(rd.t)}</b><small>${rd.dot ? URG : ''}${esc(rd.s)}</small></div></div>` : N ? `<div class="gosay">${its.map((a, i) => `<div class="${i === cur ? '' : 'out'}"><b>${esc(a.t)}</b><small>${a.dot ? URG : ''}${esc(a.s || '')}</small></div>`).join('')}</div>` : empty}${crewHtml(d)}
       </div>
       <div class="goground" id="goground" aria-hidden="true"></div>${goDots()}${whenHtml()}${railHtml()}
       ${S.goHinted ? '' : '<div class="gohint">لفّ الرموز · اسحب تحت قدميك لتبدّل المجموعة</div>'}</div>
