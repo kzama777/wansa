@@ -1273,6 +1273,7 @@ img.poster,.mv img{filter:none}
 .reel button{flex:0 0 60px;height:38px;scroll-snap-align:center;border:2.5px solid #121212;border-radius:12px;background:#fff;font:inherit;font-size:.86rem;font-weight:900;color:#131316;
   transform:scale(calc(1 - var(--d, 0) * .25)) rotateY(calc(var(--d, 0) * 25deg));opacity:calc(1 - var(--d, 0) * .5);transition:background .2s}
 .reel button.on{background:#121212;color:#fff}
+.lockline{margin:6px 0;font-size:.8rem;font-weight:800;color:#6b6b74}
 .fform{display:flex;gap:6px;margin:8px 0 2px}.fform input,.fform select{flex:1;min-width:0;height:36px;border:2px solid #121212;border-radius:12px;padding:0 10px;font:inherit;font-size:.8rem;background:#fff;color:#131316}
 .fform select{flex:0 0 92px;padding:0 6px}.fform button{flex:none;height:36px;padding:0 14px;border-radius:12px;border:0;background:#121212;color:#fff;font:inherit;font-size:.78rem;font-weight:900}
 .fbk{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px;border:2.5px solid #121212;border-radius:16px;background:#fff}.fbk.ok{background:#eef8f1}
@@ -1566,7 +1567,7 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 const APP = 'ونسة';
 const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' } }) : null;
 
-const ERR = { seat_taken: 'هذا المقعد أخذه أحد قبلك',
+const ERR = { seat_taken: 'هذا المقعد أخذه أحد قبلك', bday_locked: 'عيد ميلادك ثابت ولا يتغيّر', char_locked: 'شخصيتك ثابتة، تقدر تغيّر الشعر والجسم بس',
   host_taken:'سبقك أحد بالعزيمة 👑', host_only:'العازم وحده يحدد الميزانية', no_mode:'اختر نظام الدفع أولاً', not_gulf:'العزيمة متاحة في النظام الخليجي فقط', not_kr:'تسجيل الطلبات في النظام الكوري فقط', bad_mode:'نظام دفع غير صحيح', bad_count:'العدد بين ١ و٥٠', voting_closed:'انتهى التصويت',
   char_taken:'هذه الشخصية مأخوذة في إحدى مجموعاتك، اختر غيرها',
   not_enough:'لم يكتمل عدد المشاركين بعد',
@@ -1829,16 +1830,17 @@ async function openChars() {
   if (S.modal && S.modal.type === 'chars') chLayout();
 }
 function builderModal(m) {
-  const o = m.o, tabs = bpTabs(o), tab = tabs.includes(m.tab) ? m.tab : tabs[0], list = bpList(tab, o), sw = tab === 'skin';
+  const lock = !!(S.me && S.me.char_locked && isBuilt(S.me.avatar)), o = m.o, tabs = bpTabs(o).filter(k => !lock || ['hair', 'beard', 'body'].includes(k)), tab = tabs.includes(m.tab) ? m.tab : tabs[0], list = bpList(tab, o), sw = tab === 'skin';
   const opt = (v, i) => { if (!o.g && tab === 'hair' && i === 5 && o.wear < 3) return '';
     const x = bpFix({ ...o, [tab]: i });
     return `<button type="button" class="bpo${o[tab] === i ? ' on' : ''}" data-act="bp-set" data-k="${tab}" data-i="${i}" aria-label="${esc(sw ? BP.skin.n + ' ' + (i + 1) : v)}">${sw ? `<i style="background:${v}"></i>` : `<span class="bph">${ddSvg(bpCode(x), tab === 'wear' || tab === 'body' ? 'full' : 'head')}</span><small>${esc(v)}</small>`}</button>`; };
   const grp = (name, vals) => { const cur = vals.includes(o.wear) ? o.wear : vals[0], x = bpFix({ ...o, wear: cur });
     return `<div class="bpo${vals.includes(o.wear) ? ' on' : ''}" role="button" data-act="bp-set" data-k="wear" data-i="${cur}"><span class="bph">${ddSvg(bpCode(x), 'full')}</span><small>${name}</small><span class="bpsq">${vals.map((v, j) => `<button type="button" class="${o.wear === v ? 'on' : ''}" style="background:${BP_COL[j]}" data-act="bp-set" data-k="wear" data-i="${v}" aria-label="${name} ${j + 1}"></button>`).join('')}</span></div>`; };
   const wearOpts = tab !== 'wear' ? '' : (o.g ? grp('فستان', [0, 1, 2]) + opt('عباية وطرحة', 3) : grp('تيشيرت وجينز', [0, 1, 2]) + opt('ثوب أبيض', 3) + opt('ثوب بني', 4));
-  return `<div class="scrim" data-act="close-modal"><div class="sheet bpsheet"><h3>صمّم شخصيتك</h3>
+  return `<div class="scrim" data-act="close-modal"><div class="sheet bpsheet"><h3>${lock ? 'غيّر الشعر أو الجسم' : 'صمّم شخصيتك'}</h3>
     <div class="bpfig">${ddSvg(bpCode(o), 'full')}</div>
-    <div class="bpg">${['رجل', 'امرأة'].map((t, i) => `<button type="button" class="${o.g === i ? 'on' : ''}" data-act="bp-g" data-i="${i}">${t}</button>`).join('')}</div>
+    ${lock ? '<p class="lockline" style="text-align:center">🔒 باقي الشخصية ثابت</p>' : '<p class="muted" style="font-size:.74rem;text-align:center;margin:0 0 8px">تصمّمها مرة وحدة. خلال يوم تقدر تعدّل كل شي، بعدها الشعر والجسم بس.</p>'}
+    <div class="bpg"${lock ? ' style="display:none"' : ''}>${['رجل', 'امرأة'].map((t, i) => `<button type="button" class="${o.g === i ? 'on' : ''}" data-act="bp-g" data-i="${i}">${t}</button>`).join('')}</div>
     <div class="bptabs">${tabs.map(k => `<button type="button" class="${k === tab ? 'on' : ''}" data-act="bp-tab" data-k="${k}">${BP[k].n}</button>`).join('')}</div>
     <div class="bpopts${sw ? ' sw' : ''}">${wearOpts || list.map(opt).join('')}</div>
     <div class="row" style="margin-top:12px"><button type="button" class="btn" data-act="bp-rand">🎲 عشوائي</button><button type="button" class="btn primary" style="flex:1" data-act="bp-save">اعتمد شخصيتي</button></div>
@@ -3116,10 +3118,10 @@ function modalView() {
       <label for="pfName">اسمك كما يظهر للآخرين</label><input id="pfName" name="name" maxlength="40" value="${esc(me.name || '')}" required>
       <label for="pfCountry">دولتك (لأفلام السينما الأسبوعية)</label><select id="pfCountry" name="country"><option value="">—</option>${COUNTRIES.map(c => `<option value="${c[0]}" ${me.country === c[0] ? 'selected' : ''}>${c[1]}</option>`).join('')}</select>
       <label>عيد ميلادك (اختياري، اليوم والشهر فقط)</label>
-      <div class="row">${(() => { const b = (homeData() || {}).my_bday || {}; return `<select name="bd" aria-label="اليوم" style="flex:0 0 96px"><option value="">اليوم</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${b.d === i + 1 ? 'selected' : ''}>${n(i + 1)}</option>`).join('')}</select>
-        <select name="bm" aria-label="الشهر" style="flex:1"><option value="">الشهر</option>${MONTHS.map((x, i) => `<option value="${i + 1}" ${b.m === i + 1 ? 'selected' : ''}>${x}</option>`).join('')}</select>`; })()}</div>
+      ${S.me && S.me.bday_locked && S.me.bday ? `<p class="lockline">🔒 ${n(S.me.bday.d)} ${MONTHS[S.me.bday.m - 1]}، ثابت ولا يتغيّر</p>` : `<div class="row">${(() => { const b = (S.me && S.me.bday) || (homeData() || {}).my_bday || {}; return `<select name="bd" aria-label="اليوم" style="flex:0 0 96px"><option value="">اليوم</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${b.d === i + 1 ? 'selected' : ''}>${n(i + 1)}</option>`).join('')}</select>
+        <select name="bm" aria-label="الشهر" style="flex:1"><option value="">الشهر</option>${MONTHS.map((x, i) => `<option value="${i + 1}" ${b.m === i + 1 ? 'selected' : ''}>${x}</option>`).join('')}</select>`; })()}</div><p class="muted" style="font-size:.74rem;margin:4px 0 0">تدخله مرة وحدة. تقدر تصحّحه خلال يوم من أول حفظ، بعدها يثبت.</p>`}
       <label>شخصيتك</label>
-      <div class="avpick">${SINGLE_CHAR ? `<span class="avfull">${presetOf(me.avatar) ? ddSvg(presetOf(me.avatar).dd, 'full') : noCharSvg(me.name, 'full')}</span><button type="button" class="btn" style="flex:1" data-act="char-pick">${presetOf(me.avatar) ? 'تغيير شخصيتي' : '✨ اختر شخصيتك'}</button>` : isC3(me.avatar) || isC2(me.avatar) ? `<span class="avfull">${charAny(me.avatar, 'full', 'prof')}</span>` : `<span class="avmid">${av(me.avatar, me.name)}</span>`}${SINGLE_CHAR ? '' : `<button type="button" class="btn" style="flex:1" data-act="open-avatar">${isC3(me.avatar) ? '✂️ تغيير الشعر أو الوزن' : '✨ صمّم شخصيتك'}</button>`}</div>
+      <div class="avpick">${SINGLE_CHAR ? `<span class="avfull">${presetOf(me.avatar) ? ddSvg(presetOf(me.avatar).dd, 'full') : noCharSvg(me.name, 'full')}</span><button type="button" class="btn" style="flex:1" data-act="char-pick"${me.char_locked && !isBuilt(me.avatar) ? ' disabled' : ''}>${me.char_locked ? (isBuilt(me.avatar) ? '✂️ غيّر الشعر أو الجسم' : '🔒 شخصيتك ثابتة') : presetOf(me.avatar) ? 'تغيير شخصيتي' : '✨ اختر شخصيتك'}</button>` : isC3(me.avatar) || isC2(me.avatar) ? `<span class="avfull">${charAny(me.avatar, 'full', 'prof')}</span>` : `<span class="avmid">${av(me.avatar, me.name)}</span>`}${SINGLE_CHAR ? '' : `<button type="button" class="btn" style="flex:1" data-act="open-avatar">${isC3(me.avatar) ? '✂️ تغيير الشعر أو الوزن' : '✨ صمّم شخصيتك'}</button>`}</div>
       <div class="row" style="margin-top:14px"><button class="btn primary" style="flex:1" type="submit">حفظ</button><button type="button" class="btn" data-act="close-modal">إغلاق</button></div>
       ${S.gid && S.data ? `<label class="tgl" style="margin-top:16px"><input type="checkbox" data-act-change="hide-busy" ${S.gbusy && S.gbusy.hide ? '' : 'checked'}><span><b>أظهر لـ«${esc(S.data.group.name)}» أني مشغول</b><small>إذا كان عندك موعد في مجموعة أخرى بنفس الوقت، يرون كلمة «مشغول» فقط، دون أي تفاصيل.</small></span></label>` : ''}
       <button type="button" class="btn block" style="margin-top:14px" data-act="open-taste">🎯 ذوقي في الأفلام</button>
@@ -5994,7 +5996,7 @@ const acts = {
   'ai-mode': t => { S.ai = { ...(S.ai || {}), mode: t.dataset.k, plan: null, state: null }; render(); },
   'ai-go': () => aiPlan(),
   'ai-use': () => aiUse(),
-  'char-pick': () => openChars(),
+  'char-pick': () => { const a = S.me && S.me.avatar; if (S.me && S.me.char_locked) { if (isBuilt(a)) return acts['bp-open'](); toast('شخصيتك ثابتة 🔒'); return; } openChars(); },
   'me-menu': () => { S.meMenu = !S.meMenu; S.goPop = null; renderSoft(); },
   'free-open': () => { S.modal = { type: 'free' }; render(); },
   'away-open': t => { S.modal = { type: 'away', kind: t && t.dataset && t.dataset.long ? 'travel' : 'busy' }; render(); },
@@ -6020,7 +6022,7 @@ const acts = {
   'bp-g': t => { const o = S.modal.o; if (o.g === +t.dataset.i) return; o.g = +t.dataset.i; o.wear = 3; o.hair = o.g ? 0 : 5; bpFix(o); render(); },
   'bp-tab': t => { S.modal.tab = t.dataset.k; render(); },
   'bp-set': t => { const o = S.modal.o; o[t.dataset.k] = +t.dataset.i; if (!o.g && t.dataset.k === 'wear' && o.wear >= 3 && o.hair === 2) o.hair = 5; bpFix(o); render(); },
-  'bp-rand': () => { const o = S.modal.o; ['skin', 'body', 'hair', 'beard', 'glass', 'wear'].forEach(k => o[k] = Math.floor(Math.random() * bpList(k, o).length)); bpFix(o); render(); },
+  'bp-rand': () => { const o = S.modal.o, lk = S.me && S.me.char_locked && isBuilt(S.me.avatar); (lk ? ['body', 'hair', 'beard'] : ['skin', 'body', 'hair', 'beard', 'glass', 'wear']).forEach(k => o[k] = Math.floor(Math.random() * bpList(k, o).length)); bpFix(o); render(); },
   'bp-save': () => acts['char-set']({ dataset: { id: bpCode(S.modal.o) } }),
   'char-choose': () => { const x = PRESETS[Math.round(S.modal.pos)]; if (x) acts['char-set']({ dataset: { id: x.id } }); },
   'char-set': t => guard(async () => { await rpc('set_char', { p_char: t.dataset.id }); S.modal = null; await loadMe(); if (S.screen === 'app') await load(); render(); toast('أهلاً بشخصيتك ✨'); }),
@@ -6460,8 +6462,8 @@ const forms = {
   profile: f => guard(async () => {
     await rpc('update_profile', { p_name: val(f, 'name'), p_avatar: S.modal.avatar ?? null, p_country: val(f, 'country') || null });
     const bd = +val(f, 'bd') || null, bm = +val(f, 'bm') || null, ob = (homeData() || {}).my_bday || {};
-    if ((bd && bm) || (!bd && !bm)) { if (bd !== (ob.d || null) || bm !== (ob.m || null)) { await rpc('set_birthday', { p_m: bm, p_d: bd }); S.home = null; } }
-    else throw fail('bad_date');
+    if (bd && bm && !(S.me && S.me.bday_locked) && (bd !== (ob.d || null) || bm !== (ob.m || null))) { await rpc('set_birthday', { p_m: bm, p_d: bd }); S.home = null; await loadMe(); }
+    else if (!!bd !== !!bm && !(S.me && S.me.bday_locked)) throw fail('bad_date');
     const c = val(f, 'country'); if (c && c !== (S.me && S.me.country)) { S.mv.now = null; S.mv.region = null; }
     S.modal = null; await loadMe(); if (S.screen === 'app') await load(); render(); toast('حُفظ');
   }),
