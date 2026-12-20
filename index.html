@@ -5015,7 +5015,7 @@ function goScene(d) {
       ${rd ? `<div class="gosay"><div><b>${esc(rd.t)}</b><small>${rd.dot ? URG : URG_OFF}${esc(rd.s)}</small></div></div>` : N ? `<div class="gosay">${its.map((a, i) => `<div class="${i === cur ? '' : 'out'}"><b>${esc(a.t)}</b><small>${a.dot ? URG : URG_OFF}${esc(a.s || '')}</small></div>`).join('')}</div>` : empty}${crewHtml(d)}
       </div>
       <div class="goground" id="goground" aria-hidden="true"></div>${goDots()}${whenHtml()}${railHtml()}
-      ${S.goHinted ? '' : '<div class="gohint">لفّ الرموز · اسحب تحت قدميك لتبدّل المجموعة</div>'}</div>
+      </div>
     ${S.goPop && !S.allMode && !S.newPage ? `<div class="popscrim${S.popIn ? '' : ' still'}" data-act="pop-close"></div>${S.goPop === 'new' ? newPop() : S.goPop === 'plate' ? foodPop() : S.goPop === 'cake' ? bdayPop() : S.goPop === 'clap' ? cinemaPop(d) : itemPop(d)}<span class="gopoparr"></span>` : ''}
     ${menuing ? '<div class="menuscrim" data-act="me-menu"></div>' : ''}
     <div class="goscrim" data-act="gos-close"></div>
