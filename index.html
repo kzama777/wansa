@@ -302,9 +302,9 @@ label.btn{margin:0;font-size:.9rem}
 .progress{height:8px;margin-top:12px;border-radius:4px;background:var(--velvet-3);overflow:hidden}
 .progress i{display:block;height:100%;width:0;background:var(--brass);transition:width .25s}
 /* modal + toast */
-.scrim{position:fixed;inset:0;background:rgba(10,3,7,.72);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:16px}
+.scrim{position:fixed;inset:0;background:rgba(10,3,7,.72);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:16px}
 .sheet{width:100%;max-width:520px;background:var(--velvet-2);border-radius:16px;padding:18px}
-#toast{position:fixed;inset-inline:16px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:30;max-width:520px;margin:0 auto;background:var(--ivory);color:var(--ink);border-radius:12px;padding:12px 16px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.4);display:none}
+#toast{position:fixed;inset-inline:16px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:9999;max-width:520px;margin:0 auto;background:var(--ivory);color:var(--ink);border-radius:12px;padding:12px 16px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.4);display:none}
 #toast.err{background:#ffd9d9}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid var(--brass);border-top-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -456,7 +456,7 @@ input::placeholder,textarea::placeholder{color:#a9a8b1}
 .top .hello h1.hname{font-size:1rem;line-height:28px;height:28px;margin:0;white-space:nowrap;overflow-x:clip;overflow-y:visible}
 .top .hello .gbrand{height:26px;align-items:center}
 .top .hello .status{height:26px;line-height:26px;margin:0;white-space:nowrap;overflow-x:clip;overflow-y:visible;font-size:.8rem}
-.top .avbtn{flex:none;width:44px;height:44px;margin-top:2px}.top .iconbtn{width:40px;height:40px;margin-top:4px}
+.top .avbtn{flex:none;width:44px;height:44px;margin-top:2px}.hbtns{flex:none;display:flex;gap:8px;margin-inline-start:auto}.hbell{position:relative;background:#fff!important;color:#121212!important;border:2.5px solid #121212!important}.hbell.on{background:#121212!important;color:#fff!important}.hbell u{position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:#F06A3E;border:1.5px solid #fff}.hbell u.off{opacity:0}.top .iconbtn{width:40px;height:40px;margin-top:4px}
 .top{min-height:calc(106px + env(safe-area-inset-top));box-sizing:border-box}
 
 /* bottom tab bar */
@@ -1248,6 +1248,8 @@ img.poster,.mv img{filter:none}
 .bdtaste{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.bdtaste>div{padding:8px 10px;border:2px solid #121212;border-radius:14px;background:#fff;display:flex;flex-direction:column}.bdtaste small{font-size:.66rem;font-weight:800;color:#8b8b94}.bdtaste b{font-size:.8rem;font-weight:900}
 .fform.col{flex-direction:column}.fform textarea{border:2px solid #121212;border-radius:12px;padding:8px 10px;font:inherit;font-size:.82rem;resize:none;background:#fff;color:#131316}
 .fpl.static{cursor:default}
+.gspin{width:12px;height:12px;border:2px solid #121212;border-top-color:transparent;border-radius:50%;animation:gsp .8s linear infinite}@keyframes gsp{to{transform:rotate(1turn)}}.gread{opacity:.75}
+.gimg{width:24px;height:24px;flex:none;border-radius:6px;border:1.5px solid #121212;background:#fff;overflow:hidden;display:grid;place-items:center}.gimg img{width:100%;height:100%;object-fit:contain}.fpl .fpa.glnk{text-decoration:none;padding:0;width:30px;margin-inline-end:-4px}.ppb a.btn{flex:1;height:42px;border-radius:18px;border:2.5px solid #121212;background:#fff;color:#121212;font:inherit;font-weight:900;font-size:.8rem;display:grid;place-items:center;text-decoration:none;margin:0}.gurg{width:30px;height:30px;flex:none;display:grid;place-items:center}
 .fbk .fpa{flex:none;height:30px;padding:0 12px;border-radius:15px;border:2px solid #121212;background:#fff;color:#121212;font:inherit;font-size:.7rem;font-weight:900}.fpl .av{width:28px;height:28px;flex:none}
 .bdhat{position:absolute;left:21px;top:-16px;width:16px;transform:rotate(-14deg);pointer-events:none}.bdhat svg{width:100%;height:auto;display:block}
 .bdconf{position:absolute;inset:-30px -20px 0;pointer-events:none}.bdconf i{position:absolute;top:0;width:5px;height:8px;border-radius:2px;animation:bdcf 2.8s linear infinite}
@@ -1260,6 +1262,7 @@ img.poster,.mv img{filter:none}
 .gopop.cards.pat-clap{background:#fff url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"%3E%3Cg fill="none" stroke="%23121212" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".075"%3E%3Cg transform="translate%2830 30%29 rotate%28-12%29"%3E%3Cpath d="M-11 -6 L11 -6 L8 14 L-8 14 Z M-8 -6 L-6 14 M0 -6 L0 14 M8 -6 L6 14 M-11 -6 Q-12 -14 -5 -13 Q-3 -19 3 -16 Q9 -18 10 -12 Q14 -10 11 -6"/%3E%3C/g%3E%3Cg transform="translate%28100 26%29 rotate%2814%29"%3E%3Cpath d="M-16 -8 L16 -8 L16 -3 Q12 0 16 3 L16 8 L-16 8 L-16 3 Q-12 0 -16 -3 Z M-6 -8 L-6 8"/%3E%3C/g%3E%3Cg transform="translate%28156 44%29 rotate%28-20%29"%3E%3Crect x="-13" y="-4" width="26" height="15" rx="2"/%3E%3Cpath d="M-13 -4 L13 -10 L13 -4 M-6 -6 L-2 -1 M2 -8 L6 -3"/%3E%3C/g%3E%3Cg transform="translate%2848 104%29 rotate%280%29"%3E%3Ccircle r="14"/%3E%3Ccircle r="3"/%3E%3Ccircle cx="0" cy="-8" r="3"/%3E%3Ccircle cx="8" cy="0" r="3"/%3E%3Ccircle cx="0" cy="8" r="3"/%3E%3Ccircle cx="-8" cy="0" r="3"/%3E%3C/g%3E%3Cg transform="translate%28118 100%29 rotate%2810%29"%3E%3Cpath d="M0 -13 L4 -4 L13 -3 L6 3 L8 12 L0 7 L-8 12 L-6 3 L-13 -3 L-4 -4 Z"/%3E%3C/g%3E%3Cg transform="translate%28166 128%29 rotate%28-8%29"%3E%3Cpath d="M-14 -3 L-4 -3 L-4 4 Q-9 7 -14 4 Z M4 -3 L14 -3 L14 4 Q9 7 4 4 Z M-4 0 L4 0"/%3E%3C/g%3E%3Cg transform="translate%2882 158%29 rotate%28-14%29"%3E%3Cpath d="M-11 -6 L11 -6 L8 14 L-8 14 Z M-8 -6 L-6 14 M0 -6 L0 14 M8 -6 L6 14 M-11 -6 Q-12 -14 -5 -13 Q-3 -19 3 -16 Q9 -18 10 -12 Q14 -10 11 -6"/%3E%3C/g%3E%3Cg transform="translate%2822 160%29 rotate%2818%29"%3E%3Cpath d="M-16 -8 L16 -8 L16 -3 Q12 0 16 3 L16 8 L-16 8 L-16 3 Q-12 0 -16 -3 Z"/%3E%3C/g%3E%3Cg transform="translate%28142 166%29 rotate%280%29"%3E%3Ccircle r="2"/%3E%3C/g%3E%3Cg transform="translate%2866 60%29 rotate%280%29"%3E%3Cpath d="M-3 0 L3 0 M0 -3 L0 3"/%3E%3C/g%3E%3Cg transform="translate%28130 64%29 rotate%280%29"%3E%3Ccircle r="1.8"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E') 0 0/180px 180px repeat!important}
 .gopop.cards.pat-tent{background:#fff url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"%3E%3Cg fill="none" stroke="%23121212" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".075"%3E%3Cg transform="translate%2830 32%29 rotate%28-6%29"%3E%3Cpath d="M-16 12 L0 -14 L16 12 Z M0 -14 L0 12 M-5 12 L0 3 L5 12"/%3E%3C/g%3E%3Cg transform="translate%28100 30%29 rotate%288%29"%3E%3Cpath d="M0 16 Q-2 2 0 -8 M0 -8 Q-10 -14 -16 -6 M0 -8 Q-8 -18 2 -18 M0 -8 Q10 -16 16 -8 M0 -8 Q8 -4 10 4"/%3E%3C/g%3E%3Cg transform="translate%28158 32%29 rotate%28-10%29"%3E%3Cpath d="M4 -12 A13 13 0 1 0 12 6 A10 10 0 1 1 4 -12 Z"/%3E%3C/g%3E%3Cg transform="translate%2846 104%29 rotate%280%29"%3E%3Cpath d="M-12 12 L12 4 M-12 4 L12 12 M0 4 Q-8 -4 0 -14 Q2 -6 6 -4 Q8 2 0 4"/%3E%3C/g%3E%3Cg transform="translate%28118 98%29 rotate%284%29"%3E%3Cpath d="M-18 12 L-6 -8 L2 4 L8 -4 L18 12 Z"/%3E%3C/g%3E%3Cg transform="translate%28166 126%29 rotate%280%29"%3E%3Ccircle r="7"/%3E%3Cpath d="M0 -12 L0 -15 M0 12 L0 15 M-12 0 L-15 0 M12 0 L15 0 M-8 -8 L-10 -10 M8 8 L10 10 M8 -8 L10 -10 M-8 8 L-10 10"/%3E%3C/g%3E%3Cg transform="translate%2880 158%29 rotate%2810%29"%3E%3Cpath d="M-16 12 L0 -14 L16 12 Z M0 -14 L0 12"/%3E%3C/g%3E%3Cg transform="translate%2822 158%29 rotate%28-8%29"%3E%3Cpath d="M0 16 Q-2 2 0 -8 M0 -8 Q-10 -14 -16 -6 M0 -8 Q10 -16 16 -8"/%3E%3C/g%3E%3Cg transform="translate%28144 168%29 rotate%280%29"%3E%3Ccircle r="2"/%3E%3C/g%3E%3Cg transform="translate%2866 64%29 rotate%280%29"%3E%3Cpath d="M-3 0 L3 0 M0 -3 L0 3"/%3E%3C/g%3E%3Cg transform="translate%28136 60%29 rotate%280%29"%3E%3Ccircle r="1.8"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E') 0 0/180px 180px repeat!important}
 .gopop.cards.pat-brain{background:#fff url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"%3E%3Cg fill="none" stroke="%23121212" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".075"%3E%3Cg transform="translate%2828 30%29 rotate%28-10%29"%3E%3Cpath d="M-6 -6 Q-6 -14 2 -14 Q10 -14 9 -6 Q8 0 1 2 L1 7"/%3E%3Ccircle cx="1" cy="13" r="1.6"/%3E%3C/g%3E%3Cg transform="translate%2898 28%29 rotate%288%29"%3E%3Cpath d="M-16 -2 Q-16 -10 -8 -10 L8 -10 Q16 -10 16 -2 L16 4 Q16 10 10 10 Q6 10 4 6 L-4 6 Q-6 10 -10 10 Q-16 10 -16 4 Z M-10 -4 L-10 2 M-13 -1 L-7 -1"/%3E%3Ccircle cx="9" cy="-3" r="1.4"/%3E%3Ccircle cx="12" cy="1" r="1.4"/%3E%3C/g%3E%3Cg transform="translate%28156 40%29 rotate%28-14%29"%3E%3Cpath d="M-8 4 Q-12 -2 -10 -8 Q-6 -16 2 -15 Q10 -14 11 -6 Q12 0 7 4 L6 9 L-6 9 Z M-5 13 L5 13"/%3E%3C/g%3E%3Cg transform="translate%2844 104%29 rotate%286%29"%3E%3Cpath d="M-9 -12 L9 -12 L9 -4 Q9 6 0 7 Q-9 6 -9 -4 Z M-9 -8 Q-15 -8 -14 -3 Q-13 2 -8 1 M9 -8 Q15 -8 14 -3 Q13 2 8 1 M0 7 L0 12 M-6 14 L6 14"/%3E%3C/g%3E%3Cg transform="translate%28116 98%29 rotate%28-12%29"%3E%3Crect x="-11" y="-11" width="22" height="22" rx="4"/%3E%3Ccircle cx="-5" cy="-5" r="1.6"/%3E%3Ccircle cx="5" cy="5" r="1.6"/%3E%3Ccircle cx="0" cy="0" r="1.6"/%3E%3C/g%3E%3Cg transform="translate%28166 126%29 rotate%2810%29"%3E%3Cpath d="M-12 8 L12 8 L10 2 L-10 2 Z M-7 2 Q-7 -10 0 -10 Q7 -10 7 2"/%3E%3C/g%3E%3Cg transform="translate%2880 158%29 rotate%2814%29"%3E%3Cpath d="M-6 -6 Q-6 -14 2 -14 Q10 -14 9 -6 Q8 0 1 2 L1 7"/%3E%3Ccircle cx="1" cy="13" r="1.6"/%3E%3C/g%3E%3Cg transform="translate%2822 160%29 rotate%28-6%29"%3E%3Cpath d="M-4 -14 L4 -2 L-2 -2 L4 14"/%3E%3C/g%3E%3Cg transform="translate%28142 168%29 rotate%280%29"%3E%3Ccircle r="2"/%3E%3C/g%3E%3Cg transform="translate%2866 62%29 rotate%280%29"%3E%3Cpath d="M-3 0 L3 0 M0 -3 L0 3"/%3E%3C/g%3E%3Cg transform="translate%28134 62%29 rotate%280%29"%3E%3Ccircle r="1.8"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E') 0 0/180px 180px repeat!important}
+.gopop.cards.pat-bell{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23121212' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' opacity='.075'%3E%3Cg transform='translate%2818 16%29'%3E%3Cpath d='M14 4c-6 0-10 5-10 11v8l-3 5h26l-3-5v-8C24 9 20 4 14 4z'/%3E%3Cpath d='M11 31a3 3 0 006 0'/%3E%3C/g%3E%3Cg transform='translate%28104 22%29'%3E%3Cpath d='M2 6h30v18H14l-7 6v-6H2z'/%3E%3Cpath d='M9 13h16M9 18h10'/%3E%3C/g%3E%3Cg transform='translate%2856 78%29'%3E%3Ccircle cx='13' cy='13' r='11'/%3E%3Cpath d='M13 7v12M9.5 9.5h5a2.5 2.5 0 010 5h-3a2.5 2.5 0 000 5h5'/%3E%3C/g%3E%3Cg transform='translate%28124 96%29'%3E%3Cpath d='M2 4h28v20H2z'/%3E%3Cpath d='M2 4l14 11L30 4'/%3E%3C/g%3E%3Cg transform='translate%2820 128%29'%3E%3Cpath d='M12 2a8 8 0 00-8 8c0 6 8 14 8 14s8-8 8-14a8 8 0 00-8-8z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/g%3E%3Cg transform='translate%2896 150%29'%3E%3Cpath d='M2 8l6 6L20 2'/%3E%3C/g%3E%3Cg transform='translate%28152 60%29'%3E%3Cpath d='M4 0v8M0 4h8'/%3E%3C/g%3E%3Cg transform='translate%2870 30%29'%3E%3Ccircle cx='2' cy='2' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0/180px 180px repeat!important}
 .gopop.cards.pat-cake{background:#fff url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"%3E%3Cg fill="none" stroke="%23121212" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".075"%3E%3Cg transform="translate%2830 32%29 rotate%28-6%29"%3E%3Cpath d="M-14 12 L-14 0 L14 0 L14 12 Z M-14 5 Q-7 9 0 5 Q7 9 14 5 M-6 0 L-6 -8 M6 0 L6 -8 M-6 -11 Q-8 -13 -6 -15 M6 -11 Q4 -13 6 -15"/%3E%3C/g%3E%3Cg transform="translate%28100 26%29 rotate%2810%29"%3E%3Cellipse cx="0" cy="-4" rx="9" ry="11"/%3E%3Cpath d="M0 7 L-2 10 L2 10 Z M0 10 Q4 15 -1 20"/%3E%3C/g%3E%3Cg transform="translate%28156 42%29 rotate%28-12%29"%3E%3Crect x="-12" y="-6" width="24" height="18" rx="2"/%3E%3Cpath d="M-14 -6 L14 -6 M0 -6 L0 12 M0 -6 Q-8 -16 -10 -8 Q-6 -6 0 -6 Q6 -6 10 -8 Q8 -16 0 -6"/%3E%3C/g%3E%3Cg transform="translate%2846 104%29 rotate%2814%29"%3E%3Cpath d="M-11 12 L0 -14 L11 12 Z M-6 2 L6 -2 M-8 8 L8 4"/%3E%3Ccircle cx="0" cy="-15" r="2.4"/%3E%3C/g%3E%3Cg transform="translate%28118 100%29 rotate%28-8%29"%3E%3Cpath d="M-12 -6 L-8 -2 M0 -12 L2 -7 M10 -8 L7 -3 M-14 8 L-9 6 M12 6 L8 5 M-2 12 L0 7"/%3E%3C/g%3E%3Cg transform="translate%28166 128%29 rotate%286%29"%3E%3Cellipse cx="0" cy="-4" rx="9" ry="11"/%3E%3Cpath d="M0 7 L-2 10 L2 10 Z M0 10 Q-4 15 1 20"/%3E%3C/g%3E%3Cg transform="translate%2880 158%29 rotate%28-10%29"%3E%3Cpath d="M-14 12 L-14 0 L14 0 L14 12 Z M-14 5 Q-7 9 0 5 Q7 9 14 5 M0 0 L0 -8 M0 -11 Q-2 -13 0 -15"/%3E%3C/g%3E%3Cg transform="translate%2822 158%29 rotate%288%29"%3E%3Crect x="-10" y="-5" width="20" height="15" rx="2"/%3E%3Cpath d="M-12 -5 L12 -5 M0 -5 L0 10"/%3E%3C/g%3E%3Cg transform="translate%28144 168%29 rotate%280%29"%3E%3Ccircle r="2"/%3E%3C/g%3E%3Cg transform="translate%2866 62%29 rotate%280%29"%3E%3Cpath d="M-3 0 L3 0 M0 -3 L0 3"/%3E%3C/g%3E%3Cg transform="translate%28134 62%29 rotate%280%29"%3E%3Ccircle r="1.8"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E') 0 0/180px 180px repeat!important}
 .gopop.cards .pcard,.gopop.cards .pcin{background:transparent}
 .gbrand .caret{position:relative}.gcdot{position:absolute;top:-2px;inset-inline-end:-6px;width:8px;height:8px;border-radius:50%;background:#F06A3E;border:1.5px solid #fff}
@@ -1369,7 +1372,7 @@ img.poster,.mv img{filter:none}
 .gopop .pcards{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-x}
 .gopop .pcards::-webkit-scrollbar{display:none}
 .gopop .pcard{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;padding:6px 16px 8px;display:flex;flex-direction:column}
-.gopop .pcin{flex:none;transform-origin:50% 0}
+.gopop .pcin{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;transform-origin:50% 0;padding-bottom:6px}.gopop .pcin::-webkit-scrollbar{display:none}
 .gopop .pct{font-size:.72rem;font-weight:900;color:#8b8b94;margin:2px 0 8px}
 .gopop .pdots{flex:none;height:14px;display:flex;justify-content:center;align-items:center;gap:6px;padding-top:6px}
 .gopop .pdots button{width:6px;height:6px;padding:0;border:0;border-radius:3px;background:#d6d6dc;transition:width .25s,background .25s}
@@ -1600,7 +1603,7 @@ const ERR = { ticket_count: 'عدد التذاكر لازم يساوي عدد ا
   vote_first:'صوّت أولاً', paused:'حسابك موقوف مؤقتاً في هذه المجموعة', bad_food:'خيار الطعام غير صحيح', bad_seats:'عدد المقاعد من ١ إلى ١٠٠',
   seats_locked:'لا يمكن تغيير عدد المقاعد بعد إغلاق التصويت', too_many:'وصلت إلى الحد الأقصى', bad_title:'اكتب العنوان', bad_template:'القالب غير صالح',
   rating_closed:'انتهى وقت التقييم', not_participant:'التقييم لمن حضر هذه السهرة فقط', bad_stars:'اختر من نجمة إلى خمس', not_found:'العنصر غير موجود',
-  bad_url:'الرابط غير صحيح', pick_permission:'اختر صلاحية واحدة على الأقل', bad_perm:'صلاحية غير صحيحة', bad_member:'العضو غير موجود أو لم يصوّت',
+  bad_url:'الرابط غير صحيح', pick_permission:'اختر صلاحية واحدة على الأقل', bad_perm:'صلاحية غير صحيحة', bad_member:'العضو غير موجود أو لم يصوّت', too_small:'ما يمكن إخراج أحد وأنتم اثنين بس. تقدر تطلع أنت من المجموعة', bad_price:'السعر غير صحيح',
   upload_failed:'تعذّر رفع الملف، حاول مرة أخرى', bad_avatar:'اختيار غير صحيح', avatar_locked:'شخصيتك ثابتة — تستطيع تغيير الشعر والوزن فقط', bad_count:'عدد الصور غير صحيح', network:'تعذّر الاتصال، تحقق من الإنترنت',
   bad_kind:'اختر نوع المجموعة', bad_dates:'التاريخ غير صحيح', bad_code:'رمز الدعوة غير صحيح', group_full:'المجموعة ممتلئة (٥٠ عضواً)', admin_must_transfer:'انقل الإدارة لعضو آخر قبل المغادرة',
   pick_venue:'اختر: سينما أم بيت', bad_venue:'اختيار غير صحيح', not_home:'السهرة ليست في البيت', venue_unknown:'لم يُحسم مكان السهرة بعد',
@@ -1702,10 +1705,7 @@ const av = (a, name) => SINGLE_CHAR ? `<span class="av svgav">${presetOf(a) ? dd
   ? `<span class="av" style="--c:#5a3a4a">${esc((name || '?').trim().charAt(0))}</span>`
   : `<span class="av" style="--c:${AV_COLORS[a % 8]}">${AVATARS[a]}</span>`;
 /* for now everyone uses ONE character (Aboud's Rive design); only the background colour differs per person */
-const ONE_CHAR = { s: 1, a: 0, h: 1, c: 0, e: 1, i: 0, b: 1, r: 1, w: 1, o: 0, t: 0 };
-const AV_BG = ['#3a2f12', '#173024', '#2a1f45', '#123040', '#3a2414', '#3a1a40', '#24242a', '#2c3618'];
 const avHash = str => { let h = 0; for (const ch of String(str || '')) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h; };
-const oneCode = name => encP({ ...ONE_CHAR, k: avHash(name) % 8 });
 const SINGLE_CHAR = true;
 
 /* ----- doodle characters (thick broken black lines, flat colours) + their moods ----- */
@@ -1829,8 +1829,6 @@ const PRESETS = [
   { id: 'p:c6', name: 'الصغير', dd: 'kid' }, { id: 'p:c7', name: 'المجعّد', dd: 'curly' }, { id: 'p:c8', name: 'البنت', dd: 'girl' }
 ];
 const presetOf = a => PRESETS.find(x => x.id === a) || (isBuilt(a) ? { id: a, name: 'شخصيتي', dd: a } : undefined);
-const presetCode = x => encP({ ...x.code, k: x.bg });
-const STD_CHAR = { s: 1, a: 0, h: 0, c: 0, e: 0, i: 0, b: 0, r: 0, w: 1, o: 0, t: 0, k: 0 };
 const SOLIDS = ['#ff6b6b', '#4dabf7', '#ffd43b', '#69db7c', '#da77f2', '#ffa94d', '#38d9a9', '#f783ac', '#748ffc', '#a9e34b', '#3bc9db', '#ff8787', '#e599f7', '#ffc078', '#63e6be', '#91a7ff'];
 /* each member without a character gets a different solid colour inside the group (by roster order) */
 function solidColor(name) {
@@ -1918,7 +1916,6 @@ const fDay = new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { day:'numeric' });
 const fDayMonth = new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { day:'numeric', month:'long' });
 const rtf = new Intl.RelativeTimeFormat('ar-SA', { numeric:'auto' });
 const fWeekday = new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { weekday:'long' });
-const fDate = new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { day:'numeric', month:'long', year:'numeric' });
 const nf1 = new Intl.NumberFormat('ar-SA', { minimumFractionDigits:1, maximumFractionDigits:1 });
 function weekStart(off) { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 1) % 7) + off * 7); return d; }
 function ago(iso) {
@@ -1975,7 +1972,7 @@ function clashLine(slotId, iso) {
   const ppl = (S.gbusy && S.gbusy.slots && S.gbusy.slots[slotId] || []).filter(p => !p.me);
   return ppl.length ? `<div class="clash soft">مشغول: ${ppl.slice(0, 3).map(p => esc(p.n)).join('، ')}${ppl.length > 3 ? ` و${n(ppl.length - 3)}` : ''}</div>` : '';
 }
-function homeExtras(force) { if (S.view !== 'home') return; loadHome(force); loadMood(); if (!S.stats || Date.now() - (S.statsAt || 0) > 600e3) loadStats(); loadRecs(); }
+function homeExtras(force) { if (S.view !== 'home') return; loadHome(force); if (!S.stats || Date.now() - (S.statsAt || 0) > 600e3) loadStats(); loadRecs(); }
 async function load(forceHome) {
   await loadRepeats();
   homeExtras(forceHome);
@@ -2049,13 +2046,6 @@ function poster(url, title) {
 }
 function voters(list) {
   return list && list.length ? `<div class="chips">${list.map(v => `<span class="chip">${av(v.a, v.n)}${esc(v.n)}</span>`).join('')}</div>` : '';
-}
-function movieTicket(m, selected, selectable) {
-  return `<div class="ticket" ${selectable ? `role="radio" tabindex="0" aria-checked="${selected}" data-act="pick-movie" data-id="${m.id}"` : ''}>
-    ${poster(m.poster_url, m.title)}
-    <div class="tmain"><div class="ttitle">${selectable ? '<i class="tick"></i>' : ''}${esc(m.title)}</div>${voters(m.voters)}
-      ${m.tmdb_id ? `<button type="button" class="linkbtn" style="padding:2px 0;font-size:.82rem" data-act="movie-info" data-tmdb="${m.tmdb_id}">معلومات الفيلم</button>` : ''}</div>
-    <div class="stub"><b>${n(m.votes)}</b><small>صوت</small></div></div>`;
 }
 const fTime = new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { hour:'numeric', minute:'2-digit' });
 function slotTicket(s, selected) {
@@ -2524,7 +2514,7 @@ function ratingCard(d) {
 function annItem(a, editor) {
   const isNew = S.annSeen && S.annSeen !== '0' ? a.created_at > S.annSeen : S.annSeen === '0';
   return `<article class="ann"><p>${esc(a.body)}</p><footer><span>${esc(ago(a.created_at))}</span>
-    ${a.author ? `<span>نشره ${esc(a.author)}</span>` : ''}${isNew ? '<span class="newtag">جديد</span>' : ''}
+${isNew ? '<span class="newtag">جديد</span>' : ''}
     ${editor ? `<button class="annx" data-act="del-ann" data-id="${a.id}">${S.confirmAnn === a.id ? 'تأكيد الحذف' : 'حذف'}</button>` : ''}</footer></article>`;
 }
 function boardView(d) {
@@ -2535,13 +2525,6 @@ function boardView(d) {
       ${editor ? '<button class="btn small" data-act="new-ann">إعلان جديد</button>' : ''}</div>
     <div class="felt">${list.length ? shown.map(a => annItem(a, editor)).join('') : '<p class="ann-empty">اللوحة فارغة. اكتب أول إعلان.</p>'}</div>
     ${list.length > 1 ? `<button class="linkbtn more" data-act="ann-all">${S.annAll ? 'عرض أقل' : `عرض كل الإعلانات (${n(list.length)})`}</button>` : ''}</section>`;
-}
-function homeView(d) {
-  const top = weekStrip('home');
-  const nudge = !S.taste && !S.tasteDismissed ? `<button type="button" class="tastebar" style="margin-top:14px" data-act="open-taste"><span>🎯</span><span><b>أخبرنا بذوقك في الأفلام</b><small>أسئلة سريعة بالضغط فقط: تايتنك؟ الفيل الأزرق؟</small></span><span>←</span></button>` : '';
-  if (!d.round) return top + emptyView(d) + nudge + catCards(d) + ratingCard(d) + boardView(d);
-  return top + hero(d) + nudge + catCards(d) + ratingCard(d) + boardView(d) +
-    ({ voting: votingView, done: doneView, cancelled: cancelledView }[d.round.phase] || doneView)(d);
 }
 
 /* ----- suggestions, archive, stats ----- */
@@ -2942,7 +2925,7 @@ function membersPanel() {
         ${me.is_admin && !m.is_admin ? `<button class="btn small" data-act="open-assistant" data-id="${m.id}" data-name="${esc(m.n)}" data-assistant="${m.is_assistant ? 1 : 0}" data-perms="${esc((m.perms || []).join(','))}">${m.is_assistant ? 'صلاحياته' : 'تعيين مساعد'}</button>` : ''}
         ${me.is_admin && !isMe ? `<button class="btn small" data-act="transfer" data-id="${m.id}" data-name="${esc(m.n)}">${S.confirmRm === 'tr' + m.id ? 'تأكيد نقل الإدارة' : 'اجعله الأدمن'}</button>` : ''}
         ${isMe ? `<button class="btn small" data-act="pause" data-id="${m.id}" data-p="${m.paused ? 0 : 1}">${m.paused ? 'تفعيل' : 'إيقاف مؤقت'}</button>` : ''}
-        ${canAct && !m.is_admin && !isMe ? `<button class="btn small danger" data-act="rm-member" data-id="${m.id}">${S.confirmRm === m.id ? 'متأكد؟ يحتاج موافقة نصف المجموعة' : 'اقترح إخراجه'}</button>` : ''}</div>`;
+        ${canAct && !m.is_admin && !isMe ? `<button class="btn small danger" data-act="rm-member" data-id="${m.id}">${S.confirmRm === m.id ? 'متأكد؟ يحتاج موافقة أكثر من نصف المجموعة' : 'اقترح إخراجه'}</button>` : ''}</div>`;
       }).join('')}
     </div>
     ${true ? `<form class="panel" data-form="rename-group"><h3>اسم المجموعة</h3><input name="name" maxlength="40" value="${esc(g.name)}" required>
@@ -2959,7 +2942,6 @@ function adminView(d) {
       + (d.round && can('remind') ? remindPanel(d) : '')
       + (d.round && can('organize') ? organizePanel(d) : '')
       + (d.round && can('create_round') ? postersPanel(d) : '')
-      + (can('create_round') && !S.showForm ? moodMinPanel() : '')
       + (d.round && can('create_round') && !S.showForm ? `<div class="panel"><h3>🔁 تكرار السهرة</h3>${repeatCtl('round', d.round.id)}<p class="muted" style="font-size:.8rem;margin:8px 0 10px">مع التكرار يفتح التطبيق جولة جديدة تلقائياً من اقتراحات الأفلام (فيلمان على الأقل)، بنفس المكان والمواعيد والطعام.</p><button type="button" class="btn block" data-act="r-again">كرّر هذه السهرة الآن</button></div>` : '')
       + (d.round && can('control_round') ? '<button class="btn danger block" style="margin-bottom:14px" data-act="archive">إنهاء الجولة</button>' : '')
       + (d.member.is_admin ? `<div id="aratings">${aratingsPanel()}</div><div id="activity">${activityPanel()}</div>` : '')
@@ -3063,7 +3045,8 @@ function header() {
     <div class="hello"><h1 class="hname">${esc(first)}</h1>
       <button class="gbrand" data-act="gos-groups" aria-label="تبديل المجموعة"><span class="brand">${esc(S.allMode ? 'كل المجموعات' : S.newPage ? 'مجموعة جديدة' : g.name)}</span>${S.allMode || S.newPage ? '' : `<span class="kind">${KIND[g.kind][0]}</span>`}<span class="caret">▾${grpDot() ? '<i class="gcdot"></i>' : ''}</span></button>
       ${S.view === 'home' ? `<p class="status">${S.allMode || S.newPage ? '&nbsp;' : esc(statusLine(d))}</p>` : ''}</div>
-    <button class="iconbtn" data-act="toggle-admin" aria-label="الإدارة" aria-pressed="${S.view === 'admin'}"${admin ? '' : ' style="visibility:hidden" tabindex="-1"'}>${ico('gear', 'hdrico')}</button></header>
+    <div class="hbtns"><button class="iconbtn hbell${S.goPop === 'grp' ? ' on' : ''}" data-act="grp-open" aria-label="المجموعة"${S.allMode || S.newPage ? ' style="visibility:hidden" tabindex="-1"' : ''}>${ico('bell', 'hdrico')}<u${grpWaits(d) ? '' : ' class="off"'}></u></button>
+    <button class="iconbtn" data-act="toggle-admin" aria-label="الإدارة" aria-pressed="${S.view === 'admin'}"${admin ? '' : ' style="visibility:hidden" tabindex="-1"'}>${ico('gear', 'hdrico')}</button></div></header>
 `;
 }
 function catCards(d) {
@@ -3104,7 +3087,6 @@ function modalView() {
   if (m.type === 'free') return freeModal();
   if (m.type === 'away') return awayModal();
   if (m.type === 'qc') return quickSheet();
-  if (m.type === 'wheel') return wheelModal(m);
   if (m.type === 'taste') return tasteModal(m);
   if (m.type === 'quiz') return quizModal(m);
   if (m.type === 'fquiz') return fquizModal(m);
@@ -3219,7 +3201,6 @@ function render() {
   greyEmoji(root);
   refreshFormWeek();
   if (S.screen === 'app' && S.view === 'home') initOrbit(); else { S.goSheet = null; S.goSheetShown = false; S.allMode = false; S.newPage = false; }
-  if (S.modal && S.modal.type === 'wheel') initArc();
   if (S.modal && S.modal.type === 'chars') initChars();
   const latest = ((d.announcements || [])[0] || {}).created_at;
   if (latest && S.view === 'home') ls.set('mn_ann_' + S.gid, latest);
@@ -3243,7 +3224,6 @@ PTYPES.q_online = ['أونلاين', '🌐', 'var(--mist)'];
 const ptypesFor = kind => isQuiz(kind) ? ['q_online', 'home', 'cafe', 'other'] : Object.keys(PTYPES).filter(k => isRest(kind) ? k.startsWith('r_') || k === 'cafe' : !k.startsWith('r_') && !k.startsWith('q_'));
 const FREQS = [['', 'لا يتكرر'], ['weekly', 'أسبوعياً'], ['biweekly', 'كل أسبوعين'], ['monthly', 'شهرياً']];
 const FREQ_TXT = { weekly: 'كل أسبوع', biweekly: 'كل أسبوعين', monthly: 'كل شهر' };
-const STEP_DAYS = { weekly: 7, biweekly: 14, monthly: 30 };
 const repeatOf = id => (S.repeats || []).find(r => r.src_id === id);
 function repeatPick(sel = '') {
   return `<label>التكرار 🔁</label><div class="seg reps" role="radiogroup">${FREQS.map(([v, l]) => `<label class="segb rep"><input type="radio" name="rep" value="${v}" ${v === sel ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
@@ -3336,29 +3316,6 @@ function quickCreate() {
 }
 
 /* ----- «ونسة 🤖» — the AI planner (level 1: proposes, a human opens the vote) ----- */
-const BOT_NAME = 'ونسة';
-function botSvg(mode = 'full', uid = 'b') {
-  const id = 'bot' + uid, cx = 130, W = 134, L = cx - W / 2, R = cx + W / 2, rr = W / 2, HT = 130;
-  const body = `
-    <line x1="${cx}" y1="-2" x2="${cx}" y2="-26" stroke="#6b5bd6" stroke-width="5" stroke-linecap="round"/>
-    <circle cx="${cx}" cy="-30" r="9" fill="#ffcf5a"/><circle cx="${cx}" cy="-30" r="15" fill="#ffcf5a" opacity=".25"/>
-    <circle cx="${L - 2}" cy="66" r="13" fill="#8f7ae6"/><circle cx="${R + 2}" cy="66" r="13" fill="#8f7ae6"/>
-    <path d="M${L} ${HT} L${L - 30} 202 L${L - 4} 212 L${L} 178 Z" fill="#a593f2"/><path d="M${R} ${HT} L${R + 30} 202 L${R + 4} 212 L${R} 178 Z" fill="#a593f2"/>
-    <ellipse cx="${L - 18}" cy="208" rx="15" ry="12" transform="rotate(20 ${L - 18} 208)" fill="#7df2d0"/><ellipse cx="${R + 18}" cy="208" rx="15" ry="12" transform="rotate(-20 ${R + 18} 208)" fill="#7df2d0"/>
-    <path d="M${L} ${HT} L${R} ${HT} L${R} 183 A${rr} ${rr} 0 0 1 ${L} 183 Z" fill="#b9a6ff"/>
-    <rect x="${cx - 30}" y="${HT + 18}" width="60" height="44" rx="12" fill="#f7f4ff"/>
-    <path d="M${cx} ${HT + 52} C${cx - 18} ${HT + 40} ${cx - 14} ${HT + 26} ${cx} ${HT + 33} C${cx + 14} ${HT + 26} ${cx + 18} ${HT + 40} ${cx} ${HT + 52} Z" fill="#ff7aa8"/>
-    <rect x="${cx - 37 - 21}" y="256" width="42" height="17" rx="8.5" fill="#4b3fb0"/><rect x="${cx + 37 - 21}" y="256" width="42" height="17" rx="8.5" fill="#4b3fb0"/>
-    <path d="M${L} ${HT} L${L} ${rr} A${rr} ${rr} 0 0 1 ${R} ${rr} L${R} ${HT} Z" fill="#c4b5ff"/>
-    <path d="M${L + 14} 26 A${rr - 14} ${rr - 14} 0 0 1 ${cx - 6} ${12}" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".55"/>
-    <rect x="${L + 14}" y="38" width="${W - 28}" height="62" rx="24" fill="#1e1b2e"/>
-    <rect x="${cx - 34}" y="54" width="20" height="24" rx="10" fill="#7df2d0"/><rect x="${cx + 14}" y="54" width="20" height="24" rx="10" fill="#7df2d0"/>
-    <path d="M${cx - 14} 86 Q${cx} 96 ${cx + 14} 86" stroke="#7df2d0" stroke-width="4" stroke-linecap="round" fill="none"/>
-    <rect x="${L}" y="${HT - 6}" width="${W}" height="8" fill="#a593f2"/>`;
-  if (mode === 'head') return `<svg viewBox="34 -46 192 192" aria-hidden="true"><defs><clipPath id="${id}k"><circle cx="130" cy="50" r="96"/></clipPath></defs><g clip-path="url(#${id}k)"><rect x="0" y="-60" width="260" height="400" fill="#efe9ff"/>${body}</g></svg>`;
-  return `<svg viewBox="0 -50 260 330" aria-hidden="true">${body}</svg>`;
-}
-const botAv = (cls = '') => `<span class="av svgav bot ${cls}">${botSvg('head', 'a' + Math.random().toString(36).slice(2, 6))}</span>`;
 
 const AI_MODES = [['surprise', '✨ فاجئني'], ['cinema', '🎬 سهرة فيلم'], ['kashta', '🏕️ كشتة'], ['restaurant', '🍽️ مطعم']];
 async function aiPlan() {
@@ -3413,136 +3370,7 @@ function aiUse() {
 }
 
 /* ----- «ايش بكرة؟» — four wheels per member, Wansa mixes them once enough have spun ----- */
-const MOOD = {
-  t: { name: 'الوقت', ic: '🕐', opts: [['صباح', '☀️'], ['ظهر', '🌤️'], ['عصر', '🌇'], ['مغرب', '🌆'], ['ليل', '🌙']] },
-  p: { name: 'المكان', ic: '📍', opts: [['بر', '🏜️'], ['بحر', '🏖️'], ['منزل', '🏠'], ['مطعم', '🍽️']] },
-  v: { name: 'الفايب', ic: '✨', opts: [['ناس كثير', '🎉'], ['ناس قليل', '👥'], ['بدون ناس', '🧘']] },
-  m: { name: 'الفلوس', ic: '💰', opts: [['مطفّر', '🪙'], ['لا بأس', '💵'], ['حاسس أبغى أكشخ', '💎']] }
-};
-const WHEEL_COLORS = ['#ffd6c2', '#d9ecff', '#dff3d6', '#eadcff', '#fff1b8'];
-const moodDay = () => { const d = new Date(Date.now() + S.offset); d.setDate(d.getDate() + 1); return dkey(d); };
-async function loadMood() {
-  if (!S.gid) return;
-  try { const st = await grpc('mood_state', { p_day: moodDay() }); const key = JSON.stringify(st), ch = key !== (S.mood && S.mood.key); S.mood = { ...st, key, gid: S.gid }; if (ch && S.view === 'home' && !(S.modal && S.modal.type === 'wheel')) render(); }
-  catch { /* optional */ }
-}
-const moodData = () => (S.mood && S.mood.gid === S.gid ? S.mood : null);
-function moodCard() {
-  const st = moodData(), mine = st ? st.mine || {} : {};
-  const btns = Object.entries(MOOD).map(([k, w]) => { const r = mine[k]; const o = r != null ? w.opts[r] : null;
-    return `<button type="button" class="mbtn${o ? ' got' : ''}" data-act="mood-open" data-k="${k}"><small>${w.ic} ${w.name}</small><b>${o ? `${o[1]} ${esc(o[0])}` : 'لِف واختر 🎡'}</b></button>`; }).join('');
-  let foot = '';
-  if (!st) foot = gSkel(1);
-  else {
-    const pct = Math.min(100, Math.round(st.done * 100 / Math.max(1, st.min))), ready = st.done >= st.min, p = st.plan;
-    foot = `<div class="mprog"><span style="width:${pct}%"></span></div>
-      <div class="mmeta"><small>${ready ? `اكتمل العدد: ${n(st.done)} مشاركين 🎉` : `${n(st.done)} من ${n(st.min)} مشاركين على الأقل`}</small>${faces(st.who || [])}</div>`;
-    if (ready) {
-      if (S.moodAi === 'loading') foot += `<div class="aithink"><span class="dots"><i></i><i></i><i></i></span> نخلط العجلات…</div>`;
-      else if (p) {
-        const pt = PTYPES[p.ptype];
-        foot += `<div class="aiplan mplan"><small>اقتراح لبكرة</small><b>${esc(p.title)}</b><p>${esc(p.idea)}</p>
-          <div class="aitags"><span class="aitag">${pt ? pt[1] : '📍'} ${esc(p.place)}</span><span class="aitag">🕐 ${esc(p.time_label)} · ${esc(p.time)}</span>${p.budget ? `<span class="aitag">💰 ${esc(p.budget)}</span>` : ''}</div>
-          ${p.why ? `<p class="mwhy">🎡 ${esc(p.why)}</p>` : ''}${p.alt ? `<p class="mwhy">أو: ${esc(p.alt)}</p>` : ''}</div>
-          ${can('create_round') ? `<div class="row" style="margin-top:10px"><button type="button" class="btn primary" style="flex:1" data-act="mood-use">حوّلها لطلعة وصوّتوا</button><button type="button" class="btn" data-act="mood-again">اقتراح آخر</button></div>` : ''}`;
-      } else foot += `<button type="button" class="btn primary block" style="margin-top:10px" data-act="mood-ai">وش نسوي بكرة؟</button>`;
-    }
-  }
-  return `<section class="moodcard"><div class="boardhead"><h2>ايش بكرة؟ 🎡</h2></div>
-    <p class="muted" style="margin:-6px 0 10px;font-size:.84rem">لِف العجلات الأربع واختر مزاجك لبكرة، وحين يكتمل العدد نخلط اختيارات الجميع ونقترح وش نسوي.</p>
-    <div class="mgrid">${btns}</div>${foot}</section>`;
-}
 /* curved wheel picker: the member turns it with a finger (or mouse wheel) and picks */
-const ARC = { H: 380, C: 190, R: 230, STEP: 0.42 };
-function wheelModal(m) {
-  const w = MOOD[m.k];
-  return `<div class="scrim" data-act="close-modal"><div class="sheet wheel">
-    <h3>${w.ic} ${w.name}</h3><p class="muted" style="margin:2px 0 6px;font-size:.84rem">لِف العجلة بإصبعك واختر ما يناسبك لبكرة</p>
-    <div class="arc" id="arc" style="height:${ARC.H}px" role="listbox" aria-label="${w.name}" tabindex="0">
-      <svg class="arcline" viewBox="0 0 120 ${ARC.H}" preserveAspectRatio="none" aria-hidden="true"><path d="${Array.from({ length: 41 }, (_, q) => { const a = -1.35 + q * 2.7 / 40; return `${q ? 'L' : 'M'}${(4 + 60 * Math.cos(a)).toFixed(1)} ${(ARC.C + (ARC.R + 40) * Math.sin(a)).toFixed(1)}`; }).join(' ')}" fill="none" stroke="#d6d4dc" stroke-width="1.5"/></svg>
-      <span class="arcpin" aria-hidden="true"></span>
-      ${w.opts.map(([l, ic], i) => `<button type="button" class="arci" data-i="${i}" role="option"><span class="arcic">${ic}</span><span class="arcl">${esc(l)}</span></button>`).join('')}
-    </div>
-    <button type="button" class="btn primary block" data-act="mood-pick">اختيار</button>
-    <button type="button" class="btn block" style="margin-top:8px" data-act="close-modal">إلغاء</button></div></div>`;
-}
-function arcLayout() {
-  const m = S.modal, box = $('#arc'); if (!m || m.type !== 'wheel' || !box) return;
-  const sel = Math.round(m.pos);
-  box.querySelectorAll('.arci').forEach(el => {
-    const i = +el.dataset.i, a = (i - m.pos) * ARC.STEP, y = ARC.C + ARC.R * Math.sin(a), x = 8 + 92 * Math.cos(a);
-    el.style.transform = `translate(${x.toFixed(1)}px, ${(y - 32).toFixed(1)}px) rotate(${(-a * 24).toFixed(1)}deg)`;
-    el.style.opacity = Math.max(0, 1 - Math.abs(a) / 1.3).toFixed(2);
-    el.classList.toggle('sel', i === sel); el.setAttribute('aria-selected', i === sel);
-  });
-  if (m.tick !== sel) { if (m.tick != null && navigator.vibrate) { try { navigator.vibrate(6); } catch { /* not supported */ } } m.tick = sel; }
-}
-function arcSnap(target) {
-  const m = S.modal; if (!m || m.type !== 'wheel') return;
-  const nn = MOOD[m.k].opts.length; target = Math.max(0, Math.min(nn - 1, Math.round(target)));
-  const from = m.pos, t0 = performance.now(), dur = 260;
-  cancelAnimationFrame(m.raf);
-  const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); m.pos = from + (target - from) * e; arcLayout(); if (k < 1) m.raf = requestAnimationFrame(step); };
-  m.raf = requestAnimationFrame(step);
-}
-function initArc() {
-  const m = S.modal, box = $('#arc'); if (!m || m.type !== 'wheel' || !box || box.dataset.ready) return;
-  box.dataset.ready = '1'; arcLayout();
-  const nn = MOOD[m.k].opts.length, per = ARC.R * ARC.STEP;
-  let drag = null;
-  box.addEventListener('pointerdown', e => { cancelAnimationFrame(m.raf); drag = { y: e.clientY, pos: m.pos, moved: false, ly: e.clientY, lt: performance.now(), v: 0, it: e.target.closest && e.target.closest('.arci') }; box.setPointerCapture(e.pointerId); });
-  box.addEventListener('pointermove', e => {
-    if (!drag) return; const dy = e.clientY - drag.y; if (Math.abs(dy) > 4) drag.moved = true;
-    m.pos = Math.max(-0.45, Math.min(nn - 0.55, drag.pos - dy / per));
-    const now = performance.now(); drag.v = -(e.clientY - drag.ly) / per / Math.max(1, now - drag.lt); drag.ly = e.clientY; drag.lt = now; arcLayout();
-  });
-  const end = e => {
-    if (!drag) return; const d = drag; drag = null;
-    if (!d.moved && d.it) { arcSnap(+d.it.dataset.i); return; }
-    arcSnap(m.pos + (performance.now() - d.lt > 80 ? 0 : d.v * 140));
-  };
-  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
-  box.addEventListener('wheel', e => { e.preventDefault(); cancelAnimationFrame(m.raf); m.pos = Math.max(-0.45, Math.min(nn - 0.55, m.pos + e.deltaY / 100)); arcLayout(); clearTimeout(m.wt); m.wt = setTimeout(() => arcSnap(m.pos), 120); }, { passive: false });
-  box.addEventListener('keydown', e => { if (e.key === 'ArrowDown') { e.preventDefault(); arcSnap(Math.round(m.pos) + 1); } if (e.key === 'ArrowUp') { e.preventDefault(); arcSnap(Math.round(m.pos) - 1); } });
-}
-function openWheel(k) {
-  const st = moodData() || { mine: {} }, cur = st.mine[k], nn = MOOD[k].opts.length;
-  S.modal = { type: 'wheel', k, pos: cur != null ? cur : Math.floor(nn / 2) }; render();
-}
-async function pickWheel() {
-  const m = S.modal; if (!m || m.type !== 'wheel' || m.saving) return;
-  const nn = MOOD[m.k].opts.length, v = Math.max(0, Math.min(nn - 1, Math.round(m.pos)));
-  m.saving = true;
-  try { await grpc('mood_set', { p_day: moodDay(), p_kind: m.k, p_val: v }); }
-  catch (e) { m.saving = false; toast(errText(e.code), true); return; }
-  if (S.mood) S.mood.mine = { ...S.mood.mine, [m.k]: v };
-  S.modal = null; render(); toast(`${MOOD[m.k].opts[v][1]} ${MOOD[m.k].opts[v][0]}`); loadMood();
-}
-async function moodAi(reset) {
-  S.moodAi = 'loading'; render();
-  try {
-    if (reset) await grpc('mood_reset_plan', { p_day: moodDay() });
-    const jwt = await token();
-    const r = await fetch(`${SB_URL}/functions/v1/mood_plan`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json' }, body: JSON.stringify({ group: S.gid, day: moodDay(), calendar: calendarFor() }) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.plan) throw fail(j.error || 'ai_failed');
-    if (S.mood) S.mood.plan = j.plan;
-  } catch (e) { toast(errText(e.code), true); }
-  S.moodAi = null; render(); loadMood();
-}
-function moodUse() {
-  const p = moodData() && moodData().plan; if (!p) return;
-  const [hh, mm] = (p.time || '16:00').split(':').map(Number), d = new Date(Date.now() + S.offset); d.setDate(d.getDate() + 1); d.setHours(hh, mm, 0, 0);
-  const vd = new Date(Math.max(Date.now() + 36e5, d - 3 * 36e5)).toISOString();
-  S.newKind = p.kind; S.newTitle = null;
-  S.orepeat = { kind: p.kind, title: p.title, note: p.idea, places: [{ name: p.place, ptype: p.ptype }], slots: [{ starts_at: d.toISOString() }], items: [], vote_deadline: vd, currency: null, freq: '', noShift: true };
-  S.view = 'outing-new'; render(); window.scrollTo(0, 0);
-}
-function moodMinPanel() {
-  const st = moodData(), v = st ? st.min : 3;
-  return `<div class="panel"><h3>ايش بكرة؟ 🎡</h3><p class="muted" style="font-size:.84rem;margin:4px 0 10px">أقل عدد مشاركين يلفّون العجلات قبل ظهور الاقتراح (حسب اتفاق المجموعة).</p>
-    <select id="moodMin" aria-label="الحد الأدنى">${Array.from({ length: 14 }, (_, i) => i + 2).map(x => `<option value="${x}" ${x === v ? 'selected' : ''}>${n(x)} مشاركين</option>`).join('')}</select></div>`;
-}
 
 /* ----- 1. what's waiting for me ----- */
 function todoItems(d, h) {
@@ -3573,16 +3401,6 @@ function todoCard(d) {
 }
 
 /* ----- 2. countdown to the next thing ----- */
-function nextEvent(d) {
-  const c = [], h = homeData();
-  if (d.round && d.round.phase !== 'voting' && d.round.phase !== 'cancelled') {
-    const ws = nightSlot(d), wm = d.movies.find(x => x.id === d.winner.movie_id);
-    if (ws) c.push({ k: 'cinema', title: wm ? wm.title : d.round.title, when: ws.starts_at, place: venueOf(d) === 'home' ? (d.host ? 'في بيت ' + d.host.n : 'في البيت') : (d.round.show_cinema || d.round.place || ''), ic: '🎬', poster: wm && wm.poster_url, a: 'data-act="go" data-v="cinema"' });
-  }
-  if (h && h.next) { const x = h.next, pt = PTYPES[x.ptype]; c.push({ k: x.kind, title: x.title, when: x.when, place: x.place || '', ic: pt ? pt[1] : kindOf(x.kind).ic, going: x.going, lat: x.lat, a: `data-act="open-outing" data-id="${x.id}"` }); }
-  const now = Date.now() + S.offset - 3 * 36e5;
-  return c.filter(x => new Date(x.when) > now).sort((a, b) => new Date(a.when) - new Date(b.when))[0] || null;
-}
 function cdParts(iso) {
   let s = Math.max(0, Math.floor((new Date(iso) - (Date.now() + S.offset)) / 1000));
   const dd = Math.floor(s / 86400); s -= dd * 86400; const hh = Math.floor(s / 3600); s -= hh * 3600;
@@ -3600,17 +3418,6 @@ async function loadNextWeather() {
     S.nwx = { key, code: (dd.weather_code || [])[0], hi: (dd.temperature_2m_max || [])[0], lo: (dd.temperature_2m_min || [])[0] };
     if (S.view === 'home' && !S.modal) render();
   } catch { S.nwx = null; /* weather is optional; retried on the next refresh */ }
-}
-function countdownCard(d) {
-  const e = nextEvent(d);
-  if (!e) return ghead('العدّ التنازلي') + `<div class="cdcard empty"><span class="cdic">🗓️</span><div><b>لا موعد محدد بعد</b><small>${homeData() ? 'حين يتحدد موعد سهرة أو طلعة يبدأ العدّ هنا' : '…'}</small></div></div>`;
-  const [dd, hh, mm] = cdParts(e.when);
-  const wx = S.nwx && S.nwx.code != null && e.lat != null ? (() => { const [lbl, ic] = WMO(S.nwx.code); return `${ic} ${lbl} · ${n(Math.round(S.nwx.hi))}° / ${n(Math.round(S.nwx.lo))}°`; })() : '';
-  return ghead('العدّ التنازلي') + `<button type="button" class="cdcard" ${e.a}>
-    <span class="cdart">${e.poster ? `<img src="${esc(e.poster)}" alt="">` : e.ic}</span>
-    <span class="cdmain"><b>${esc(e.title)}</b><small>${esc(fmt(e.when))}${e.place ? ' · ' + esc(e.place) : ''}</small>
-      <span class="cdnums" data-cd="${esc(e.when)}"><i><b>${n(dd)}</b>يوم</i><i><b>${n(hh)}</b>ساعة</i><i><b>${n(mm)}</b>دقيقة</i></span>
-      <span class="cdfoot"><span class="cdwx">${esc(wx)}</span>${e.going ? faces(e.going) : ''}</span></span></button>`;
 }
 setInterval(() => { document.querySelectorAll('[data-cd]').forEach(el => { const [dd, hh, mm] = cdParts(el.dataset.cd); const b = el.querySelectorAll('b'); if (b.length === 3) { b[0].textContent = n(dd); b[1].textContent = n(hh); b[2].textContent = n(mm); } }); }, 20e3);
 
@@ -3753,12 +3560,6 @@ function orbitItemsRaw(d) {
         b: boss ? [['كشتة', `data-act="brk-plan" data-k="kashta" data-d="${dkey(br.from)}"`, 1], ['مطعم', `data-act="brk-plan" data-k="restaurant" data-d="${dkey(br.from)}"`]] : [] });
     } else its.push({ ic: 'plane', n: 'إجازة', st: 'لا إجازة قريبة', t: 'الإجازات', m: 'تظهر هنا الإجازة الرسمية القادمة في دولتك', b: [] });
   }
-  // what tomorrow?
-  { const st = moodData(), mine = st ? Object.keys(st.mine || {}).length : 0;
-    its.push({ ic: 'wheel', n: 'ايش بكرة؟', st: !st ? '…' : mine < 4 ? 'دورك' : st.done >= st.min ? 'اكتمل العدد' : 'اخترت ✓', dot: !!st && mine < 4,
-      t: st && st.plan ? st.plan.title : 'ايش بكرة؟', m: st ? (st.plan ? st.plan.idea : `اختار ${n(st.done)} من ${n(st.min)} مزاجهم لبكرة`) : 'لفّوا العجلات الأربع ونخلط اختياراتكم',
-      who: st ? st.done : 0, b: [[mine < 4 ? 'اختر مزاجك' : 'التفاصيل', 'data-act="to-mood"', 1]] });
-  }
   return its;
 }
 // the ring shows only what has something in it now; each item opens a sheet with all its details
@@ -3768,11 +3569,12 @@ function evSheet(a) {
     ${a.cd ? (() => { const [dd, hh, mm] = cdParts(a.cd); return `<div class="omid"><div class="ocd" data-cd="${esc(a.cd)}"><i><b>${n(dd)}</b><small>يوم</small></i><i><b>${n(hh)}</b><small>ساعة</small></i><i><b>${n(mm)}</b><small>دقيقة</small></i></div>${a.who ? `<div class="owho">${n(a.who)} ${a.ic === 'wheel' ? 'اختاروا' : 'رايحين'}</div>` : ''}</div>`; })() : a.who ? `<div class="omid"><span></span><div class="owho">${n(a.who)} ${a.ic === 'wheel' ? 'اختاروا' : 'رايحين'}</div></div>` : ''}
     ${a.b.length ? `<div class="obtns" style="margin-top:16px">${a.b.map(([l, attr, p]) => `<button type="button" class="obtn${p ? ' p' : ''}" ${attr}>${esc(l)}</button>`).join('')}</div>` : ''}`;
 }
-function orbitItems(d) {
+const orbitItemsAll = d => orbitItems(d, true);
+function orbitItems(d, all) {
   // the ring is the same in every group (same icons, same order); only the dots, the line and the sheets change
   const h = homeData(), raw = orbitItemsRaw(d), out = [];
   raw.filter(a => a.ic !== 'plane').forEach(a => {
-    if (a.ic === 'wheel') { out.push({ key: 'wheel', ic: 'wheel', n: a.n, t: a.t, s: a.m, dot: a.dot, sheet: () => moodCard() }); return; }
+    if (a.ic === 'wheel') return;
     const v = { clap: 'cinema', tent: 'outings', plate: 'outings', brain: 'quizzes' }[a.ic];
     const clash = a.ic === 'clap' && S.fover && d.round && S.fover.some(o => !o.choice && o.groups.some(x => x.rid === d.round.id));
     out.push({ key: a.ic, ic: a.ic, n: a.n, t: clash ? 'نفس الفيلم في مجموعتين' : a.t, s: clash ? 'اختر أين تشاهده' : a.dot ? a.st + ' · ' + (a.m || '') : a.m, dot: a.dot || clash,
@@ -3796,6 +3598,7 @@ function orbitItems(d) {
   out.push({ key: 'new', ic: 'plus', n: 'جديد', t: 'خطّطوا شيئاً جديداً', s: can('create_round') ? 'سهرة، كشتة، مطعم، كويز أو سؤال' : 'اسأل المجموعة سؤالاً سريعاً', sheet: () => `<div class="ottl" style="margin-bottom:12px">جديد</div>${quickCreate()}${aiCard()}` });
   // only four tasks on the ring: food, games, movies, outings
   { const r = bdayRing(); out.push({ key: 'cake', ic: 'cake', n: 'عيد ميلاد', t: r.t, s: r.s, dot: r.dot, sheet: () => '' }); }
+  if (all) return out;
   const ONLY = ['plate', 'brain', 'clap', 'tent', 'cake'];
   return ONLY.map(k => out.find(x => x.key === k)).filter(Boolean);
 }
@@ -4015,10 +3818,6 @@ function moodModal() {
     ${cur ? '<button type="button" class="btn block" style="margin-top:10px" data-act="mymood-set" data-m="">عادي · امسح مزاجي</button>' : ''}
     <button type="button" class="btn block" style="margin-top:8px" data-act="close-modal">إغلاق</button></div></div>`;
 }
-function moodsCard() {
-  const ms = S.gmoods || []; if (!ms.length) return '';
-  return `<div class="panel" style="margin-bottom:12px"><b>مزاج المجموعة اليوم</b><div class="glist" style="margin-top:8px">${ms.map(m => `<div class="grow"><span class="gic">${av(m.a, m.n)}</span><span class="gtx"><b>${esc(m.mine ? 'أنت' : m.n)}</b><small>${MOODS[m.mood] ? MOODS[m.mood][1] + ' ' + MOODS[m.mood][0] + ' · ' + MOODS[m.mood][2] : ''}</small></span></div>`).join('')}</div></div>`;
-}
 
 /* film posters in Wansa's doodle style: the film's own colours + a background scene + one or two story items + its title.
    p = [main, light, accent, dark] colours; scenes fill the 60x60 picture area, items are drawn in a 30x30 box */
@@ -4073,53 +3872,10 @@ const FA_ITEM = {
 };
 const FA_SCENES = Object.keys(FA_SCENE), FA_ITEMS = Object.keys(FA_ITEM);
 const faHash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; };
-function filmArtSvg(title, art, pal, seed) {
-  const p = pal && pal.length >= 4 ? pal : ['#8E9BF5', '#F7F1D2', '#E2453C', '#1d1d22'];
-  const sc = FA_SCENE[art && art.scene] || FA_SCENE.plain, its = ((art && art.items) || []).filter(k => FA_ITEM[k]).slice(0, 2);
-  const t = String(title || '').trim(), fs = t.length > 16 ? 6 : t.length > 10 ? 7.5 : 9.5, a = (faHash(t) % 9) - 4, id = 'fa' + (seed ?? faHash(t) % 99999);
-  const main = its[0] ? `<g transform="translate(14,18) scale(1.07)">${FA_ITEM[its[0]](p)}</g>` : '';
-  const side = its[1] ? `<g transform="translate(3,3) scale(.52)">${FA_ITEM[its[1]](p)}</g>` : '';
-  return `<svg viewBox="-3 -3 66 86" class="dposter" aria-hidden="true"><g stroke="#121212" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(${a * .4} 30 40)">
-    <rect x="1.4" y="1.2" width="60" height="80" rx="7" fill="${p[0]}" stroke="none"/><clipPath id="${id}"><rect width="60" height="80" rx="7"/></clipPath>
-    <g clip-path="url(#${id})"><rect x="-2" y="-2" width="64" height="64" fill="${p[0]}" stroke="none"/>${sc(p)}${main}${side}<rect x="-2" y="60" width="64" height="22" fill="#fff"/>
-    <text x="30" y="73.2" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#121212" stroke="none" font-family="-apple-system,'SF Arabic','Geeza Pro',Tahoma,sans-serif">${t.replace(/[&<>"]/g, '')}</text></g>
-    <path d="M0 60 H60" fill="none" stroke-width="2"/><rect width="60" height="80" rx="7" fill="none" stroke-dasharray="120 6 300"/></g></g></svg>`;
-}
 
 /* recipe per film (scene + items + colours), chosen once per film on the server; colours from the real poster when we can read it */
 const FART = {}, FPAL = (() => { try { return JSON.parse(localStorage.getItem('mn_fpal') || '{}'); } catch { return {}; } })();
-const filmKey = m => m.tmdb_id ? 't' + m.tmdb_id : 'h' + faHash(m.title || '').toString(36);
-async function loadFilmArt(movies) {
-  const ms = (movies || []).filter(m => m && m.title && FART[filmKey(m)] === undefined).slice(0, 8); if (!ms.length) return;
-  ms.forEach(m => { FART[filmKey(m)] = null; posterPal(m); });
-  try {
-    const jwt = await token();
-    const r = await fetch(`${SB_URL}/functions/v1/film_art`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ films: ms.map(m => ({ key: filmKey(m), tmdb: m.tmdb_id ? +m.tmdb_id : null, title: m.title })) }) });
-    const j = await r.json(); Object.entries(j.arts || {}).forEach(([k, v]) => { FART[k] = v; });
-  } catch { /* fall back to a plain poster */ }
-  ms.forEach(m => { if (!FART[filmKey(m)]) FART[filmKey(m)] = { scene: 'plain', items: ['star'], pal: [] }; });
-  if (S.screen === 'app' && S.view === 'home') renderSoft();
-}
 // four colours from the real poster (main, light, accent, dark); kept on the phone
-function posterPal(m) {
-  const k = filmKey(m), src = m.poster_url && IMG(m.poster_url, 'w92'); if (!src || FPAL[k]) return;
-  const im = new Image(); im.crossOrigin = 'anonymous';
-  im.onload = () => { try {
-    const c = document.createElement('canvas'); c.width = 12; c.height = 18; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 12, 18);
-    const px = [...x.getImageData(0, 0, 12, 18).data], cols = [];
-    for (let i = 0; i < px.length; i += 4) cols.push([px[i], px[i + 1], px[i + 2]]);
-    const lum = c3 => .3 * c3[0] + .59 * c3[1] + .11 * c3[2], sat = c3 => Math.max(...c3) - Math.min(...c3);
-    const hex = c3 => '#' + c3.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
-    const by = [...cols].sort((a, b) => lum(a) - lum(b)), vivid = [...cols].sort((a, b) => sat(b) - sat(a));
-    const avg = a => [0, 1, 2].map(i => a.reduce((s, c3) => s + c3[i], 0) / a.length);
-    const main = avg(cols.slice(0, 12 * 12)), light = avg(by.slice(-20)), dark = avg(by.slice(0, 20)), acc = avg(vivid.slice(0, 12));
-    FPAL[k] = [hex(main), hex(light), hex(acc), hex(dark)];
-    try { localStorage.setItem('mn_fpal', JSON.stringify(FPAL)); } catch { /* full */ }
-    if (S.screen === 'app' && S.view === 'home') renderSoft();
-  } catch { /* the image does not allow reading its colours */ } };
-  im.src = src;
-}
 // the film's real poster inside a doodle frame (thick black line, hard shadow, a little tilt)
 const filmPoster = (m, seed, over = '') => { const src = m.poster_url ? IMG(m.poster_url, 'w185') : '', r = ((faHash(m.title || '') + (seed || 0)) % 7) - 3;
   return `<span class="rposter" style="--r:${r * .9}deg">${src ? `<img src="${esc(src)}" alt="" loading="lazy" draggable="false">` : `<b>${esc(m.title || '')}</b>`}${over}</span>`; };
@@ -4567,10 +4323,6 @@ function foodPop() {
   const more = fb.loading ? {} : foodMore(fb, o, voting, wp, ws, cur, nm);
   return popCards('مطعم', 'plate', st, voting && !o.my_vote, [{ k: 'vote', t: voting ? 'التصويت' : o ? 'المطعم' : 'مطعم', h: top }, more.book, more.bill, more.wish, more.ours,
     o ? threadCard('outing', o.id) : null, { k: 'taste', t: 'ذوق المجموعة', h: taste.replace(/<div class="ppsec">.*?<\/div>/, '') }, more.nogo, { k: 'picks', t: 'اقتراحات لكم', h: pk.replace(/<div class="ppsec">.*?<\/div>/, '') }]);
-  return `<div class="gopop${S.popIn ? ' in' : ''}" role="dialog" aria-label="مطعم">
-    <div class="ppk">${ico('plate')}<span>مطعم</span>${st ? `<span class="ppst${voting && !o.my_vote ? ' act' : ''}">${st}</span>` : ''}</div>
-    ${top}<div class="ppdiv"></div>${taste}${pk}
-  </div>`;
 }
 /* ----- more groups: a nudge to start one, and keeping groups from doubling up ----- */
 function loadGov(force) {
@@ -4622,7 +4374,7 @@ function bdayRing() {
   const b = S.bday; if (!b || b.gid !== S.gid) loadBday();
   const p = b && b.plan, mine = b && b.mine;
   if (mine && mine.days === 0) return { t: 'عيد ميلادك اليوم!', s: 'كل عام وأنت بخير', dot: true };
-  if (p) return { t: 'عيد ميلاد ' + p.n, s: bdWhen(p.days) + (p.gifts && p.gifts.length ? '، ' + n(p.gifts.length) + ' أفكار هدايا' : ''), dot: p.days <= 7 };
+  if (p) { const og = (p.gifts || []).find(x => x.top), due = og && og.order_by && og.ord !== 'done' && og.order_in <= 2; return { t: 'عيد ميلاد ' + p.n, s: due ? (og.order_in < 0 ? 'تأخّر طلب الهدية' : og.order_in === 0 ? 'اطلبوا الهدية اليوم' : og.order_in === 1 ? 'اطلبوا الهدية بكرة بالكثير' : 'اطلبوا الهدية خلال ' + n(og.order_in) + ' أيام') : bdWhen(p.days) + (p.gifts && p.gifts.length ? '، ' + n(p.gifts.length) + ' أفكار هدايا' : ''), dot: p.days <= 7 || due }; }
   if (mine) return { t: 'عيد ميلادك ' + bdWhen(mine.days), s: 'الشلة يعرفون 😉', dot: false };
   return { t: 'أعياد الميلاد', s: 'ما فيه عيد ميلاد قريب', dot: false };
 }
@@ -4643,13 +4395,28 @@ function bdayPop() {
     : `<div class="ppm">ما فيه أعياد ميلاد قريبة. تأكد إن كل واحد مضيف عيد ميلاده.</div><div class="ppb"><button type="button" class="p" data-act="open-profile">أضف عيد ميلادك</button></div>` });
   if (p) {
     const g = p.gifts || [];
-    cards.push({ k: 'gift', t: 'الهدية', h: `${g.length ? `<div class="fpls">${g.slice(0, 5).map(x => `<div class="fpl static">${ico('cake')}<span class="fpx"><b>${esc(x.title)}${x.top && g.length > 1 ? ' 👑' : ''}</b><small>${x.price != null ? money(x.price, cur) + '، ' : ''}${n(x.n)} يبونها${x.top && p.pool ? '، نصيبك ' + money(p.pool.share, cur) : ''}</small></span>
-        <button type="button" class="fpa${x.me ? ' on' : ''}" data-act="bd-gvote" data-id="${x.id}" aria-pressed="${!!x.me}" aria-label="أبيها">${x.me ? '♥' : '♡'}</button></div>`).join('')}</div>` : '<div class="ppm">وش نجيب له؟ اقترحوا، وصوّتوا بالقلب.</div>'}
-      <form class="fform" data-form="bd-gift"><input name="title" maxlength="80" placeholder="فكرة هدية" required><input name="price" type="number" inputmode="decimal" min="0" step="1" placeholder="السعر" style="flex:0 0 76px"><button type="submit">أضف</button></form>` });
+    const myg = g.find(x => x.mine) || null;
+    const rd = S.gRead ? `<div class="fpl static gread"><span class="gimg"><i class="gspin"></i></span><span class="fpx"><b>أقرأ صفحة ${esc(S.gRead)}…</b><small>الاسم والسعر ووقت التوصيل</small></span></div>` : '';
+    cards.push({ k: 'gift', t: 'الهدية', h: `${g.length || rd ? `<div class="fpls">${g.filter(x => !(rd && x.mine)).map(x => `<div class="fpl static">${x.img ? `<span class="gimg"><img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span>` : ico('cake')}<span class="fpx"><b>${esc(x.title)}${x.top && g.length > 1 ? ' 👑' : ''}</b><small>${x.price != null ? money(x.price, x.cur || cur) + '، ' : ''}${x.top && p.pool ? n(x.n) + ' ♥، نصيبك ' + money(p.pool.share, p.pool.cur || cur) : n(x.n) + ' يبونها'}</small></span>${x.url ? `<a class="fpa glnk" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" aria-label="افتح في ${esc(x.store || 'المتجر')}">↗</a>` : ''}
+        <button type="button" class="fpa${x.me ? ' on' : ''}" data-act="bd-gvote" data-id="${x.id}" aria-pressed="${!!x.me}" aria-label="أبيها">${x.me ? '♥' : '♡'}</button></div>`).join('')}${rd}</div>` : '<div class="ppm">وش نجيب له؟ اقترحوا، وصوّتوا بالقلب.</div>'}
+      ${myg ? '<div class="ppm">لكل واحد فكرة وحدة. اكتب فكرة جديدة وتنحط مكان فكرتك.</div>' : '<div class="ppm">لكل واحد فكرة هدية وحدة.</div>'}
+      <form class="fform" data-form="bd-gift"><input name="title" maxlength="2000" placeholder="${myg ? 'فكرة بدل فكرتك، أو رابط' : 'فكرتك أو رابط (أمازون، نون…)'}" required><input name="price" type="number" inputmode="decimal" min="0" step="1" placeholder="السعر" style="flex:0 0 76px"><button type="submit">${myg ? 'غيّر' : 'أضف'}</button></form>
+      ${myg ? `<button type="button" class="flink" data-act="bd-gdel" data-id="${myg.id}">احذف فكرتي</button>` : ''}` });
+    const og = g.find(x => x.top) || null;
+    if (og && og.order_by) {
+      const late = og.order_in < 0, soon = og.order_in <= 2, d = new Date(og.order_by + 'T12:00:00').toLocaleDateString('ar-u-nu-arab', { weekday: 'long', day: 'numeric', month: 'long' });
+      const when = og.ord === 'done' ? 'انطلبت ✓' : late ? 'تأخرنا! التوصيل ما يلحق العيد' : og.order_in === 0 ? 'اطلبوها اليوم' : og.order_in === 1 ? 'اطلبوها بكرة بالكثير' : 'اطلبوها قبل ' + d;
+      cards.push({ k: 'order', t: 'طلب الهدية', h: `<div class="fbk${og.ord === 'done' ? ' ok' : ''}">${og.ord === 'done' ? '<span class="fok">✓</span>' : `<span class="gurg">${soon || late ? URG : URG_OFF}</span>`}<div><b>${esc(when)}</b><small>${og.ord === 'done' ? 'بتوصل قبل العيد إن شاء الله' : late ? 'ابحثوا عن توصيل أسرع أو هدية من محل قريب' : (og.order_in === 1 ? 'باقي يوم واحد' : og.order_in === 2 ? 'باقي يومين' : 'باقي ' + n(og.order_in) + ' أيام') + ' على آخر موعد للطلب'}</small></div></div>
+        <div class="fbill"><div><b>${og.ship != null ? n(og.ship) + (og.ship === 1 ? ' يوم' : ' أيام') : '—'}</b><small>${og.ship_known ? 'التوصيل' : 'التوصيل، تقديري'}</small></div><div><b>${og.price != null ? money(og.price, og.cur || cur) : '—'}</b><small>${esc(og.title)}</small></div></div>
+        <form class="fform" data-form="bd-gedit" data-id="${og.id}"><input name="ship" type="number" inputmode="numeric" min="0" max="60" placeholder="أيام التوصيل" value=""><input name="price" type="number" inputmode="decimal" min="0" step="1" placeholder="السعر" style="flex:0 0 76px"><button type="submit">عدّل</button></form>
+        ${og.ord === 'done' ? (og.ord_mine ? `<button type="button" class="flink" data-act="bd-gorder" data-id="${og.id}" data-a="undo">تراجع</button>` : '')
+          : og.ord === 'claimed' ? (og.ord_mine ? `<div class="ppb"><button type="button" class="p" data-act="bd-gorder" data-id="${og.id}" data-a="done">طلبتها ✓</button>${og.url ? `<a class="btn" href="${esc(og.url)}" target="_blank" rel="noopener noreferrer">افتح ${esc(og.store || 'الرابط')}</a>` : ''}</div>` : '<div class="ppm">أحد الشلة تكفّل بالطلب.</div>')
+          : `<div class="ppb"><button type="button" class="p" data-act="bd-gorder" data-id="${og.id}" data-a="claim">أنا أطلبها</button>${og.url ? `<a class="btn" href="${esc(og.url)}" target="_blank" rel="noopener noreferrer">افتح ${esc(og.store || 'الرابط')}</a>` : ''}</div>`}` });
+    }
     const pl = p.pool;
     cards.push({ k: 'pool', t: 'القطّة', h: `<div class="fng">${[['pool', 'نشتريها سوا'], ['each', 'كل واحد يجيب هديته']].map(([k, l]) => `<button type="button" class="${p.mode === k ? 'on' : ''}" data-act="bd-mode" data-m="${k}" aria-pressed="${p.mode === k}">${l}</button>`).join('')}</div>
       ${p.mode === 'pool' && p.solo ? `<div class="fbk"><span class="fok">🎁</span><div><b>بتجيب هديتك لوحدك</b><small>الباقين يتقاسمون الهدية بدونك</small></div><button type="button" class="fpa" data-act="bd-solo">أشارك معهم</button></div>`
-      : p.mode === 'pool' ? (pl ? `<div class="fbill"><div><b>${money(pl.budget, cur)}</b><small>${pl.pct < 100 ? `الميزانية، ${n(pl.pct)}٪ من سعر ${esc(pl.gift)}` : 'ميزانية ' + esc(pl.gift)}</small></div><div><b>${money(pl.share, cur)}</b><small>نصيبك</small></div></div>
+      : p.mode === 'pool' ? (pl ? `<div class="fbill"><div><b>${money(pl.budget, pl.cur || cur)}</b><small>${pl.pct < 100 ? `الميزانية، ${n(pl.pct)}٪ من سعر ${esc(pl.gift)}` : 'ميزانية ' + esc(pl.gift)}</small></div><div><b>${money(pl.share, pl.cur || cur)}</b><small>نصيبك</small></div></div>
           <div class="reelw"><small>ميزانيتي</small><div class="reel" data-reel="1">${[100, 90, 80, 70, 60, 50].map(v => `<button type="button" class="${pl.my_pct === v ? 'on' : ''}" data-act="bd-cut" data-v="${v}" aria-pressed="${pl.my_pct === v}">${n(v)}٪</button>`).join('')}</div><small>${pl.cut_n ? (pl.cut_n === 1 ? 'واحد اقترح تخفيض' : n(pl.cut_n) + ' اقترحوا تخفيض') + '، والميزانية تمشي على رأي الأغلبية' : 'لفّ البكرة لو تبي تخفّض الميزانية'}</small></div>
           <div class="fbk${pl.paid_me ? ' ok' : ''}">${pl.paid_me ? '<span class="fok">✓</span>' : ''}<div><b>${pl.paid_me ? 'دفعت نصيبك' : 'ما دفعت نصيبك بعد'}</b><small>دفع ${n(pl.paid_n)} من ${n(pl.count)}</small></div><button type="button" class="fpa" data-act="bd-paid">${pl.paid_me ? 'تراجع' : 'دفعت'}</button></div><button type="button" class="flink" data-act="bd-solo">أبي أجيب هدية لوحدي</button>`
         : '<div class="ppm">أضيفوا سعر للهدية اللي عليها أكثر أصوات، ونقسمه عليكم.</div><button type="button" class="flink" data-act="bd-solo">أبي أجيب هدية لوحدي</button>')
@@ -4756,7 +4523,6 @@ function foodGo(p) {
   S.view = 'outing-new'; render(); window.scrollTo(0, 0);
 }
 const NOGO = [['r_seafood', 'البحري'], ['spicy', 'الحار'], ['r_asian', 'الآسيوي'], ['r_burger', 'البرجر'], ['r_italian', 'الإيطالي'], ['r_grill', 'المشويات'], ['nuts', 'المكسرات'], ['dairy', 'الألبان']];
-function orderLines(items) { const c = {}; items.forEach(x => { const k = x.trim(); c[k] = (c[k] || 0) + 1; }); return Object.entries(c).map(([k, v]) => (v > 1 ? n(v) + '× ' : '') + k); }
 function foodMore(fb, o, voting, wp, ws, cur, nm) {
   const out = {}, now = Date.now() + (S.offset || 0), roster = ((S.data && S.data.roster) || []).length;
   // the booking
@@ -4769,15 +4535,6 @@ function foodMore(fb, o, voting, wp, ws, cur, nm) {
         : `<div class="fbk">${soon ? URG : ''}<div><b>أحد الشلة تكفّل بالحجز</b><small>لم يؤكده بعد</small></div></div>`)
       : `<div class="fbk">${soon ? URG : ''}<div><b>ما أحد حجز بعد</b><small>أول من يضغط يتكفّل بالحجز</small></div></div><div class="ppb"><button type="button" class="p" data-act="fbook" data-a="claim">أنا أحجز</button></div>`) };
   }
-  // tonight's order (home delivery): each one writes what they want, the list is joined without names
-  const od = fb.ord;
-  out.order = { k: 'order', t: 'وش نطلب الليلة؟', h: od
-    ? `<div class="ppm">من ${esc(od.place)}، ${n(od.n)}${roster ? ' من ' + n(roster) : ''} طلبوا</div>
-      <form class="fform" data-form="ford-set"><input name="item" maxlength="200" placeholder="طلبك… مثال: ٢ مسحب حار" value="${esc(od.mine || '')}"><button type="submit">${od.mine ? 'تعديل' : 'أضف'}</button></form>
-      ${od.items.length ? `<div class="fols">${orderLines(od.items).map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
-      <div class="ppb">${od.items.length ? '<button type="button" class="p" data-act="ford-copy">انسخ الطلب</button>' : ''}<button type="button" data-act="ford-close">أنهِ الطلب</button></div>`
-    : `<div class="ppm">جالسين في البيت؟ اختاروا المطعم، وكل واحد يكتب طلبه، ويطلع لكم طلب واحد جاهز.</div>
-      <form class="fform" data-form="ford-start"><input name="place" maxlength="80" placeholder="من وين نطلب؟" required><button type="submit">ابدأ</button></form>` };
   // the bill: only my own share
   if (o && wp && !voting && o.my_vote && ws && new Date(ws.starts_at).getTime() < now + 36e5) {
     const me = S.data && S.data.member && S.data.member.id, mine = (o.settle || []).filter(x => x.from.id === me || x.to.id === me), pm = o.pay && o.pay.mode;
@@ -4824,9 +4581,10 @@ function cardGo(i, smooth) {
 function fitCards() {
   // what does not fit in a card moves to a new card after it (lists move item by item), so nothing is ever cut
   const tr = $('.gopop .pcards'); if (!tr) return;
+  // one topic per card: a card that holds more than fits scrolls inside itself (no more splitting into continuation cards)
   const LISTS = '.fpls,.hvlist,.qcrow,.glist,.obtns';
-  for (let guard = 0; guard < 12; guard++) {
-    const c = [...tr.children].find(x => x.firstElementChild && x.firstElementChild.scrollHeight > x.clientHeight - 2); if (!c) break;
+  for (let guard = 0; guard < 0; guard++) {
+    const c = null; if (!c) break;
     const inn = c.firstElementChild, kids = [...inn.children].filter(x => !x.classList.contains('pct'));
     if (kids.length < 1) break;
     let nx = c.nextElementSibling;
@@ -4847,10 +4605,31 @@ function fitCards() {
 }
 function initCards() {
   const tr = $('.gopop .pcards'); if (!tr) return; fitCards(); setTimeout(fitCards, 400); setTimeout(fitCards, 1500); if (tr._on) return; tr._on = 1;
+  // each card keeps its own scroll place across re-renders (voting, adding…)
+  const sk = S.goPop || ''; S.pcs = S.pcs && S.pcs.key === sk ? S.pcs : { key: sk, m: {} };
+  tr.querySelectorAll(':scope>.pcard>.pcin').forEach(el => { const k = el.parentElement.dataset.k, y = S.pcs.m[k]; if (y) el.scrollTop = y;
+    el.addEventListener('scroll', () => { S.pcs.m[k] = el.scrollTop; }, { passive: true }); });
   cardGo(+tr.dataset.i || 0, false);
   let t = null; tr.addEventListener('scroll', () => { cancelAnimationFrame(t); t = requestAnimationFrame(() => {
     const i = Math.round(Math.abs(tr.scrollLeft) / Math.max(1, tr.clientWidth)); if (!S.popCard || S.popCard.i !== i || S.popCard.key !== S.goPop) { S.popCard = { key: S.goPop, i }; document.querySelectorAll('.gopop .pdots button').forEach((b, j) => b.classList.toggle('on', j === i)); }
   }); }, { passive: true });
+}
+const grpWaits = d => { try { const it = orbitItemsAll(d).find(x => x.key === 'grp'); return !!(it && it.dot); } catch (e) { return false; } };
+/* ----- the group box: what is asked of me, quick questions, rating the night, announcements, my money, how everyone is, news, archive ----- */
+function grpPop(d) {
+  const strip = h => (h || '').replace(/<div class="boardhead"><h2>[\s\S]*?<\/h2>/, '<div class="boardhead">');
+  const cards = [
+    { k: 'todo', t: 'مطلوب منك', h: strip(todoCard(d)) },
+    { k: 'polls', t: 'أسئلة سريعة', h: strip(pollsCard()) },
+    d.rating ? { k: 'rate', t: 'قيّم السهرة', h: strip(ratingCard(d)) } : null,
+    { k: 'ann', t: 'الإعلانات', h: strip(boardView(d)) || '<div class="ppm">ما فيه إعلانات.</div>' },
+    { k: 'money', t: 'فلوسي', h: strip(moneyCard()) },
+    { k: 'status', t: 'حال الشلة', h: statusCard().replace(/<b>حال المجموعة اليوم<\/b>/, '') || '<div class="ppm">ما أحد مسافر أو مشغول اليوم.</div><div class="ppm">تقدر تحدد حالتك من شخصيتك.</div>' },
+    { k: 'feed', t: 'آخر الأخبار', h: strip(breakCard() + feedCard()) || '<div class="ppm">ما فيه جديد.</div>' },
+    { k: 'arch', t: 'الأرشيف', h: `<div class="ppm">السهرات والطلعات السابقة والإحصائيات.</div><div class="ppb" style="margin-top:10px"><button type="button" class="p" data-act="go" data-v="records">افتح الأرشيف</button></div>` }
+  ];
+  const w = grpWaits(d);
+  return popCards('المجموعة', 'bell', w ? 'ينتظرك شي' : '', w, cards);
 }
 function itemPop(d) {
   const it = orbitItems(d).find(x => x.key === S.goPop); if (!it) return '';
@@ -5059,10 +4838,6 @@ const todayKey = () => dkey(day0());
 const awayNow = st => st && st.away_from && st.away_from <= todayKey() && st.away_to >= todayKey();
 const isAwayDay = (st, k) => st && st.away_from && st.away_from <= k && st.away_to >= k;
 const myFree = k => (((S.mySt && S.mySt.free) || []).find(x => x.day === k) || {}).parts || [];
-function meBadge() {
-  const st = S.mySt || {};
-  return ico(S.dayMood && MOOD_IC[S.dayMood] ? MOOD_IC[S.dayMood] : awayNow(st) ? (st.away_kind === 'travel' ? 'plane' : 'suitcase') : st.mute ? 'belloff' : 'profile');
-}
 const ME_OPTS = [
   ['mymood-pick', 'sleepy', 'مزاجي'], ['free-open', 'calendar', 'متى فاضي'], ['away-open', 'suitcase', 'مو موجود'], ['char-pick', 'mask', 'شخصيتي'],
   ['open-taste', 'target', 'ذوقي'], ['open-profile', 'gear', 'حسابي'], ['invite-share', 'envelope', 'دعوة'], ['mute-toggle', 'belloff', 'صامت اليوم']
@@ -5125,7 +4900,7 @@ function goScene(d) {
       </div>
       <div class="goground" id="goground" aria-hidden="true"></div>${goDots()}${whenHtml()}${railHtml()}
       </div>
-    ${S.goPop && !S.allMode && !S.newPage ? `<div class="popscrim${S.popIn ? '' : ' still'}" data-act="pop-close"></div>${S.goPop === 'new' ? newPop() : S.goPop === 'plate' ? foodPop() : S.goPop === 'cake' ? bdayPop() : S.goPop === 'clap' ? cinemaPop(d) : itemPop(d)}<span class="gopoparr"></span>` : ''}
+    ${S.goPop && !S.allMode && !S.newPage ? `<div class="popscrim${S.popIn ? '' : ' still'}" data-act="pop-close"></div>${S.goPop === 'new' ? newPop() : S.goPop === 'plate' ? foodPop() : S.goPop === 'cake' ? bdayPop() : S.goPop === 'grp' ? grpPop(d) : S.goPop === 'clap' ? cinemaPop(d) : itemPop(d)}<span class="gopoparr"></span>` : ''}
     ${menuing ? '<div class="menuscrim" data-act="me-menu"></div>' : ''}
     <div class="goscrim" data-act="gos-close"></div>
     <div class="gosheet" role="dialog" aria-label="${sh ? esc(sh.n) : ''}"><div class="gograb" data-act="gos-close"></div><div class="gosbody">${sh ? sh.sheet() : ''}</div></div>
@@ -5178,84 +4953,8 @@ function initOrbit() {
   if (sheet) { sheet.addEventListener('pointerdown', e => { sy = sheet.scrollTop <= 0 ? e.clientY : null; }); sheet.addEventListener('pointerup', e => { if (sy != null && e.clientY - sy > 60) acts['gos-close'](); sy = null; }); }
   place();
 }
-function orbitScene(d) {
-  const its = orbitItems(d), N = its.length;
-  if (S.orbIdx == null || S.orbIdx >= N) { const f = its.findIndex(x => x.dot); S.orbIdx = f >= 0 ? f : Math.max(0, its.findIndex(x => x.cd)); }
-  const me = S.me || {}, cur = S.orbIdx;
-  const cards = its.map((a, i) => `<div class="ocard${i === cur ? '' : ' out'}" aria-hidden="${i !== cur}">
-      <div class="okick">${ico(a.ic)}<span>${esc(a.n)}</span><span class="opill${a.dot ? ' act' : ''}">${esc(a.st)}</span></div>
-      <div class="ottl">${esc(a.t)}</div><div class="ometa">${esc(a.m || '')}</div>
-      <div class="omid">${a.cd ? (() => { const [dd, hh, mm] = cdParts(a.cd); return `<div class="ocd" data-cd="${esc(a.cd)}"><i><b>${n(dd)}</b><small>يوم</small></i><i><b>${n(hh)}</b><small>ساعة</small></i><i><b>${n(mm)}</b><small>دقيقة</small></i></div>`; })() : '<div class="ocd none">—</div>'}
-        ${a.who ? `<div class="owho">${n(a.who)} ${a.ic === 'wheel' ? 'اختاروا' : 'رايحين'}</div>` : ''}</div>
-      <div class="obtns">${a.b.map(([l, attr, p]) => `<button type="button" class="obtn${p ? ' p' : ''}" ${attr}>${esc(l)}</button>`).join('')}</div></div>`).join('');
-  const meSvg = presetOf(me.avatar) ? ddSvg(presetOf(me.avatar).dd, 'full', null, S.dayMood) : noCharSvg(me.name || '', 'full', S.dayMood);
-  return `<section class="oscene" aria-label="فعالياتك">
-    <div class="oinfo">${cards}</div>
-    <div class="ostage" id="ostage" data-n="${N}"><div class="ohub" id="ohub"><div class="oorbit"></div><div class="oslot"></div>
-      <div class="olbl">${its.map((a, i) => `<span class="${i === cur ? '' : 'out'}">${esc(a.n)}</span>`).join('')}</div>
-      <div class="oring">${its.map((a, i) => `<button type="button" class="oit${i === cur ? ' on' : ''}" data-i="${i}" aria-label="${esc(a.n)}">${ico(a.ic)}${a.dot ? '<u></u>' : ''}</button>`).join('')}</div>
-      <div class="ognd"></div><div class="ome">${meSvg}</div></div></div></section>`;
-}
-function initOrbitOld() {
-  const stage = $('#ostage'); if (!stage || stage.dataset.ready) return; stage.dataset.ready = '1';
-  const N = +stage.dataset.n, STEP = 360 / N, R = 84, hub = $('#ohub');
-  const items = [...stage.querySelectorAll('.oit')], cards = [...document.querySelectorAll('.ocard')], labels = [...stage.querySelectorAll('.olbl span')];
-  let rot = -(S.orbIdx || 0) * STEP, cur = S.orbIdx || 0, anim = null, drag = null;
-  const place = () => {
-    items.forEach((el, i) => { const deg = ((i * STEP + rot) % 360 + 540) % 360 - 180, a = (deg - 90) * Math.PI / 180, d = Math.abs(deg);
-      const s = 1 + Math.max(0, 1 - d / STEP) * .5, o = d <= 100 ? 1 : Math.max(0, 1 - (d - 100) / 28);
-      el.style.transform = `translate(${(Math.cos(a) * R).toFixed(1)}px,${(Math.sin(a) * R).toFixed(1)}px) scale(${s.toFixed(3)})`; el.style.opacity = o; el.style.pointerEvents = o > .5 ? '' : 'none'; });
-    const idx = ((Math.round(-rot / STEP) % N) + N) % N;
-    if (idx !== cur) { cur = idx; S.orbIdx = idx;
-      items.forEach((e, i) => e.classList.toggle('on', i === idx)); cards.forEach((c, i) => { c.classList.toggle('out', i !== idx); c.setAttribute('aria-hidden', i !== idx); }); labels.forEach((c, i) => c.classList.toggle('out', i !== idx));
-      if (navigator.vibrate) try { navigator.vibrate(6); } catch { /* ignore */ } }
-  };
-  const glide = (target, ms) => { const from = rot, t0 = performance.now(); cancelAnimationFrame(anim);
-    const f = tt => { const k = Math.min(1, (tt - t0) / ms), e = 1 - Math.pow(1 - k, 3); rot = from + (target - from) * e; place(); if (k < 1) anim = requestAnimationFrame(f); }; anim = requestAnimationFrame(f); };
-  const snap = () => glide(Math.round(rot / STEP) * STEP, 280);
-  stage.addEventListener('pointerdown', e => { if (e.target.closest('.gocrew')) return; cancelAnimationFrame(anim); drag = { x: e.clientX, y: e.clientY, rot, moved: 0, axis: null, t: e.target.closest('.oit'), last: performance.now(), v: 0, id: e.pointerId }; });
-  stage.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!drag.axis && Math.hypot(dx, dy) > 6) { drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (drag.axis === 'x') try { stage.setPointerCapture(drag.id); } catch { /* ignore */ } }
-    if (drag.axis !== 'x') return;
-    const now = performance.now(), nr = drag.rot - dx * .7; drag.v = (nr - rot) / Math.max(1, now - drag.last); drag.last = now; rot = nr; drag.moved = Math.abs(dx); place(); });
-  const end = () => { if (!drag) return; const d0 = drag; drag = null;
-    if (d0.axis !== 'x') { if (d0.t && !d0.axis) { let target = -(+d0.t.dataset.i) * STEP; while (target - rot > 180) target -= 360; while (rot - target > 180) target += 360; glide(target, 340); } return; }
-    const v = performance.now() - d0.last > 80 ? 0 : d0.v; rot += Math.max(-90, Math.min(90, v * 110)); snap(); };
-  stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', () => { drag = null; snap(); });
-  stage.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); glide(Math.round(rot / STEP) * STEP + (e.key === 'ArrowLeft' ? STEP : -STEP), 260); } });
-  place();
-}
 
 /* ----- GO: switch between my groups, or see them all together ----- */
-function groupChips() {
-  const gs = (S.xov && S.xov.groups) || (S.me && S.me.groups) || [];
-  if (gs.length < 2) return '';
-  const tot = gs.reduce((s, g) => s + (g.todo || 0), 0);
-  return `<div class="grpchips" role="tablist" aria-label="مجموعاتي">
-    <button type="button" role="tab" class="grpchip${S.allMode ? ' on' : ''}" aria-selected="${!!S.allMode}" data-act="all-mode">الكل${tot ? `<i>${n(tot)}</i>` : ''}</button>
-    ${gs.map(g => `<button type="button" role="tab" class="grpchip${!S.allMode && g.id === S.gid ? ' on' : ''}" aria-selected="${!S.allMode && g.id === S.gid}" data-act="pick-group" data-id="${g.id}">${KIND[g.kind] ? KIND[g.kind][1] : ''} ${esc(g.name)}${g.todo ? `<i>${n(g.todo)}</i>` : ''}</button>`).join('')}</div>`;
-}
-function allView() {
-  const ov = S.xov;
-  if (!ov) return groupChips() + `<div class="panel">${gSkel(3)}</div>`;
-  const now = Date.now() + S.offset;
-  const ev = (ov.events || []).filter(e => new Date(e.at).getTime() > now - 3 * 36e5);
-  const clashIds = new Set();
-  ev.forEach((a, i) => ev.forEach((b, j) => { if (i < j && a.g !== b.g && Math.abs(new Date(a.at) - new Date(b.at)) < 3 * 36e5) { clashIds.add(a.id); clashIds.add(b.id); } }));
-  const kic = e => e.k === 'round' ? '🎬' : kindOf(e.kind).ic;
-  const evs = ev.length ? ev.slice(0, 12).map(e => `<button type="button" class="grow${clashIds.has(e.id) ? ' clashrow' : ''}" data-act="ov-open" data-g="${e.g}" data-k="${e.k}" data-id="${e.id}">
-      <span class="gic">${kic(e)}</span><span class="gtx"><b>${esc(e.title)}</b><small>${esc(fmt(e.at))}${e.decided ? '' : ' · لم يُحسم'}</small>${clashIds.has(e.id) ? '<small class="clash">⚠️ يتعارض مع موعد في مجموعة أخرى</small>' : ''}</span>${gTag(e.g)}</button>`).join('')
-    : '<p class="gempty">لا مواعيد قادمة انضممت لها.</p>';
-  const todoTxt = x => x.t === 'vote' || x.t === 'rvote' ? [`صوّت على «${x.title}»`, '🗳️'] : x.t === 'bring' ? [`أحضر ${x.item}`, '🧺'] : x.t === 'task' ? [x.item, '✅'] : x.t === 'book' ? [`احجز «${x.title}»`, '📞'] : x.t === 'pay' ? [`حوّل ${money(x.amount, x.cur)} لـ ${x.who}`, '💸'] : [x.title, '•'];
-  const td = (ov.todo || []).length ? ov.todo.slice(0, 10).map(x => { const [tt, ic] = todoTxt(x); return `<button type="button" class="grow" data-act="ov-open" data-g="${x.g}" data-k="${x.t === 'rvote' ? 'round' : 'outing'}" data-id="${x.id}"><span class="gic">${ic}</span><span class="gtx"><b>${esc(tt)}</b>${x.until ? `<small>يُغلق ${esc(ago(x.until))}</small>` : ''}</span>${gTag(x.g)}</button>`; }).join('')
-    : '<p class="gempty">لا شيء مطلوب منك في أي مجموعة 🎉</p>';
-  const mo = (ov.money || []).length ? `<div class="panel glist">${ov.money.map(m => `<div class="grow static"><span class="gic">💰</span><span class="gtx"><b>${esc(gName(m.g))}</b><small>${+m.owed ? `لك ${money(m.owed, m.cur)}` : ''}${+m.owed && +m.owe ? ' · ' : ''}${+m.owe ? `عليك ${money(m.owe, m.cur)}` : ''}</small></span></div>`).join('')}<p class="muted" style="font-size:.75rem;padding:8px 4px 0">يظهر لك وحدك، وكل مجموعة تُسوّى حساباتها داخلها.</p></div>` : '';
-  return groupChips()
-    + `<h2>مواعيدي في كل المجموعات</h2><div class="panel glist">${evs}</div>`
-    + `<h2>مطلوب مني${(ov.todo || []).length ? ` <span class="gcount">${n(ov.todo.length)}</span>` : ''}</h2><div class="panel glist">${td}</div>`
-    + (mo ? `<h2>فلوسي</h2>${mo}` : '')
-    + `<p class="muted" style="font-size:.78rem;margin:14px 4px 0">هذه الصفحة لك وحدك. لا ترى أي مجموعة شيئاً عن مجموعاتك الأخرى، إلا أنك «مشغول» في وقت ما إن سمحت بذلك.</p>`;
-}
 
 function hubView(d) {
   const nudge = !S.taste && !S.tasteDismissed ? `<button type="button" class="tastebar" style="margin-top:14px" data-act="open-taste"><span>🎯</span><span><b>أخبرنا بذوقك في الأفلام</b><small>أسئلة سريعة بالضغط فقط: تايتنك؟ الفيل الأزرق؟</small></span><span>←</span></button>` : '';
@@ -5292,7 +4991,6 @@ function outingsView(d) {
       <span class="utx"><small>${kindOf(o.kind).name}</small><b>${esc(o.title)}</b><span>${o.when ? esc(fmt(o.when)) : ''}${o.place ? ' · ' + esc(o.place) : ''}</span></span><span class="uar">←</span></button>`).join('')}</div>` : ''}`;
 }
 
-const inQuiz = () => S.view === 'outing' ? !!(S.outing ? isQuiz(S.outing.kind) : isQuiz(S.newKind)) : S.view === 'outing-new' && isQuiz(S.newKind);
 /* ----- quizzes ----- */
 function quizzesView(d) {
   const list = S.outings && S.outings.filter(o => isQuiz(o.kind)), boss = can('create_round');
@@ -5641,20 +5339,8 @@ const AVP = {
 const AVF = ['k', 's', 'f', 'h', 'c', 'e', 'b', 'm', 'd', 'g', 'o', 't'];
 const AV_N = { k: 8, s: 6, f: 3, h: 11, c: 7, e: 5, b: 4, m: 5, d: 5, g: 4, o: 5, t: 7 };
 // heads: 0 short, 1 side part, 2 curly, 3 buzz, 4 white ghutra, 5 red shemagh, 6 cap, 7 hijab, 8 long, 9 bun, 10 ponytail
-const HEADS = ['قصير', 'مفروق', 'مجعّد', 'خفيف', 'غترة بيضاء', 'شماغ أحمر', 'كاب', 'حجاب', 'طويل', 'كعكة', 'ذيل حصان'];
-const OUTFITS = ['ثوب', 'عباية', 'تيشيرت', 'هودي', 'قميص'];
-const AV_SETS = { m: { h: [0, 1, 2, 3, 4, 5, 6], d: [0, 1, 2, 3, 4], o: [0, 0, 2, 3, 4] }, f: { h: [7, 7, 8, 9, 10, 2], d: [0], o: [1, 1, 2, 3, 4] } };
 const decAv = code => { const s = String(code || '').slice(3), o = {}; AVF.forEach((k, i) => { o[k] = Math.min(AV_N[k] - 1, parseInt(s[i] || '0', 36) || 0); }); return o; };
-const encAv = o => 'w1-' + AVF.map(k => (o[k] || 0).toString(36)).join('');
 const isAvCode = a => typeof a === 'string' && /^w1-[0-9a-z]{12}$/.test(a);
-function randAv(sex, seed) {
-  let x = seed == null ? Math.floor(Math.random() * 2 ** 31) : seed;
-  const r = n => { x = (x * 1103515245 + 12345) & 0x7fffffff; return x % n; };
-  const set = AV_SETS[sex] || AV_SETS.m, pick = a => a[r(a.length)];
-  const o = { k: r(8), s: r(6), f: r(3), h: pick(set.h), c: r(5), e: r(5), b: r(4), m: r(5), d: pick(set.d), g: r(10) < 7 ? 0 : 1 + r(3), o: pick(set.o), t: r(7) };
-  if (o.h === 7) o.c = r(7);
-  return o;
-}
 function avatarSvg(code, uid) {
   const v = decAv(code), id = 'a' + (uid || Math.random().toString(36).slice(2, 8));
   const [sk, sk2] = AVP.skin[v.s], hc = AVP.hair[v.c], sc = AVP.scarf[v.c], cc = AVP.cloth[v.t];
@@ -5728,7 +5414,6 @@ function avatarSvg(code, uid) {
 // order: sex skin hairStyle hairColor eyes eyeColor brows nose ears beard mouth weight outfit outfitColor glasses bg
 const CF = ['x', 's', 'h', 'c', 'e', 'i', 'b', 'n', 'r', 'd', 'm', 'w', 'o', 't', 'g', 'k'];
 const CN = { x: 2, s: 6, h: 14, c: 5, e: 4, i: 3, b: 4, n: 4, r: 3, d: 6, m: 4, w: 4, o: 5, t: 7, g: 4, k: 8 };
-const CHANGEABLE = ['h', 'w'];
 const CP = {
   skin: [['#FFDCC4', '#F0C0A0'], ['#F3C29C', '#E0A982'], ['#DDA57A', '#C98E63'], ['#C48A60', '#AE764D'], ['#9C6743', '#865636'], ['#6C452B', '#5A3822']],
   hair: ['#2B2A2E', '#4A3226', '#7A4E2C', '#D9AE62', '#A9A8AE'],
@@ -5737,20 +5422,8 @@ const CP = {
   cloth: ['#F4A7D8', '#1CB0F6', '#58CC02', '#FF9600', '#CE82FF', '#FF4B4B', '#2E2E36'],
   bg: ['#fbe4c6', '#e0eadb', '#e9e0f1', '#dde9ea', '#efeee4', '#fde2e2', '#dbe7fb', '#fff1c2']
 };
-const HAIRS = ['قصير', 'منفوش', 'مجعّد', 'أصلع', 'مفروق', 'غترة', 'شماغ', 'كاب', 'حجاب', 'طويل', 'بوب', 'كعكة', 'ذيل حصان', 'مجعّد طويل'];
-const HAIR_BY_SEX = { 0: [0, 1, 2, 3, 4, 5, 6, 7], 1: [8, 9, 10, 11, 12, 13, 7] };
-const OUT_BY_SEX = { 0: [0, 2, 3, 4], 1: [1, 2, 3, 4] };
-const OUTFITS2 = ['ثوب', 'عباية', 'قميص وبنطال', 'هودي', 'تيشيرت وجينز'];
-const WEIGHTS = ['نحيف', 'متوسط', 'ممتلئ', 'كبير'];
 const decC = code => { const s = String(code || '').slice(3), o = {}; CF.forEach((k, i) => { o[k] = Math.min(CN[k] - 1, parseInt(s[i] || '0', 36) || 0); }); return o; };
-const encC = o => 'w2-' + CF.map(k => (o[k] || 0).toString(36)).join('');
 const isC2 = a => typeof a === 'string' && /^w2-[0-9a-z]{16}$/.test(a);
-function randC(sex) {
-  const r = n => Math.floor(Math.random() * n), pick = a => a[r(a.length)];
-  const o = {}; CF.forEach(k => { o[k] = r(CN[k]); });
-  o.x = sex; o.h = pick(HAIR_BY_SEX[sex]); o.o = pick(OUT_BY_SEX[sex]); o.d = sex ? 0 : pick([0, 0, 1, 2, 3, 4, 5]); o.g = r(10) < 7 ? 0 : 1 + r(3);
-  return o;
-}
 function charSvg(code, mode, uid) {
   const v = decC(code), id = 'c' + (uid || Math.random().toString(36).slice(2, 8));
   const [sk, sk2] = CP.skin[v.s], hc = CP.hair[v.c], cc = CP.cloth[v.t], iris = CP.iris[v.i];
@@ -5959,7 +5632,6 @@ function charSvgP(code, mode = 'full', uid, solid) {
 const C_CATS = [['s', 'البشرة'], ['a', 'شكل الرأس'], ['h', 'الشعر'], ['c', 'لون الشعر'], ['e', 'العيون'], ['i', 'لون العيون'], ['b', 'الحواجب'], ['r', 'الأذن'], ['w', 'الوزن'], ['o', 'الهندام'], ['t', 'لون الهندام'], ['k', 'الخلفية']];
 const C_FULL = ['w', 'o', 't'], C_LAB = { h: P_HAIRS, o: P_OUTFITS, w: P_WEIGHTS, a: P_HEADS };
 const cAllowed = (k, v) => k === 't' && v.o === 1 ? [] : Array.from({ length: PN[k] }, (_, i) => i);
-const NUDGE_CHAR = 'w3-104010101001';
 const charAny = (a, mode, uid) => isC3(a) ? charSvgP(a, mode, uid) : charSvg(a, mode, uid);
 function avatarModal(m) {
   const v = m.v, edit = m.edit, cat = m.cat, code = encP(v);
@@ -6087,7 +5759,6 @@ const acts = {
     guard(async () => { await rpc('leave_group', { p_group: t.dataset.id }); S.confirmLeave = null; await loadMe(); render(); toast('غادرت المجموعة'); });
   },
   'open-profile': () => { S.modal = { type: 'profile' }; render(); },
-  'pick-avatar': t => { S.modal.avatar = +t.dataset.i; document.querySelectorAll('.avgrid [role=radio]').forEach(b => b.setAttribute('aria-checked', b === t)); },
   logout: async () => { try { await sb.auth.signOut(); } catch {} ls.set('mn_gid', null); signedOut(); },
   'delete-account': () => {
     if (!S.modal.confirmDel) { S.modal.confirmDel = true; render(); return; }
@@ -6118,11 +5789,6 @@ const acts = {
     await reload('تم تسجيل صوتك');
     const o = $('#offer'); if (first && o) o.scrollIntoView({ block: 'start', behavior: smooth() });
   }),
-  'mood-open': t => openWheel(t.dataset.k),
-  'mood-pick': () => pickWheel(),
-  'mood-ai': () => moodAi(false),
-  'mood-again': () => moodAi(true),
-  'mood-use': () => moodUse(),
   'ai-mode': t => { S.ai = { ...(S.ai || {}), mode: t.dataset.k, plan: null, state: null }; render(); },
   'ai-go': () => aiPlan(),
   'ai-use': () => aiUse(),
@@ -6156,8 +5822,6 @@ const acts = {
   'bp-save': () => acts['char-set']({ dataset: { id: bpCode(S.modal.o) } }),
   'char-choose': () => { const x = PRESETS[Math.round(S.modal.pos)]; if (x) acts['char-set']({ dataset: { id: x.id } }); },
   'char-set': t => guard(async () => { await rpc('set_char', { p_char: t.dataset.id }); S.modal = null; await loadMe(); if (S.screen === 'app') await load(); render(); toast('أهلاً بشخصيتك ✨'); }),
-  'qc-open': () => { S.modal = { type: 'qc' }; render(); },
-  'to-mood': () => { const el = $('#moodcard') || $('.moodcard'); if (el) el.scrollIntoView({ behavior: smooth(), block: 'start' }); },
   qc: t => { S.modal = null; const k = t.dataset.k;
     if (k === 'poll') { S.modal = { type: 'poll' }; render(); return; }
     if (k === 'cinema') { S.view = 'admin'; S.showForm = true; S.fwk = 0; S.rrepeat = null; render(); window.scrollTo(0, 0); return; }
@@ -6197,9 +5861,6 @@ const acts = {
     await grpc('outing_place', { p_outing: fb.o.id, p_action: 'add', p_name: p.name, p_ptype: p.ptype || 'r_arabic', p_price: null, p_map_url: p.map_url || null });
     S.fadded = { ...(S.fadded || {}), [p.key]: 1 }; fb.o = await grpc('get_outing', { p_outing: fb.o.id }); renderSoft(); toast('أُضيف للتصويت'); }),
   fbook: t => guard(async () => { const fb = S.fbox; if (!fb || !fb.o) return; await grpc('outing_booking', { p_outing: fb.o.id, p_action: t.dataset.a }); fb.o = await grpc('get_outing', { p_outing: fb.o.id }); renderSoft(); if (t.dataset.a === 'claim') toast('شكراً! أكّد بعد ما تحجز'); }),
-  'ford-copy': () => { const od = S.fbox && S.fbox.ord; if (!od) return; const txt = 'طلب من ' + od.place + ':\n' + orderLines(od.items).map(x => '• ' + x).join('\n');
-    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('نُسخ الطلب'), () => toast('ما قدرت أنسخ')); },
-  'ford-close': () => guard(async () => { const fb = S.fbox; if (!fb || !fb.ord) return; await grpc('order_close', { p_order: fb.ord.id }); fb.ord = null; renderSoft(); }),
   'fwish-vote': t => guard(async () => { await grpc('wish_vote', { p_id: t.dataset.id }); S.fbox.wish = await grpc('wish_list'); renderSoft(); }),
   'fwish-go': t => foodGo((S.fwishShown || [])[+t.dataset.i]),
   'fours-go': t => foodGo((S.foursShown || [])[+t.dataset.i]),
@@ -6211,6 +5872,8 @@ const acts = {
   'th-open': t => { S.modal = { type: 'thread', kind: t.dataset.kind, ref: t.dataset.ref }; render(); scrollChat(); loadThread(t.dataset.kind, t.dataset.ref, true); },
   'bd-pick': t => guard(async () => { const b = await grpc('bday_get', { p_uid: t.dataset.id }); S.bday = { ...b, gid: S.gid, at: Date.now() }; S.popCard = 1; renderSoft(); }),
   'bd-gvote': t => guard(() => bdDo(() => grpc('bday_gift_vote', { p_gift: t.dataset.id }))),
+  'bd-gdel': t => guard(() => bdDo(() => grpc('bday_gift_del', { p_gift: t.dataset.id }), 'حُذفت فكرتك')),
+  'bd-gorder': t => guard(() => bdDo(() => grpc('bday_gift_order', { p_gift: t.dataset.id, p_action: t.dataset.a }), t.dataset.a === 'done' ? 'تمام، الهدية انطلبت 🎁' : t.dataset.a === 'claim' ? 'تكفّلت بالطلب' : null)),
   'bd-mode': t => guard(() => bdDo(() => grpc('bday_mode', { p_uid: bdPlan().uid, p_mode: bdPlan().mode === t.dataset.m ? null : t.dataset.m }))),
   'bd-solo': () => guard(() => bdDo(() => grpc('bday_solo', { p_uid: bdPlan().uid }))),
   'bd-cut': t => { if (S.reelBusy) return; guard(() => bdDo(() => grpc('bday_cut', { p_uid: bdPlan().uid, p_pct: +t.dataset.v }))); },
@@ -6266,6 +5929,7 @@ const acts = {
     S.draft.slot = slot; if (needVenue && !S.draft.venue) S.draft.venue = d.my_vote.venue;
     S.goPop = null; acts.vote();
   },
+  'grp-open': () => { if (!S.data || S.allMode || S.newPage) return; if (S.goPop === 'grp') return acts['pop-close'](); S.popCard = null; S.meMenu = false; loadHome(true); loadMoods(); S.goPop = 'grp'; S.popIn = true; renderSoft(); S.popIn = false; },
   'gos-open': () => { S.popCard = null; if (S.orbKey === 'new' && S.data && !S.allMode && !S.newPage) { S.goPop = 'new'; S.popIn = true; renderSoft(); S.popIn = false; return; }
     if (S.orbKey === 'cake' && S.data && !S.allMode && !S.newPage) { loadBday(true); S.goPop = 'cake'; S.popIn = true; renderSoft(); S.popIn = false; return; }
     if (S.orbKey === 'plate' && S.data && !S.allMode && !S.newPage) { loadFoodBox(); S.goPop = 'plate'; S.popIn = true; renderSoft(); S.popIn = false; return; }
@@ -6575,7 +6239,19 @@ const forms = {
   'th-send': f => guard(async () => { const kind = f.dataset.kind, ref = f.dataset.ref, body = val(f, 'body'); if (!body) return; f.reset(); await grpc('thread_send', { p_kind: kind, p_ref: ref, p_body: body });
     const list = await grpc('thread_list', { p_kind: kind, p_ref: ref }); S.thr = { ...(S.thr || {}), [thrKey(kind, ref)]: { list, at: Date.now() } }; S.modal ? render() : renderSoft(); scrollChat(); }),
 
-  'bd-gift': f => guard(() => bdDo(() => grpc('bday_gift_add', { p_uid: bdPlan().uid, p_title: val(f, 'title'), p_price: val(f, 'price') ? +val(f, 'price') : null }), 'أُضيفت الفكرة')),
+  'bd-gift': f => guard(async () => { const raw = val(f, 'title'), price = val(f, 'price') ? +val(f, 'price') : null, link = (raw.match(/https?:\/\/\S+/) || [])[0];
+    const had = (bdPlan().gifts || []).some(x => x.mine);
+    if (!link) return bdDo(() => grpc('bday_gift_add', { p_uid: bdPlan().uid, p_title: raw.slice(0, 80), p_price: price }), had ? 'تغيّرت فكرتك' : 'أُضيفت الفكرة');
+    const host = (() => { try { const h = new URL(link).hostname; return /amazon|amzn|a\.co$/.test(h) ? 'أمازون' : /noon/.test(h) ? 'نون' : h.replace(/^www\./, ''); } catch (e) { return 'الرابط'; } })();
+    S.gRead = host; f.reset(); renderSoft(); let g = {};
+    try { const jwt = await token(), r = await fetch(`${SB_URL}/functions/v1/gift_link`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json' }, body: JSON.stringify({ url: link }) }); if (r.ok) g = await r.json(); } catch (e) { /* keep going with what we have */ }
+    const short = t => { if (!t) return t; let x = t.split(/\s[|،,\-–—(:]\s?|[|،,(]/)[0].trim(); let out = ''; for (const w of x.split(/\s+/)) { if (out && (out + ' ' + w).length > 22) break; out = out ? out + ' ' + w : w; } return out; };
+    const note = raw.replace(link, '').trim(), title = note || short(g.title) || ('هدية من ' + (g.store || 'الرابط'));
+    try { await bdDo(() => grpc('bday_gift_add', { p_uid: bdPlan().uid, p_title: title.slice(0, 140), p_price: price ?? g.price ?? null, p_url: (g.url || link).slice(0, 2000), p_img: g.img || null, p_store: g.store || null, p_ship_days: g.days ?? g.days_guess ?? null, p_ship_known: g.days != null, p_cur: price != null ? null : g.cur || null })); }
+    finally { S.gRead = null; renderSoft(); }
+    toast(g.price != null || price != null ? (g.days != null ? 'أُضيفت، وعرفت السعر ووقت التوصيل' : 'أُضيفت، وقدّرت وقت التوصيل') : 'أُضيفت. ما قدرت أقرأ السعر، أضفه أنت'); }),
+  'bd-gedit': f => guard(() => { const sh = val(f, 'ship'), pr = val(f, 'price'); if (!sh && !pr) return toast('اكتب أيام التوصيل أو السعر');
+    return bdDo(() => grpc('bday_gift_edit', { p_gift: f.dataset.id, p_price: pr ? +pr : null, p_ship_days: sh ? Math.max(0, Math.min(60, Math.round(+sh))) : null }), 'تم'); }),
   'bd-place': f => guard(() => bdDo(() => grpc('bday_opt_add', { p_uid: bdPlan().uid, p_kind: 'place', p_label: val(f, 'label') }))),
   'bd-time': f => guard(() => bdDo(() => grpc('bday_opt_add', { p_uid: bdPlan().uid, p_kind: 'time', p_at: new Date(val(f, 'at')).toISOString() }))),
   'bd-booked': f => guard(() => bdDo(() => grpc('bday_book', { p_uid: bdPlan().uid, p_action: 'done', p_note: val(f, 'note') }), 'تم تأكيد الحجز')),
@@ -6583,8 +6259,6 @@ const forms = {
   'bd-msg': f => guard(() => bdDo(() => grpc('bday_msg', { p_uid: bdPlan().uid, p_body: val(f, 'body') }), 'حُفظت رسالتك 🤫')),
 
   'fbook-done': f => guard(async () => { const fb = S.fbox; await grpc('outing_booking', { p_outing: fb.o.id, p_action: 'done', p_note: val(f, 'note') }); fb.o = await grpc('get_outing', { p_outing: fb.o.id }); renderSoft(); toast('تم تأكيد الحجز'); }),
-  'ford-start': f => guard(async () => { await grpc('order_start', { p_place: val(f, 'place') }); S.fbox.ord = await grpc('order_get'); renderSoft(); }),
-  'ford-set': f => guard(async () => { const fb = S.fbox; await grpc('order_set', { p_order: fb.ord.id, p_item: val(f, 'item') }); fb.ord = await grpc('order_get'); renderSoft(); toast('وصل طلبك'); }),
   'fbill-add': f => guard(async () => { const fb = S.fbox; await grpc('outing_expense', { p_outing: fb.o.id, p_action: 'add', p_title: 'الفاتورة', p_amount: +val(f, 'amount') }); fb.o = await grpc('get_outing', { p_outing: fb.o.id }); renderSoft(); toast('سُجّل المبلغ'); }),
   'fbill-order': f => guard(async () => { const fb = S.fbox, a = val(f, 'amount'); await grpc('outing_pay', { p_outing: fb.o.id, p_action: 'order', p_amount: a ? +a : null }); fb.o = await grpc('get_outing', { p_outing: fb.o.id }); renderSoft(); toast('سُجّل طلبك'); }),
   'fwish-add': f => guard(async () => { await grpc('wish_add', { p_name: val(f, 'name'), p_ptype: val(f, 'pt') || null, p_map_url: null }); S.fbox.wish = await grpc('wish_list'); renderSoft(); toast('أُضيف للقائمة'); }),
@@ -6747,7 +6421,6 @@ document.addEventListener('submit', e => {
 });
 document.addEventListener('change', e => {
   const i = e.target; if (!i.matches) return;
-  if (i.id === 'moodMin') { guard(async () => { await grpc('set_mood_min', { p_min: +i.value }); await loadMood(); render(); toast('حُفظ الحد الأدنى'); }); return; }
   if (i.id === 'repSel') { guard(async () => { await grpc('set_repeat', { p_kind: i.dataset.kind, p_src: i.dataset.id, p_freq: i.value || 'off' }); await loadRepeats(true); render(); toast(i.value ? 'تتكرر ' + FREQ_TXT[i.value] + ' 🔁' : 'أُوقف التكرار'); }); return; }
   if (i.id === 'seatFor') { S.seatFor = i.value; render(); if (i.value) toast('اضغط الآن على المقعد'); return; }
   if (i.dataset.actChange === 'hide-busy') { acts['hide-busy'](i); return; }
