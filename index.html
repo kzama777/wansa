@@ -2277,7 +2277,7 @@ function ticketsSection(d) {
   if (venueOf(d) !== 'cinema' || d.round.phase !== 'done') return '';
   const r = d.round, mine = d.my_tickets || [], list = d.buy_list;
   const mode = r.ticket_mode === 'each' ? 'كل شخص يشتري تذكرته ويرفعها هنا.'
-    : d.buyer ? (d.buyer.id === d.member.id ? 'أنت من يشتري التذاكر للجميع. ارفع تذكرة كل شخص باسمه.' : `${esc(d.buyer.n)} يشتري التذاكر للجميع، وستظهر تذكرتك هنا.`) : 'سيحدد المنظّم من يشتري التذاكر.';
+    : d.buyer ? (d.buyer.id === d.member.id ? 'أنت من يشتري التذاكر للجميع. ارفع تذكرة كل شخص باسمه.' : 'أحد الشلة يشتري التذاكر للجميع، وتطلع تذكرتك هنا.') : 'سيحدد المنظّم من يشتري التذاكر.';
   let out = `<h2>تذكرتي</h2>`;
   out += mine.length ? mine.map((t, i) => `<div class="myticket"><span style="font-size:1.6rem">🎟️</span><b>تذكرتك${mine.length > 1 ? ' ' + n(i + 1) : ''}</b>
       <button type="button" class="btn small" style="border-color:var(--ink);color:var(--ink)" data-act="view-ticket" data-path="${esc(t.path)}">عرض</button>
@@ -2385,7 +2385,7 @@ function doneView(d) {
   }
   const stats = !st.participants ? '' : !st.ticket_covered ? '<p class="muted">لم يعرض أحد العزيمة في هذه الجولة.</p>'
     : `<p class="muted">دخل القرعة ${n(st.participants)}: عُزم ${n(st.ticket_covered)} على التذكرة${st.food_covered ? ` و${n(st.food_covered)} على الطعام` : ''}.</p>`;
-  return `${banner(d)}${winnerBlock(d)}${showSection(d)}${seatBar(d)}${ticketsSection(d)}${seatsSection(d)}<h2>نتيجة القرعة</h2>${body}${stats}${tasksView(d)}`;
+  return `${banner(d)}${winnerBlock(d)}${showSection(d)}${seatBar(d)}<div class="panel"><p class="muted">المقاعد والتذاكر صارت في صندوق السينما.</p></div><h2>نتيجة القرعة</h2>${body}${stats}${tasksView(d)}`;
 }
 function emptyView() {
   return `<div class="hero empty"><div class="hc"><div class="big">🍿</div><h2>لا توجد سهرة قادمة</h2>
@@ -2866,7 +2866,7 @@ function organizePanel(d) {
       <label for="riSeats">عدد مقاعد السينما</label><input id="riSeats" name="seats" type="number" min="1" max="100" value="${r.seats || ''}" placeholder="بلا حد" ${r.phase === 'voting' ? '' : 'disabled'}>
       ${r.phase === 'voting' ? '' : '<p class="muted" style="margin-top:6px">عدد المقاعد لا يتغير بعد إغلاق التصويت.</p>'}
       <label for="riMode">التذاكر</label><select id="riMode" name="tmode"><option value="single" ${r.ticket_mode === 'single' ? 'selected' : ''}>شخص واحد يشتري للجميع</option><option value="each" ${r.ticket_mode === 'each' ? 'selected' : ''}>كل شخص يشتري تذكرته</option></select>
-      <label for="riBuyer">من يشتري؟ (عند شخص واحد)</label><select id="riBuyer" name="buyer">${roster.map(x => `<option value="${x.id}" ${d.buyer && d.buyer.id === x.id ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select>
+      <label for="riBuyer">من يشتري؟ (عند شخص واحد)</label><select id="riBuyer" name="buyer"><option value=""${d.buyer && d.buyer.id ? '' : ' selected'}>${d.buyer ? 'تحدّد (مخفي)' : 'اختر'}</option>${roster.map(x => `<option value="${x.id}" ${d.buyer && d.buyer.id === x.id ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select>
       <button class="btn block" style="margin-top:12px" type="submit">حفظ</button></form>
     <div class="panel"><h3>مهام السهرة</h3>
       ${(d.tasks || []).map(t => `<div class="task${t.done ? ' done' : ''}"><div class="tt"><b>${esc(t.title)}</b><small>${t.assignee ? 'على ' + esc(t.assignee.n) : 'بلا مكلَّف'}${t.done ? '، تمت' : ''}</small></div>
@@ -4608,7 +4608,7 @@ function initCards() {
   // each card keeps its own scroll place across re-renders (voting, adding…)
   const sk = S.goPop || ''; S.pcs = S.pcs && S.pcs.key === sk ? S.pcs : { key: sk, m: {} };
   tr.querySelectorAll(':scope>.pcard>.pcin').forEach(el => { const k = el.parentElement.dataset.k, y = S.pcs.m[k]; if (y) el.scrollTop = y;
-    el.addEventListener('scroll', () => { S.pcs.m[k] = el.scrollTop; }, { passive: true }); });
+    el.addEventListener('scroll', () => { if (S.pcs) S.pcs.m[k] = el.scrollTop; }, { passive: true }); });
   cardGo(+tr.dataset.i || 0, false);
   let t = null; tr.addEventListener('scroll', () => { cancelAnimationFrame(t); t = requestAnimationFrame(() => {
     const i = Math.round(Math.abs(tr.scrollLeft) / Math.max(1, tr.clientWidth)); if (!S.popCard || S.popCard.i !== i || S.popCard.key !== S.goPop) { S.popCard = { key: S.goPop, i }; document.querySelectorAll('.gopop .pdots button').forEach((b, j) => b.classList.toggle('on', j === i)); }
@@ -4732,7 +4732,7 @@ function groupSeatCard() {
   let top = '';
   if (P.buyer_me) {
     if (!block.length) {
-      if (!lay) top = `<div class="ppm">أنت اللي بيشتري التذاكر للشلة (${n(N)}). اختار نوع الصالة أو صوّر خريطة المقاعد من بطاقة «خريطة السينما»، وأنا أختار لكم ${n(N)} مقاعد جنب بعض.</div>`;
+      if (!lay) top = `<div class="ppm">أنت اللي بيشتري التذاكر للشلة (${n(N)}). اختار نوع الصالة تحت أو صوّر خريطة المقاعد، وأنا أختار لكم ${n(N)} مقاعد جنب بعض.</div>`;
       else { const bs = pickBlocks(lay, N), b = bs[(S.gsAlt || 0) % Math.max(1, bs.length)];
         top = b ? `<div class="fbk"><div><b>اشترِ هذه المقاعد (${n(N)})</b><small>${b.two ? [...new Set(b.seats.map(x => x.row))].map(rw => { const xs = b.seats.filter(x => x.row === rw); return `الصف ${esc(rw)} من ${n(xs[0].seat)} إلى ${n(xs[xs.length - 1].seat)}`; }).join('، و') + '، صفين ورا بعض' : `الصف ${esc(b.seats[0].row)}، من ${n(b.seats[0].seat)} إلى ${n(b.seats[N - 1].seat)}، جنب بعض في وسط القاعة`}</small></div></div>
           <div class="ppb"><button type="button" class="p" data-act="gs-block">اعتمدها</button>${bs.length > 1 ? '<button type="button" data-act="gs-alt">اقتراح ثاني</button>' : ''}</div>`
@@ -4742,34 +4742,34 @@ function groupSeatCard() {
       top = `<div class="fbk${done ? ' ok' : ''}">${done ? '<span class="fok">✓</span>' : ''}<div><b>${done ? 'التذاكر وصلت للشلة' : 'اشترِ المقاعد هذي، وبعدين ارفع التذاكر'}</b><small>${done ? (P.shared ? 'تذكرة وحدة للكل' : 'كل واحد وصلته تذكرة مقعده') : `${n(block.length)} تذاكر، صورة أو PDF لكل مقعد بالترتيب من اليسار، أو ملف واحد فيه الكل`}</small></div></div>
         ${done ? '' : `<div class="ppb"><label class="smapup p"><input type="file" name="gstix" accept="image/*,application/pdf" multiple hidden>${ico('ticket')}<span>ارفع التذاكر</span></label></div>`}`;
     }
-  } else if (!block.length) top = `<div class="ppm">${P.buyer ? esc(P.buyer) + ' بيشتري التذاكر للشلة.' : 'ما تحدد مين بيشتري التذاكر بعد.'} أول ما يحجز، تطلع مقاعدكم هنا، وكل واحد يجلس جنب اللي يبيه.</div>`;
+  } else if (!block.length) top = `<div class="ppm">${P.buyer ? 'أحد الشلة بيشتري التذاكر.' : 'ما تحدد مين بيشتري التذاكر بعد.'} أول ما يحجز، تطلع مقاعدكم هنا، وكل واحد يجلس جنب اللي يبيه.</div>`;
   const myLine = mine ? `<div class="fbk me"><div><b>مقعدك ${esc(mine.row)}${n(mine.seat)}</b><small>${side.length ? 'جنب ' + side.map(esc).join(' و') : 'أول الصف'}</small></div>${mine.ticket ? '<button type="button" class="fpa" data-act="gs-ticket">تذكرتي</button>' : ''}</div>` : '';
   return top + seatsLine + myLine + wish;
 }
 
-function hallGrid(lay) {
+function hallGrid(lay, ro) {
   const L = S.rseats || [], at = (r, k) => L.find(x => x.row === r && x.seat === k);
   const cols = Math.max(...lay.rows.map(x => Math.max(...x.seats.map(q => q.col)))) + 1;
   const rows = lay.screen === 'bottom' ? lay.rows.slice().reverse() : lay.rows;
   const body = rows.map(x => `<b class="hrl">${esc(x.row)}</b><div class="hrow" style="grid-template-columns:repeat(${cols},1fr)">${x.seats.map(q => {
     const c = at(x.row, q.n), cls = c ? (c.mine ? 'mine' : c.held ? 'held' : 'mem') : q.s === 'taken' ? 'sold' : 'free';
-    return `<button type="button" class="hs ${cls}${q.t && q.t !== 'std' ? ' t-' + q.t : ''}" style="grid-column:${q.col + 1}" ${cls === 'sold' || cls === 'mem' ? 'disabled' : `data-act="seat-pick" data-r="${esc(x.row)}" data-s="${q.n}"`} aria-label="${esc(x.row + q.n)}${c && c.n ? ' ' + esc(c.n) : ''}">${c && c.n ? av(c.a, c.n) : ''}</button>`; }).join('')}</div>`).join('');
+    return `<button type="button" class="hs ${cls}${q.t && q.t !== 'std' ? ' t-' + q.t : ''}" style="grid-column:${q.col + 1}" ${cls === 'sold' || cls === 'mem' || ro ? 'disabled' : `data-act="seat-pick" data-r="${esc(x.row)}" data-s="${q.n}"`} aria-label="${esc(x.row + q.n)}${c && c.n ? ' ' + esc(c.n) : ''}">${c && c.n ? av(c.a, c.n) : ''}</button>`; }).join('')}</div>`).join('');
   const scr = '<div class="hscr">الشاشة</div>';
   return `<div class="hall${lay.rows.length > 13 || cols > 22 ? ' dense' : ''}">${lay.screen === 'bottom' ? '' : scr}<div class="hgrid">${body}</div>${lay.screen === 'bottom' ? scr : ''}</div>`;
 }
-function seatMapCard() {
+function seatMapCard(ro) {
   const m = S.smap;
   if (S.smapReading) return '<p class="ppm">أقرأ المقاعد من الصورة… لحظات</p><div class="ppfilms"><span class="ppph"></span><span class="ppph"></span><span class="ppph"></span></div>';
   if (m && m.layout && m.layout.rows) {
     const mine = (S.rseats || []).find(x => x.mine);
     const ts = new Set(m.layout.rows.flatMap(r => r.seats.map(q => q.t || 'std'))), hn = (HALLS.find(h => h.k === m.layout.hall) || {}).n;
-    return `${hn ? `<p class="ppm" style="margin:0 0 6px">صالة ${esc(hn)}</p>` : ''}${hallGrid(m.layout)}<div class="slegend"><span><i class="lg mine"></i>مقعدك</span><span><i class="lg held"></i>محجوز لكم</span><span><i class="lg free"></i>${ts.size > 1 ? 'عادي' : 'فاضي'}</span>${ts.has('prem') ? '<span><i class="lg free t-prem"></i>بريميوم</span>' : ''}${ts.has('vip') ? '<span><i class="lg free t-vip"></i>فخم</span>' : ''}${ts.has('wc') ? '<span><i class="lg free t-wc"></i>كرسي متحرك</span>' : ''}<span><i class="lg sold"></i>مباع</span></div>
-      <p class="ppm" style="margin:6px 0">${mine ? `مقعدك ${esc(mine.row)}${n(mine.seat)}. اضغط مقعداً آخر لتغييره.` : 'اضغط على مقعدك.'}</p>
+    return `${hn ? `<p class="ppm" style="margin:0 0 6px">صالة ${esc(hn)}</p>` : ''}${hallGrid(m.layout, ro)}<div class="slegend"><span><i class="lg mine"></i>مقعدك</span><span><i class="lg held"></i>محجوز لكم</span><span><i class="lg free"></i>${ts.size > 1 ? 'عادي' : 'فاضي'}</span>${ts.has('prem') ? '<span><i class="lg free t-prem"></i>بريميوم</span>' : ''}${ts.has('vip') ? '<span><i class="lg free t-vip"></i>فخم</span>' : ''}${ts.has('wc') ? '<span><i class="lg free t-wc"></i>كرسي متحرك</span>' : ''}<span><i class="lg sold"></i>مباع</span></div>
+      ${ro ? '' : `<p class="ppm" style="margin:6px 0">${mine ? `مقعدك ${esc(mine.row)}${n(mine.seat)}. اضغط مقعداً آخر لتغييره.` : 'اضغط على مقعدك.'}</p>`}
       ${S.hallPick ? hallPicker() : ''}<div class="ppb"><button type="button" data-act="hall-open">${S.hallPick ? 'إلغاء' : 'غيّر الصالة'}</button><label class="smapup"><input type="file" name="smapf" accept="image/*" hidden>${ico('photo')}<span>صورة جديدة</span></label></div>`;
   }
   const pick = `<label class="smapup"><input type="file" name="smapf" accept="image/*" hidden>${ico('photo')}<span>${m ? 'صورة جديدة' : 'صوّر خريطة المقاعد'}</span></label>`;
   if (m === undefined) return '<p class="ppm">جارٍ التحميل…</p>';
-  if (!m || !m.path) return `<p class="ppm" style="margin-bottom:8px">اختر نوع الصالة، وكل واحد يضغط على مقعده:</p>${hallPicker()}<p class="ppm" style="margin:8px 0">صالة ثانية؟ صوّر خريطة المقاعد من موقع السينما، ونرسم القاعة منها.</p>${pick}`;
+  if (!m || !m.path) return `<p class="ppm" style="margin-bottom:8px">${ro ? 'اختر نوع الصالة، وأختار لكم المقاعد جنب بعض:' : 'اختر نوع الصالة، وكل واحد يضغط على مقعده:'}</p>${hallPicker()}<p class="ppm" style="margin:8px 0">صالة ثانية؟ صوّر خريطة المقاعد من موقع السينما، ونرسم القاعة منها.</p>${pick}`;
   const me = (m.pins || []).find(x => x.mine);
   return `<div class="smapw" data-smap="1"><img src="${esc(m.url || '')}" alt="خريطة المقاعد" draggable="false">${(m.pins || []).map(x => `<span class="smpin${x.mine ? ' mine' : ''}" style="left:${(x.x * 100).toFixed(2)}%;top:${(x.y * 100).toFixed(2)}%">${av(x.a, x.n)}</span>`).join('')}</div>
     <p class="ppm" style="margin:8px 0">${me ? 'هذا مكانك. اضغط مكاناً آخر لتغييره.' : 'اضغط على الصورة في مكان مقعدك.'}</p>
@@ -4800,6 +4800,18 @@ function seatStrip() {
     <div class="slegend"><span><i class="lg mine"></i>مقعدك</span><span><i class="lg held"></i>محجوز لكم</span><span><i class="lg free"></i>فاضي</span></div>
     <div class="ppb" style="margin-top:8px">${mine && !mine.booked ? '<button type="button" class="p" data-act="seat-booked">حجزته ✓</button>' : ''}<button type="button" data-act="seat-form">${mine ? 'غيّر من رسالة الحجز' : 'حجزت مقاعد؟'}</button></div>`;
 }
+/* ----- one seats card: what to do (by how the tickets are bought), then the hall, then my ticket ----- */
+function seatsCard(d) {
+  const single = d.round.ticket_mode === 'single', lay = S.smap && S.smap.layout && S.smap.layout.rows;
+  let how;
+  if (single) how = groupSeatCard();
+  else if (!lay || S.seatForm) how = seatStrip();
+  else { const L = S.rseats || [], mine = L.find(x => x.mine);
+    how = `<div class="ppb" style="margin:0 0 8px">${mine && !mine.booked ? '<button type="button" class="p" data-act="seat-booked">حجزته ✓</button>' : ''}<button type="button" data-act="seat-form">${mine ? 'اكتب من رسالة الحجز' : 'حجزت مقاعد؟ اكتبها'}</button></div>`; }
+  const tk = ticketsSection(d).replace(/<h2>تذكرتي<\/h2>/, '<div class="ppsec">تذكرتي</div>').replace(/<h2>التذاكر المطلوبة منك<\/h2>/, '<div class="ppsec">تذاكر عليك ترفعها</div>');
+  const showTk = !single || (d.my_tickets || []).length;
+  return `${how}<div class="ppsec" style="margin-top:10px">الصالة</div>${seatMapCard(single)}${showTk ? tk : ''}`;
+}
 function cinemaPop(d) {
   const r = d.round; if (!r || r.phase === 'cancelled') return cinemaIdlePop();
   const voting = r.phase === 'voting', wm = !voting && d.movies.find(x => x.id === d.winner.movie_id), ws = !voting && nightSlot(d);
@@ -4823,9 +4835,7 @@ function cinemaPop(d) {
     { k: 'clash', t: 'نفس الفيلم', h: filmClashCard(d) },
     home ? { k: 'home', t: 'أي بيت؟', h: homeStep(d) } : null,
     { k: 'films', t: voting ? 'التصويت' : 'السهرة', h: main },
-    !voting && venueOf(d) !== 'home' && d.round.ticket_mode === 'single' ? { k: 'gseat', t: 'مقاعد الشلة والتذاكر', h: groupSeatCard() } : null,
-    !voting && venueOf(d) !== 'home' && d.round.ticket_mode !== 'single' ? { k: 'seats', t: 'المقاعد', h: seatStrip() } : null,
-    !voting && venueOf(d) !== 'home' ? { k: 'smap', t: 'خريطة السينما', h: seatMapCard() } : null,
+    !voting && venueOf(d) !== 'home' ? { k: 'seats', t: 'المقاعد والتذاكر', h: seatsCard(d) } : null,
     d.round ? threadCard('round', d.round.id) : null,
     voting ? { k: 'picks', t: 'ترشيحات المجموعات', h: picksRow() } : null,
     voting ? { k: 'cine', t: 'في السينما الآن', h: discoverSections('cine') } : null,
