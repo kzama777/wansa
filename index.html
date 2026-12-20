@@ -1051,7 +1051,7 @@ img.poster,.mv img{filter:none}
 .gosay{position:absolute;left:-150px;width:300px;top:34px;height:60px;text-align:center;pointer-events:none}
 .gocrew{position:absolute;left:-150px;width:300px;top:110px;height:52px;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-items:end;pointer-events:none}
 .gocrew span,.gocrew .gcm{display:block;height:52px;padding:0;border:0;background:none}.gocrew svg{width:100%;height:100%;display:block;pointer-events:none}
-.gocrew .gcm{pointer-events:auto;cursor:pointer;opacity:.35;filter:grayscale(.7);transition:opacity .35s,filter .35s,transform .2s}.gocrew .gcm.lit,.gocrew .gcm.on{opacity:1;filter:none}.gocrew .gcm:active{transform:scale(.94)}
+.gocrew .gcm{pointer-events:auto;cursor:pointer;opacity:.35;filter:grayscale(.7);transition:opacity .35s,filter .35s,transform .2s}.gocrew .gcm.lit,.gocrew .gcm.on{opacity:1;filter:none}
 .gos.menuing .gocrew{opacity:0}
 .gosay div{position:absolute;inset:0;transition:opacity .18s,transform .22s}.gosay div.out{opacity:0;transform:translateY(4px)}
 .gosay b{display:block;font-size:1.05rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ivory)}
@@ -1282,6 +1282,14 @@ img.poster,.mv img{filter:none}
 .gsrow{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin:8px 0;direction:ltr}.gsit{display:flex;flex-direction:column;align-items:center;gap:2px;width:40px;padding:4px 0;border:2px solid #121212;border-radius:10px;background:#fff}
 .gsit i{font-style:normal;font-size:.62rem;font-weight:900;color:#6b6b74}.gsit .av{width:26px;height:26px}.gsit b{height:26px;line-height:26px;color:#c9c9d0}.gsit.me{box-shadow:0 0 0 2px #F5B700}.fbk.me{background:#FFF4D6}
 .smapup.p{background:#121212;color:#fff}.smapup.p img{filter:invert(1)}
+.gocrew .gcm{position:relative}.gud{position:absolute;top:2px;right:6px;width:8px;height:8px;border-radius:50%;background:#F06A3E;border:1.5px solid #fff}
+.gdm{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:2px;padding:3px 9px;border-radius:12px;background:#121212;color:#fff;font-style:normal;font-size:.66rem;font-weight:900;white-space:nowrap;pointer-events:auto;z-index:3}
+.gdm::after{content:'';position:absolute;left:50%;top:100%;border:5px solid transparent;border-top-color:#121212;transform:translateX(-50%)}
+.cthr,.clist{display:flex;flex-direction:column;gap:6px;margin:6px 0}.clist{max-height:52vh;overflow-y:auto;padding:4px 2px}
+.cmsg{display:flex;gap:6px;align-items:flex-end}.cmsg.me{flex-direction:row-reverse}.cav{flex:none;width:26px;height:26px}.cav .av{width:26px;height:26px}.cav.big,.cav.big .av{width:40px;height:40px}
+.cbx{max-width:78%;padding:6px 10px;border:2px solid #121212;border-radius:14px 14px 14px 4px;background:#fff}.cmsg.me .cbx{background:#121212;color:#fff;border-radius:14px 14px 4px 14px}
+.cbx b{display:block;font-size:.66rem;font-weight:900;color:#6b6b74}.cbx p{margin:0;font-size:.84rem;white-space:pre-wrap;word-break:break-word}.cbx small{display:block;font-size:.58rem;opacity:.6;margin-top:2px}
+.chead{display:flex;align-items:center;gap:10px}.chead h3{margin:0}
 .fform{display:flex;gap:6px;margin:8px 0 2px}.fform input,.fform select{flex:1;min-width:0;height:36px;border:2px solid #121212;border-radius:12px;padding:0 10px;font:inherit;font-size:.8rem;background:#fff;color:#131316}
 .fform select{flex:0 0 92px;padding:0 6px}.fform button{flex:none;height:36px;padding:0 14px;border-radius:12px;border:0;background:#121212;color:#fff;font:inherit;font-size:.78rem;font-weight:900}
 .fbk{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px;border:2.5px solid #121212;border-radius:16px;background:#fff}.fbk.ok{background:#eef8f1}
@@ -3090,6 +3098,8 @@ function modalView() {
       <button type="button" class="grow" data-act="to-groups"><span class="gic">＋</span><span class="gtx"><b>مجموعة جديدة</b><small>للعائلة، الأصدقاء أو الزملاء، أو انضم برمز دعوة</small></span></button></div>${grpExtras() ? `<div class="gextras">${grpExtras()}</div>` : ''}<button type="button" class="btn block" style="margin-top:12px" data-act="groups">إدارة المجموعات</button></div></div>`; }
   if (m.type === 'chars') return charsModal(m);
   if (m.type === 'builder') return builderModal(m);
+  if (m.type === 'dm') return dmModal(m);
+  if (m.type === 'thread') return threadModal(m);
   if (m.type === 'mood') return moodModal();
   if (m.type === 'free') return freeModal();
   if (m.type === 'away') return awayModal();
@@ -4556,7 +4566,7 @@ function foodPop() {
   S.fpicksShown = picks;
   const more = fb.loading ? {} : foodMore(fb, o, voting, wp, ws, cur, nm);
   return popCards('مطعم', 'plate', st, voting && !o.my_vote, [{ k: 'vote', t: voting ? 'التصويت' : o ? 'المطعم' : 'مطعم', h: top }, more.book, more.bill, more.wish, more.ours,
-    { k: 'taste', t: 'ذوق المجموعة', h: taste.replace(/<div class="ppsec">.*?<\/div>/, '') }, more.nogo, { k: 'picks', t: 'اقتراحات لكم', h: pk.replace(/<div class="ppsec">.*?<\/div>/, '') }]);
+    o ? threadCard('outing', o.id) : null, { k: 'taste', t: 'ذوق المجموعة', h: taste.replace(/<div class="ppsec">.*?<\/div>/, '') }, more.nogo, { k: 'picks', t: 'اقتراحات لكم', h: pk.replace(/<div class="ppsec">.*?<\/div>/, '') }]);
   return `<div class="gopop${S.popIn ? ' in' : ''}" role="dialog" aria-label="مطعم">
     <div class="ppk">${ico('plate')}<span>مطعم</span>${st ? `<span class="ppst${voting && !o.my_vote ? ' act' : ''}">${st}</span>` : ''}</div>
     ${top}<div class="ppdiv"></div>${taste}${pk}
@@ -4665,6 +4675,7 @@ function bdayPop() {
     cards.push({ k: 'taste', t: 'ذوقه', h: rows.length ? `<div class="ppm">من «ذوقي» حق ${esc(p.n)}، يمكن يساعدكم في الهدية:</div><div class="bdtaste">${rows.slice(0, 6).map(([a, v]) => `<div><small>${esc(a)}</small><b>${esc(v)}</b></div>`).join('')}</div>` : `<div class="ppm">${esc(p.n)} ما عبّى «ذوقي» بعد.</div>` });
   }
   const st = mine && mine.days === 0 ? 'عيدك اليوم 🎉' : p ? `${p.days <= 7 ? URG : ''}${esc(p.n)}، ${bdWhen(p.days)}` : '';
+  if (p) cards.push(threadCard('bday', p.plan, 'نقاش العيد 🤫'));
   return popCards('عيد ميلاد', 'cake', st, false, cards);
 }
 const BD_HAT = '<span class="bdhat" aria-hidden="true"><svg viewBox="0 0 24 30"><path d="M3 27 L12 3 L21 27 Z" fill="#F2C14E" stroke="#121212" stroke-width="2.4" stroke-linejoin="round"/><path d="M7 17 L15.5 13 M5.5 22 L17.5 17" stroke="#E2453C" stroke-width="2.4"/><circle cx="12" cy="3" r="2.8" fill="#E2453C" stroke="#121212" stroke-width="2"/></svg></span><span class="bdconf" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>';
@@ -4684,12 +4695,54 @@ function initReel() {
 function crewHtml(d) {
   if (!d || S.allMode || S.newPage) return '';
   const me = d.member && d.member.id, ro = ((d.roster || []).filter(x => x.id !== me && x.id !== (S.me && S.me.id))).slice(0, 7);
-  const lit = S.crewLit || {}, now = Date.now();
+  const lit = S.crewLit || {}, now = Date.now(); loadDmUnread(); const un = (S.dmu && S.dmu.gid === S.gid && S.dmu.m) || {};
   // until the group fills up, the empty places show stand-in characters (same look, same places)
   const used = new Set([S.me && S.me.avatar, ...ro.map(x => x.a)]), fill = PRESETS.filter(p => !used.has(p.id));
   for (let k = 0; ro.length < 7 && k < fill.length; k++) ro.push({ id: 'ph' + k, n: fill[k].name || '', a: fill[k].id, ph: 1 });
-  return `<div class="gocrew">${Array.from({ length: 7 }, (_, i) => { const x = ro[i]; return x ? `<button type="button" class="gcm${x.on ? ' on' : ''}${lit[x.id] > now ? ' lit' : ''}" data-act="crew-tap" data-id="${esc(x.id)}" aria-label="${esc(x.n)}">${presetOf(x.a) ? ddSvg(presetOf(x.a).dd, 'full') : noCharSvg(x.n, 'full')}</button>` : '<span></span>'; }).join('')}</div>`;
+  return `<div class="gocrew">${Array.from({ length: 7 }, (_, i) => { const x = ro[i]; return x ? `<button type="button" class="gcm${x.on ? ' on' : ''}${lit[x.id] > now ? ' lit' : ''}" data-act="crew-tap" data-id="${esc(x.id)}" aria-label="${esc(x.n)}">${presetOf(x.a) ? ddSvg(presetOf(x.a).dd, 'full') : noCharSvg(x.n, 'full')}${!x.ph && un[x.id] ? '<u class="gud"></u>' : ''}${!x.ph && lit[x.id] > now ? `<i class="gdm" data-act="dm-open" data-id="${esc(x.id)}">راسله</i>` : ''}</button>` : '<span></span>'; }).join('')}</div>`;
 }
+/* ----- talking: a private chat from the group row, and talk under each night, outing or birthday ----- */
+const chatTime = at => { const d = new Date(at); return d.toLocaleTimeString('ar-u-nu-arab', { hour: 'numeric', minute: '2-digit' }); };
+function loadDmUnread() {
+  if (!S.data || S.dmuLoading || (S.dmu && S.dmu.gid === S.gid && Date.now() - S.dmu.at < 2e4)) return;
+  S.dmuLoading = true; grpc('dm_unread').then(u => { S.dmu = { m: u || {}, gid: S.gid, at: Date.now() }; }).catch(() => { S.dmu = { m: {}, gid: S.gid, at: Date.now() }; }).finally(() => { S.dmuLoading = false; renderSoft(); });
+}
+function thrKey(kind, ref) { return kind + ':' + ref; }
+function loadThread(kind, ref, force) {
+  const k = thrKey(kind, ref), t = (S.thr || {})[k];
+  if (!force && t && (t.loading || Date.now() - t.at < 15e3)) return;
+  S.thr = { ...(S.thr || {}), [k]: { ...(t || { list: [] }), loading: true } };
+  grpc('thread_list', { p_kind: kind, p_ref: ref }).then(list => { S.thr[k] = { list: list || [], at: Date.now() }; }).catch(() => { S.thr[k] = { list: (t && t.list) || [], at: Date.now(), err: true }; }).finally(() => renderSoft());
+}
+const msgHtml = (x, names) => `<div class="cmsg${x.mine ? ' me' : ''}">${names && !x.mine ? `<span class="cav">${av(x.a, x.n)}</span>` : ''}<div class="cbx">${names && !x.mine ? `<b>${esc(x.n)}</b>` : ''}<p>${esc(x.body)}</p><small>${chatTime(x.at)}</small></div></div>`;
+function threadCard(kind, ref, title) {
+  if (!ref) return null;
+  const t = (S.thr || {})[thrKey(kind, ref)]; if (!t) loadThread(kind, ref);
+  const list = (t && t.list) || [], last = list.slice(-3);
+  return { k: 'chat', t: title || 'النقاش', h: `${last.length ? `<div class="cthr">${last.map(x => msgHtml(x, true)).join('')}</div>` : `<div class="ppm">${t && !t.loading ? 'ما أحد كتب بعد. ابدأ النقاش 👋' : 'لحظة…'}</div>`}
+    <form class="fform" data-form="th-send" data-kind="${kind}" data-ref="${ref}"><input name="body" maxlength="1000" placeholder="اكتب للشلة…" autocomplete="off" required><button type="submit">أرسل</button></form>
+    ${list.length > 3 ? `<button type="button" class="flink" data-act="th-open" data-kind="${kind}" data-ref="${ref}">كل النقاش (${n(list.length)})</button>` : ''}` };
+}
+function threadModal(m) {
+  const t = (S.thr || {})[thrKey(m.kind, m.ref)] || { list: [] };
+  return `<div class="scrim" data-act="close-modal"><div class="sheet chatsheet"><h3>النقاش</h3><div class="clist" id="clist">${t.list.length ? t.list.map(x => msgHtml(x, true)).join('') : '<p class="muted">ما أحد كتب بعد.</p>'}</div>
+    <form class="fform" data-form="th-send" data-kind="${m.kind}" data-ref="${m.ref}"><input name="body" maxlength="1000" placeholder="اكتب للشلة…" autocomplete="off" required><button type="submit">أرسل</button></form>
+    <button type="button" class="btn block" style="margin-top:8px" data-act="close-modal">إغلاق</button></div></div>`;
+}
+function dmModal(m) {
+  const list = m.list || [];
+  return `<div class="scrim" data-act="close-modal"><div class="sheet chatsheet"><div class="chead"><span class="cav big">${av(m.a, m.n)}</span><h3>${esc(m.n)}</h3></div><p class="muted" style="font-size:.72rem;margin:0 0 6px">رسائلكم خاصة، ما يشوفها غيركم.</p>
+    <div class="clist" id="clist">${m.loading && !list.length ? '<p class="muted">لحظة…</p>' : list.length ? list.map(x => msgHtml(x, false)).join('') : `<p class="muted">ابدأ المحادثة مع ${esc(m.n)} 👋</p>`}</div>
+    <form class="fform" data-form="dm-send"><input name="body" maxlength="1000" placeholder="اكتب رسالة…" autocomplete="off" required><button type="submit">أرسل</button></form>
+    <button type="button" class="btn block" style="margin-top:8px" data-act="close-modal">إغلاق</button></div></div>`;
+}
+async function dmLoad() { const m = S.modal; if (!m || m.type !== 'dm') return; const list = await grpc('dm_list', { p_with: m.id }).catch(() => m.list || []);
+  if (S.modal !== m) return; const grew = (list || []).length !== (m.list || []).length; m.list = list; m.loading = false; if (grew || !m.shown) { m.shown = true; render(); scrollChat(); }
+  if (S.dmu && S.dmu.m[m.id]) { delete S.dmu.m[m.id]; } }
+const scrollChat = () => requestAnimationFrame(() => { const c = $('#clist'); if (c) c.scrollTop = c.scrollHeight; });
+setInterval(() => { const m = S.modal; if (document.hidden || !m) return; if (m.type === 'dm') dmLoad(); else if (m.type === 'thread') { const k = thrKey(m.kind, m.ref), n0 = ((S.thr || {})[k] || { list: [] }).list.length;
+  grpc('thread_list', { p_kind: m.kind, p_ref: m.ref }).then(list => { S.thr[k] = { list, at: Date.now() }; if (list.length !== n0 && S.modal === m) { render(); scrollChat(); } }).catch(() => {}); } }, 5000);
+
 const bdPlan = () => S.bday && S.bday.plan;
 async function bdDo(fn, ok) { await fn(); await loadBday(true); if (ok) toast(ok); }
 
@@ -4802,7 +4855,8 @@ function initCards() {
 function itemPop(d) {
   const it = orbitItems(d).find(x => x.key === S.goPop); if (!it) return '';
   const h = it.sheet(), m = h.match(/<span class="opill( act)?">([^<]*)<\/span>/);   // the item's own heading becomes the box header
-  return popCards(it.n, it.ic, m ? m[2] : '', !!(m && m[1]), [{ k: 'main', t: '', h: h.replace(/<div class="okick">[\s\S]*?<\/div>/, '') }]);
+  const kd = { tent: 'kashta', brain: 'quiz' }[S.goPop], o = kd && (S.outings || []).filter(x => x.kind === kd && !x.archived && x.phase !== 'cancelled').sort((a, b) => new Date(a.when || a.vote_deadline) - new Date(b.when || b.vote_deadline))[0];
+  return popCards(it.n, it.ic, m ? m[2] : '', !!(m && m[1]), [{ k: 'main', t: '', h: h.replace(/<div class="okick">[\s\S]*?<\/div>/, '') }, o ? threadCard('outing', o.id) : null]);
 }
 /* ----- seats: one row strip — I put my booked seat, the group picks the seats beside me ----- */
 async function loadSeats() { try { S.rseats = await grpc('seat_list'); } catch { S.rseats = S.rseats || []; } if (S.goPop === 'clap') renderSoft(); }
@@ -4993,6 +5047,7 @@ function cinemaPop(d) {
     !voting && venueOf(d) !== 'home' && d.round.ticket_mode === 'single' ? { k: 'gseat', t: 'مقاعد الشلة والتذاكر', h: groupSeatCard() } : null,
     !voting && venueOf(d) !== 'home' && d.round.ticket_mode !== 'single' ? { k: 'seats', t: 'المقاعد', h: seatStrip() } : null,
     !voting && venueOf(d) !== 'home' ? { k: 'smap', t: 'خريطة السينما', h: seatMapCard() } : null,
+    d.round ? threadCard('round', d.round.id) : null,
     voting ? { k: 'picks', t: 'ترشيحات المجموعات', h: picksRow() } : null,
     voting ? { k: 'cine', t: 'في السينما الآن', h: discoverSections('cine') } : null,
     voting ? { k: 'stream', t: 'في البيت · على المنصات', h: discoverSections('home') } : null]);
@@ -5082,7 +5137,7 @@ function initGround() {
   g.addEventListener('pointerdown', e => { s = { x: e.clientX, y: e.clientY, id: e.pointerId }; try { g.setPointerCapture(e.pointerId); } catch { /* ignore */ } });
   g.addEventListener('pointermove', e => { if (!s) return; const dx = e.clientX - s.x; const gos = $('#gos'); if (gos) gos.style.setProperty('--gx', Math.max(-60, Math.min(60, dx)) + 'px'); });
   const end = e => { if (!s) return; const dx = e.clientX - s.x, dy = e.clientY - s.y; s = null; const gos = $('#gos'); if (gos) gos.style.removeProperty('--gx');
-    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) { const c = document.elementsFromPoint(e.clientX, e.clientY).find(el => el.classList && el.classList.contains('gcm')); if (c) acts['crew-tap'](c); return; }
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) { const els = document.elementsFromPoint(e.clientX, e.clientY), dm = els.find(el => el.classList && el.classList.contains('gdm')), c = els.find(el => el.classList && el.classList.contains('gcm')); if (dm) acts['dm-open'](dm); else if (c) acts['crew-tap'](c); return; }
     if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
     const pages = goPages(), i = pages.indexOf(goPageNow()), j = i + (dx > 0 ? 1 : -1);   // RTL: finger to the right = next
     if (j < 0 || j >= pages.length) return;
@@ -5110,7 +5165,7 @@ function initOrbit() {
     const f = tt => { const k = Math.min(1, (tt - t0) / ms), e = 1 - Math.pow(1 - k, 3); rot = f0 + (to - f0) * e; place(); if (k < 1) anim = requestAnimationFrame(f); }; anim = requestAnimationFrame(f); };
   const ang = e => { const r = hub.getBoundingClientRect(); return Math.atan2(e.clientY - r.top + 20, e.clientX - r.left) * 180 / Math.PI; };
   const hint = () => { if (!S.goHinted) { S.goHinted = true; const h = $('.gohint'); if (h) h.classList.add('gone'); } };
-  stage.addEventListener('pointerdown', e => { if (e.target.closest('.gome,.goground,.godots,.gonew,.gorail,.gomood,.gowhen,.gopop,.popscrim,.memenu,.menuscrim')) return; cancelAnimationFrame(anim); drag = { a: ang(e), rot, m: 0, t: e.target.closest('.oit'), last: performance.now(), v: 0 }; try { stage.setPointerCapture(e.pointerId); } catch { /* ignore */ } });
+  stage.addEventListener('pointerdown', e => { if (e.target.closest('.gocrew,.gome,.goground,.godots,.gonew,.gorail,.gomood,.gowhen,.gopop,.popscrim,.memenu,.menuscrim')) return; cancelAnimationFrame(anim); drag = { a: ang(e), rot, m: 0, t: e.target.closest('.oit'), last: performance.now(), v: 0 }; try { stage.setPointerCapture(e.pointerId); } catch { /* ignore */ } });
   stage.addEventListener('pointermove', e => { if (!drag) return; let dd = ang(e) - drag.a; if (dd > 180) dd -= 360; if (dd < -180) dd += 360;
     const now = performance.now(), nr = drag.rot + dd; drag.v = (nr - rot) / Math.max(1, now - drag.last); drag.last = now; rot = nr; drag.m = Math.max(drag.m, Math.abs(dd)); place(); if (drag.m > 6) hint(); });
   const end = () => { if (!drag) return; const d0 = drag; drag = null;
@@ -5158,7 +5213,7 @@ function initOrbitOld() {
   const glide = (target, ms) => { const from = rot, t0 = performance.now(); cancelAnimationFrame(anim);
     const f = tt => { const k = Math.min(1, (tt - t0) / ms), e = 1 - Math.pow(1 - k, 3); rot = from + (target - from) * e; place(); if (k < 1) anim = requestAnimationFrame(f); }; anim = requestAnimationFrame(f); };
   const snap = () => glide(Math.round(rot / STEP) * STEP, 280);
-  stage.addEventListener('pointerdown', e => { cancelAnimationFrame(anim); drag = { x: e.clientX, y: e.clientY, rot, moved: 0, axis: null, t: e.target.closest('.oit'), last: performance.now(), v: 0, id: e.pointerId }; });
+  stage.addEventListener('pointerdown', e => { if (e.target.closest('.gocrew')) return; cancelAnimationFrame(anim); drag = { x: e.clientX, y: e.clientY, rot, moved: 0, axis: null, t: e.target.closest('.oit'), last: performance.now(), v: 0, id: e.pointerId }; });
   stage.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (!drag.axis && Math.hypot(dx, dy) > 6) { drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (drag.axis === 'x') try { stage.setPointerCapture(drag.id); } catch { /* ignore */ } }
     if (drag.axis !== 'x') return;
@@ -6150,8 +6205,10 @@ const acts = {
   'fours-go': t => foodGo((S.foursShown || [])[+t.dataset.i]),
   fnogo: t => guard(async () => { const fb = S.fbox, k = t.dataset.k, m = new Set(fb.mynogo || []); m.has(k) ? m.delete(k) : m.add(k); fb.mynogo = [...m];
     await rpc('set_nogo', { p_items: fb.mynogo }); fb.nogo = await grpc('group_nogo'); renderSoft(); }),
-  'crew-tap': t => { const id = t.dataset.id; S.crewLit = { ...(S.crewLit || {}), [id]: Date.now() + 25e3 }; t.classList.add('lit');
-    clearTimeout((S.crewTm || {})[id]); S.crewTm = { ...(S.crewTm || {}), [id]: setTimeout(() => { document.querySelectorAll(`.gcm[data-id="${CSS.escape(id)}"]`).forEach(b => b.classList.remove('lit')); }, 25e3) }; },
+  'crew-tap': t => { const id = t.dataset.id; S.crewLit = { ...(S.crewLit || {}), [id]: Date.now() + 25e3 }; t.classList.add('lit'); if (!/^ph/.test(id)) renderSoft();
+    clearTimeout((S.crewTm || {})[id]); S.crewTm = { ...(S.crewTm || {}), [id]: setTimeout(() => { document.querySelectorAll(`.gcm[data-id="${CSS.escape(id)}"]`).forEach(b => b.classList.remove('lit')); if (!/^ph/.test(id)) renderSoft(); }, 25e3) }; },
+  'dm-open': t => { if (S.modal && S.modal.type === 'dm' && S.modal.id === t.dataset.id) return; const id = t.dataset.id, x = ((S.data && S.data.roster) || []).find(r => r.id === id); if (!x) return; S.modal = { type: 'dm', id, n: x.n, a: x.a, loading: true, list: [] }; render(); dmLoad(); },
+  'th-open': t => { S.modal = { type: 'thread', kind: t.dataset.kind, ref: t.dataset.ref }; render(); scrollChat(); loadThread(t.dataset.kind, t.dataset.ref, true); },
   'bd-pick': t => guard(async () => { const b = await grpc('bday_get', { p_uid: t.dataset.id }); S.bday = { ...b, gid: S.gid, at: Date.now() }; S.popCard = 1; renderSoft(); }),
   'bd-gvote': t => guard(() => bdDo(() => grpc('bday_gift_vote', { p_gift: t.dataset.id }))),
   'bd-mode': t => guard(() => bdDo(() => grpc('bday_mode', { p_uid: bdPlan().uid, p_mode: bdPlan().mode === t.dataset.m ? null : t.dataset.m }))),
@@ -6514,6 +6571,10 @@ async function loadMembers() {
 }
 
 const forms = {
+  'dm-send': f => guard(async () => { const m = S.modal, body = val(f, 'body'); if (!body) return; f.reset(); await grpc('dm_send', { p_to: m.id, p_body: body }); await dmLoad(); render(); scrollChat(); }),
+  'th-send': f => guard(async () => { const kind = f.dataset.kind, ref = f.dataset.ref, body = val(f, 'body'); if (!body) return; f.reset(); await grpc('thread_send', { p_kind: kind, p_ref: ref, p_body: body });
+    const list = await grpc('thread_list', { p_kind: kind, p_ref: ref }); S.thr = { ...(S.thr || {}), [thrKey(kind, ref)]: { list, at: Date.now() } }; S.modal ? render() : renderSoft(); scrollChat(); }),
+
   'bd-gift': f => guard(() => bdDo(() => grpc('bday_gift_add', { p_uid: bdPlan().uid, p_title: val(f, 'title'), p_price: val(f, 'price') ? +val(f, 'price') : null }), 'أُضيفت الفكرة')),
   'bd-place': f => guard(() => bdDo(() => grpc('bday_opt_add', { p_uid: bdPlan().uid, p_kind: 'place', p_label: val(f, 'label') }))),
   'bd-time': f => guard(() => bdDo(() => grpc('bday_opt_add', { p_uid: bdPlan().uid, p_kind: 'time', p_at: new Date(val(f, 'at')).toISOString() }))),
@@ -6668,6 +6729,8 @@ document.addEventListener('click', e => {
   if (S.meMenu && t.closest('.memenu')) S.meMenu = false;
   const fn = acts[t.dataset.act]; if (fn) { e.preventDefault(); fn(t, e); }
 });
+// the little «راسله» bubble sits on the group row, where taps are handled by the ground: open it on release
+document.addEventListener('pointerup', e => { const g = e.target.closest && e.target.closest('.gdm'); if (g) acts['dm-open'](g); });
 // actions inside the GO sheet that take you somewhere else close the sheet first
 const GOS_LEAVE = new Set(['bday-plan', 'open-taste', 'char-pick', 'open-outing', 'go', 'qc', 'brk-plan', 'to-mood', 'ov-open', 'mood-use', 'ai-use', 'open-profile', 'to-rating', 'to-polls']);
 document.addEventListener('keydown', e => {
