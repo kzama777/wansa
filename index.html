@@ -1279,6 +1279,9 @@ img.poster,.mv img{filter:none}
   transform:scale(calc(1 - var(--d, 0) * .25)) rotateY(calc(var(--d, 0) * 25deg));opacity:calc(1 - var(--d, 0) * .5);transition:background .2s}
 .reel button.on{background:#121212;color:#fff}
 .lockline{margin:6px 0;font-size:.8rem;font-weight:800;color:#6b6b74}
+.gsrow{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin:8px 0;direction:ltr}.gsit{display:flex;flex-direction:column;align-items:center;gap:2px;width:40px;padding:4px 0;border:2px solid #121212;border-radius:10px;background:#fff}
+.gsit i{font-style:normal;font-size:.62rem;font-weight:900;color:#6b6b74}.gsit .av{width:26px;height:26px}.gsit b{height:26px;line-height:26px;color:#c9c9d0}.gsit.me{box-shadow:0 0 0 2px #F5B700}.fbk.me{background:#FFF4D6}
+.smapup.p{background:#121212;color:#fff}.smapup.p img{filter:invert(1)}
 .fform{display:flex;gap:6px;margin:8px 0 2px}.fform input,.fform select{flex:1;min-width:0;height:36px;border:2px solid #121212;border-radius:12px;padding:0 10px;font:inherit;font-size:.8rem;background:#fff;color:#131316}
 .fform select{flex:0 0 92px;padding:0 6px}.fform button{flex:none;height:36px;padding:0 14px;border-radius:12px;border:0;background:#121212;color:#fff;font:inherit;font-size:.78rem;font-weight:900}
 .fbk{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px;border:2.5px solid #121212;border-radius:16px;background:#fff}.fbk.ok{background:#eef8f1}
@@ -1572,7 +1575,7 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 const APP = 'ونسة';
 const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' } }) : null;
 
-const ERR = { seat_taken: 'هذا المقعد أخذه أحد قبلك', bday_locked: 'عيد ميلادك ثابت ولا يتغيّر', char_locked: 'شخصيتك ثابتة، تقدر تغيّر الشعر والجسم بس',
+const ERR = { ticket_count: 'عدد التذاكر لازم يساوي عدد المقاعد، أو ملف واحد للكل', tickets_in: 'التذاكر انرفعت، ما تقدر تغيّر المقاعد', no_ticket: 'تذكرتك ما وصلت بعد', seat_taken: 'هذا المقعد أخذه أحد قبلك', bday_locked: 'عيد ميلادك ثابت ولا يتغيّر', char_locked: 'شخصيتك ثابتة، تقدر تغيّر الشعر والجسم بس',
   host_taken:'سبقك أحد بالعزيمة 👑', host_only:'العازم وحده يحدد الميزانية', no_mode:'اختر نظام الدفع أولاً', not_gulf:'العزيمة متاحة في النظام الخليجي فقط', not_kr:'تسجيل الطلبات في النظام الكوري فقط', bad_mode:'نظام دفع غير صحيح', bad_count:'العدد بين ١ و٥٠', voting_closed:'انتهى التصويت',
   char_taken:'هذه الشخصية مأخوذة في إحدى مجموعاتك، اختر غيرها',
   not_enough:'لم يكتمل عدد المشاركين بعد',
@@ -4861,6 +4864,56 @@ function hallPicker() {
   return `<div class="hpick">${['ڤوكس', 'مُوڤي'].map(c => `<div class="hpc"><small>${c}</small><div class="fng">${HALLS.filter(h => h.c === c).map(h => `<button type="button" data-act="hall-pick" data-k="${h.k}">${esc(h.n)}</button>`).join('')}</div></div>`).join('')}</div>`;
 }
 
+/* ----- one person buys for the group: the app picks seats side by side, the buyer uploads the tickets, each one gets the ticket of the seat they sit in ----- */
+async function loadSeatPlan() { try { S.splan = await grpc('seat_plan_get'); } catch { S.splan = S.splan || null; } if (S.goPop === 'clap') renderSoft(); }
+// best runs of free seats side by side: middle-back of the hall, near the centre
+function pickBlocks(lay, N) {
+  if (!lay || !lay.rows || !N) return [];
+  const R = lay.rows.length, cols = Math.max(...lay.rows.map(r => Math.max(...r.seats.map(q => q.col)))) + 1, out = [];
+  lay.rows.forEach((r, ri) => {
+    const fr = r.seats.filter(q => q.s !== 'taken' && q.t !== 'wc').sort((a, b) => a.col - b.col), runs = [];
+    let cur = [];
+    fr.forEach(q => { if (cur.length && q.col !== cur[cur.length - 1].col + 1) { runs.push(cur); cur = []; } cur.push(q); }); if (cur.length) runs.push(cur);
+    runs.filter(x => x.length >= N).forEach(run => { for (let k = 0; k + N <= run.length; k++) { const w = run.slice(k, k + N), mid = (w[0].col + w[N - 1].col) / 2;
+      out.push({ seats: w.map(q => ({ row: r.row, seat: q.n })), score: Math.abs(ri - (R - 1) * 0.62) + Math.abs(mid - (cols - 1) / 2) * 0.18, label: r.row + w[0].n + '–' + r.row + w[N - 1].n }); } });
+  });
+  // no row with enough seats together: half in one row and half right behind it
+  if (!out.length && N > 1) {
+    const h1 = Math.ceil(N / 2), h2 = N - h1, win = (r, h, ri) => { const fr = r.seats.filter(q => q.s !== 'taken' && q.t !== 'wc').sort((a, b) => a.col - b.col); let best = null;
+      for (let k = 0; k + h <= fr.length; k++) { const w = fr.slice(k, k + h); if (w[h - 1].col - w[0].col !== h - 1) continue; const sc = Math.abs((w[0].col + w[h - 1].col) / 2 - (cols - 1) / 2) * 0.18 + Math.abs(ri - (R - 1) * 0.62);
+        if (!best || sc < best.sc) best = { w, sc }; } return best; };
+    for (let ri = 0; ri + 1 < R; ri++) { const a1 = win(lay.rows[ri], h1, ri), b1 = win(lay.rows[ri + 1], h2, ri + 1); if (!a1 || !b1) continue;
+      out.push({ seats: [...a1.w.map(q => ({ row: lay.rows[ri].row, seat: q.n })), ...b1.w.map(q => ({ row: lay.rows[ri + 1].row, seat: q.n }))], score: a1.sc + b1.sc + 1, two: true }); }
+  }
+  out.sort((a, b) => a.score - b.score);
+  const seen = new Set(); return out.filter(b => { const k = b.seats[0].row; if (seen.has(k + Math.round(b.score))) return false; seen.add(k + Math.round(b.score)); return true; }).slice(0, 6);
+}
+function groupSeatCard() {
+  const P = S.splan, lay = S.smap && S.smap.layout;
+  if (!P) return '<p class="ppm">جارٍ التحميل…</p>';
+  const going = P.going || [], N = going.length, me = S.data && S.data.member && S.data.member.id, block = P.block || [];
+  const mine = block.find(x => x.mine), side = mine ? [block[block.indexOf(mine) - 1], block[block.indexOf(mine) + 1]].filter(x => x && x.n && x.row === mine.row).map(x => x.n) : [];
+  const favs = new Set(P.favs || []);
+  const wish = P.me_going && going.length > 1 ? `<div class="ppm" style="margin-top:8px">أبي أجلس جنب (اختر ١ أو ٢):</div><div class="fng">${going.filter(x => x.id !== me).map(x => `<button type="button" class="${favs.has(x.id) ? 'on' : ''}" data-act="gs-fav" data-id="${x.id}" aria-pressed="${favs.has(x.id)}">${esc(x.n)}</button>`).join('')}</div>` : '';
+  const seatsLine = block.length ? `<div class="gsrow">${block.map(x => `<span class="gsit${x.mine ? ' me' : ''}"><i>${esc(x.row)}${n(x.seat)}</i>${x.n ? av(x.a, x.n) : '<b>—</b>'}</span>`).join('')}</div>` : '';
+  let top = '';
+  if (P.buyer_me) {
+    if (!block.length) {
+      if (!lay) top = `<div class="ppm">أنت اللي بيشتري التذاكر للشلة (${n(N)}). اختار نوع الصالة أو صوّر خريطة المقاعد من بطاقة «خريطة السينما»، وأنا أختار لكم ${n(N)} مقاعد جنب بعض.</div>`;
+      else { const bs = pickBlocks(lay, N), b = bs[(S.gsAlt || 0) % Math.max(1, bs.length)];
+        top = b ? `<div class="fbk"><div><b>اشترِ هذه المقاعد (${n(N)})</b><small>${b.two ? [...new Set(b.seats.map(x => x.row))].map(rw => { const xs = b.seats.filter(x => x.row === rw); return `الصف ${esc(rw)} من ${n(xs[0].seat)} إلى ${n(xs[xs.length - 1].seat)}`; }).join('، و') + '، صفين ورا بعض' : `الصف ${esc(b.seats[0].row)}، من ${n(b.seats[0].seat)} إلى ${n(b.seats[N - 1].seat)}، جنب بعض في وسط القاعة`}</small></div></div>
+          <div class="ppb"><button type="button" class="p" data-act="gs-block">اعتمدها</button>${bs.length > 1 ? '<button type="button" data-act="gs-alt">اقتراح ثاني</button>' : ''}</div>`
+          : `<div class="ppm">ما لقيت ${n(N)} مقاعد فاضية جنب بعض في صف واحد. جرّب صورة أحدث للخريطة.</div>`; }
+    } else {
+      const done = block.filter(x => x.ticket).length;
+      top = `<div class="fbk${done ? ' ok' : ''}">${done ? '<span class="fok">✓</span>' : ''}<div><b>${done ? 'التذاكر وصلت للشلة' : 'اشترِ المقاعد هذي، وبعدين ارفع التذاكر'}</b><small>${done ? (P.shared ? 'تذكرة وحدة للكل' : 'كل واحد وصلته تذكرة مقعده') : `${n(block.length)} تذاكر، صورة أو PDF لكل مقعد بالترتيب من اليسار، أو ملف واحد فيه الكل`}</small></div></div>
+        ${done ? '' : `<div class="ppb"><label class="smapup p"><input type="file" name="gstix" accept="image/*,application/pdf" multiple hidden>${ico('ticket')}<span>ارفع التذاكر</span></label></div>`}`;
+    }
+  } else if (!block.length) top = `<div class="ppm">${P.buyer ? esc(P.buyer) + ' بيشتري التذاكر للشلة.' : 'ما تحدد مين بيشتري التذاكر بعد.'} أول ما يحجز، تطلع مقاعدكم هنا، وكل واحد يجلس جنب اللي يبيه.</div>`;
+  const myLine = mine ? `<div class="fbk me"><div><b>مقعدك ${esc(mine.row)}${n(mine.seat)}</b><small>${side.length ? 'جنب ' + side.map(esc).join(' و') : 'أول الصف'}</small></div>${mine.ticket ? '<button type="button" class="fpa" data-act="gs-ticket">تذكرتي</button>' : ''}</div>` : '';
+  return top + seatsLine + myLine + wish;
+}
+
 function hallGrid(lay) {
   const L = S.rseats || [], at = (r, k) => L.find(x => x.row === r && x.seat === k);
   const cols = Math.max(...lay.rows.map(x => Math.max(...x.seats.map(q => q.col)))) + 1;
@@ -4937,7 +4990,8 @@ function cinemaPop(d) {
     { k: 'clash', t: 'نفس الفيلم', h: filmClashCard(d) },
     home ? { k: 'home', t: 'أي بيت؟', h: homeStep(d) } : null,
     { k: 'films', t: voting ? 'التصويت' : 'السهرة', h: main },
-    !voting && venueOf(d) !== 'home' ? { k: 'seats', t: 'المقاعد', h: seatStrip() } : null,
+    !voting && venueOf(d) !== 'home' && d.round.ticket_mode === 'single' ? { k: 'gseat', t: 'مقاعد الشلة والتذاكر', h: groupSeatCard() } : null,
+    !voting && venueOf(d) !== 'home' && d.round.ticket_mode !== 'single' ? { k: 'seats', t: 'المقاعد', h: seatStrip() } : null,
     !voting && venueOf(d) !== 'home' ? { k: 'smap', t: 'خريطة السينما', h: seatMapCard() } : null,
     voting ? { k: 'picks', t: 'ترشيحات المجموعات', h: picksRow() } : null,
     voting ? { k: 'cine', t: 'في السينما الآن', h: discoverSections('cine') } : null,
@@ -6109,6 +6163,13 @@ const acts = {
   'bd-claim': t => guard(() => bdDo(() => grpc('bday_item_claim', { p_item: t.dataset.id }))),
   'hall-open': () => { S.hallPick = !S.hallPick; renderSoft(); },
   'hall-pick': t => guard(async () => { const h = HALLS.find(x => x.k === t.dataset.k); if (!h) return; await grpc('seatmap_layout', { p_layout: hallLayout(h) }); S.hallPick = false; await loadSeatMap(); toast('صالة ' + h.n + ' جاهزة، اضغط مقعدك'); }),
+  'gs-alt': () => { S.gsAlt = (S.gsAlt || 0) + 1; renderSoft(); },
+  'gs-block': () => guard(async () => { const P = S.splan, bs = pickBlocks(S.smap && S.smap.layout, (P.going || []).length), b = bs[(S.gsAlt || 0) % bs.length]; if (!b) return;
+    await grpc('seat_block_set', { p_seats: b.seats }); await loadSeatPlan(); toast('حُجزت لكم، اشترها من موقع السينما'); }),
+  'gs-fav': t => guard(async () => { const f = new Set(S.splan.favs || []), id = t.dataset.id; f.has(id) ? f.delete(id) : (f.size >= 2 ? f.delete([...f][0]) : 0, f.add(id));
+    await grpc('seat_favs', { p_favs: [...f] }); await loadSeatPlan(); toast('رتّبت المقاعد'); }),
+  'gs-ticket': () => guard(async () => { const jwt = await token(), r = await fetch(`${SB_URL}/functions/v1/seat_ticket`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json' }, body: JSON.stringify({ group: S.gid }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok || !j.url) throw fail(j.error || 'network'); window.open(j.url, '_blank'); }),
   'fpick-start': t => { const p = (S.fpicksShown || [])[+t.dataset.i]; if (!p) return; S.goPop = null;
     S.newKind = 'restaurant'; S.newTitle = null; S.orepeat = { kind: 'restaurant', title: 'عشاء في ' + p.name, places: [{ name: p.name, ptype: p.ptype, map_url: p.map_url || '' }], slots: [], items: [], currency: myCur() };
     S.view = 'outing-new'; render(); window.scrollTo(0, 0); },
@@ -6152,7 +6213,7 @@ const acts = {
     if (S.orbKey === 'cake' && S.data && !S.allMode && !S.newPage) { loadBday(true); S.goPop = 'cake'; S.popIn = true; renderSoft(); S.popIn = false; return; }
     if (S.orbKey === 'plate' && S.data && !S.allMode && !S.newPage) { loadFoodBox(); S.goPop = 'plate'; S.popIn = true; renderSoft(); S.popIn = false; return; }
     if ((S.orbKey === 'tent' || S.orbKey === 'brain') && S.data && !S.allMode && !S.newPage) { S.goPop = S.orbKey; S.popIn = true; renderSoft(); S.popIn = false; return; }
-    if (S.orbKey === 'clap' && S.data && !S.allMode && !S.newPage) { loadRecs(); if (S.data.round && S.data.round.phase !== 'cancelled') { loadHomeBox(); loadSeats(); loadSeatMap(); } S.popStep = null; S.hostForm = false; S.goPop = 'clap'; S.popIn = true; renderSoft(); S.popIn = false; return; } S.goSheet = S.orbKey; S.goSheetShown = false; render(); requestAnimationFrame(() => requestAnimationFrame(() => { S.goSheetShown = true; const g = $('#gos'); if (g) g.classList.add('open'); })); },
+    if (S.orbKey === 'clap' && S.data && !S.allMode && !S.newPage) { loadRecs(); if (S.data.round && S.data.round.phase !== 'cancelled') { loadHomeBox(); loadSeats(); loadSeatMap(); loadSeatPlan(); } S.popStep = null; S.hostForm = false; S.goPop = 'clap'; S.popIn = true; renderSoft(); S.popIn = false; return; } S.goSheet = S.orbKey; S.goSheetShown = false; render(); requestAnimationFrame(() => requestAnimationFrame(() => { S.goSheetShown = true; const g = $('#gos'); if (g) g.classList.add('open'); })); },
   'gos-close': () => { const g = $('#gos'); if (g) g.classList.remove('open'); S.goSheetShown = false; setTimeout(() => { if (!S.goSheetShown) { S.goSheet = null; const b = $('.gosbody'); if (b) b.innerHTML = ''; } }, 320); },
   'gos-groups': () => { S.goSheet = null; S.goSheetShown = false; S.modal = { type: 'gpick' }; render(); },
   'all-mode': () => { S.modal = null; S.newPage = false; S.allMode = true; S.view = 'home'; loadOverview(); render(); window.scrollTo(0, 0); },
@@ -6637,6 +6698,14 @@ document.addEventListener('change', e => {
     readShowtimes(file).then(items => { S.stItems = items; render(); }).catch(e => { S.stItems = null; render(); toast(errText(e.code), true); });
     return;
   }
+  if (i.matches('input[name=gstix]')) { const files = [...i.files]; if (!files.length) return;
+    guard(async () => { const P = S.splan, nb = (P.block || []).length; if (files.length !== 1 && files.length !== nb) throw fail('ticket_count');
+      toast('جارٍ رفع التذاكر…'); const paths = [];
+      for (const file of files) { const pdf = /pdf/i.test(file.type) || /\.pdf$/i.test(file.name); if (!pdf && !/^image\//.test(file.type)) throw fail('bad_file');
+        let blob = file, type = file.type, ext = 'pdf'; if (!pdf) { blob = await shrink(file, 1600, 0.9); type = 'image/jpeg'; ext = 'jpg'; }
+        if (blob.size > 4 * 1048576) throw fail('bad_file');
+        const path = `${S.data.round.id}/${S.data.member.id}/${uuid()}.${ext}`; await storage('POST', `tickets/${path}`, blob, type); paths.push(path); }
+      await grpc('seat_tickets_attach', { p_paths: paths }); await loadSeatPlan(); toast('وصلت التذاكر، كل واحد عنده تذكرة مقعده 🎟️'); }); return; }
   if (i.matches('input[name=smapf]')) { const file = i.files[0]; if (!file) return;
     guard(async () => { toast('جارٍ رفع الخريطة وقراءتها…'); const got = await uploadSeatMap(file); await Promise.all([loadSeatMap(), loadSeats()]);
       toast(got ? `قرأت ${n(got.seats)} مقعداً${got.mine ? `، ومقاعدك المحددة ${n(got.mine)}` : ''}. اختاروا أماكنكم` : 'ما قدرت أقرأ المقاعد من الصورة، اضغطوا أماكنكم عليها مباشرة'); }); return; }
