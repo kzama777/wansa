@@ -1248,6 +1248,7 @@ img.poster,.mv img{filter:none}
 .bdtaste{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.bdtaste>div{padding:8px 10px;border:2px solid #121212;border-radius:14px;background:#fff;display:flex;flex-direction:column}.bdtaste small{font-size:.66rem;font-weight:800;color:#8b8b94}.bdtaste b{font-size:.8rem;font-weight:900}
 .fform.col{flex-direction:column}.fform textarea{border:2px solid #121212;border-radius:12px;padding:8px 10px;font:inherit;font-size:.82rem;resize:none;background:#fff;color:#131316}
 .fpl.static{cursor:default}
+.jobs .fpl.job{gap:8px}.jchk{flex:none;width:26px;height:26px;border-radius:8px;border:2.5px solid #121212;background:#fff;color:#fff;font-weight:900;display:grid;place-items:center;padding:0;font-size:.85rem}.jchk.on{background:#121212}.jchk:disabled:not(.on){opacity:.35}.jdone .fpx b{text-decoration:line-through;opacity:.55}.fpa.jtake{background:#121212;color:#fff}.fpa.jdel{width:30px;padding:0}
 .gspin{width:12px;height:12px;border:2px solid #121212;border-top-color:transparent;border-radius:50%;animation:gsp .8s linear infinite}@keyframes gsp{to{transform:rotate(1turn)}}.gread{opacity:.75}
 .gimg{width:24px;height:24px;flex:none;border-radius:6px;border:1.5px solid #121212;background:#fff;overflow:hidden;display:grid;place-items:center}.gimg img{width:100%;height:100%;object-fit:contain}.fpl .fpa.glnk{text-decoration:none;padding:0;width:30px;margin-inline-end:-4px}.ppb a.btn{flex:1;height:42px;border-radius:18px;border:2.5px solid #121212;background:#fff;color:#121212;font:inherit;font-weight:900;font-size:.8rem;display:grid;place-items:center;text-decoration:none;margin:0}.gurg{width:30px;height:30px;flex:none;display:grid;place-items:center}
 .fbk .fpa{flex:none;height:30px;padding:0 12px;border-radius:15px;border:2px solid #121212;background:#fff;color:#121212;font:inherit;font-size:.7rem;font-weight:900}.fpl .av{width:28px;height:28px;flex:none}
@@ -2170,11 +2171,25 @@ function foodPicker(d) {
       <div class="stub"><b>${n(f.votes)}</b><small>صوت</small></div></div>`).join('')}`;
 }
 function tasksView(d) {
-  if (!d.tasks || !d.tasks.length) return '';
-  const org = can('organize');
-  return `<h2>مهام السهرة</h2><div class="panel">${d.tasks.map(t => `<div class="task${t.done ? ' done' : ''}">
-      <button type="button" class="check" role="checkbox" aria-checked="${t.done}" aria-label="${esc(t.title)}" data-act="toggle-task" data-id="${t.id}" ${t.mine || org ? '' : 'disabled'}>${t.done ? '✓' : ''}</button>
-      <div class="tt"><b>${esc(t.title)}</b><small>${t.assignee ? (t.mine ? 'مهمتك' : 'على ' + esc(t.assignee.n)) : 'بلا مكلَّف'}</small></div></div>`).join('')}</div>`;
+  if (!d.round || !d.round.id) return '';
+  return `<h2>مين يجيب إيش</h2><div class="panel">${jobsList('round', d.round.id, d.jobs)}</div>`;
+}
+
+/* ----- one "who brings / does what" list: the same for a movie night, an outing and a birthday ----- */
+function jobsList(scope, ref, list, ph) {
+  const L = list || [];
+  const rows = L.map(x => `<div class="fpl static job${x.done ? ' jdone' : ''}">
+      <button type="button" class="jchk${x.done ? ' on' : ''}" ${x.mine ? `data-act="job-act" data-a="done" data-id="${x.id}"` : 'disabled'} aria-label="${x.done ? 'رجّعها' : 'خلصت'}">${x.done ? '✓' : ''}</button>
+      <span class="fpx"><b>${esc(x.title)}</b><small>${x.who ? (x.mine ? (x.done ? 'خلّصته' : 'عليك') : (x.done ? 'خلّصه ' : 'على ') + esc(x.who.n)) : 'ما أحد أخذه'}</small></span>
+      ${!x.who || (x.mine && !x.done) ? `<button type="button" class="fpa${x.mine ? '' : ' jtake'}" data-act="job-act" data-a="take" data-id="${x.id}">${x.mine ? 'تراجع' : 'عليّ'}</button>` : ''}
+      ${x.own && (!x.who || x.mine) ? `<button type="button" class="fpa jdel" data-act="job-act" data-a="del" data-id="${x.id}" aria-label="احذف">✕</button>` : ''}</div>`).join('');
+  return `<div class="jobs" data-scope="${scope}">${L.length ? `<div class="fpls">${rows}</div>` : '<div class="ppm">ما فيه شي بعد. أضف اللي تحتاجونه، وكل واحد يأخذ اللي عليه.</div>'}
+    <form class="fform" data-form="job-add" data-scope="${scope}" data-ref="${ref}"><input name="title" maxlength="60" placeholder="${esc(ph || 'مثال: الفشار، حجز المكان')}" required><button type="submit">أضف</button></form></div>`;
+}
+async function jobsRefresh(scope) {
+  if (scope === 'bday') return loadBday(true);
+  if (scope === 'outing') { if (S.view === 'outing' && S.oid) { await loadOuting(); render(); } if (S.ojob) { const x = await grpc('get_outing', { p_outing: S.ojob.id }); S.ojob = { id: S.ojob.id, jobs: x.jobs || [] }; renderSoft(); } return; }
+  return reload();
 }
 
 /* ----- venue vote ----- */
@@ -2295,17 +2310,6 @@ function ticketsSection(d) {
 }
 
 /* ----- bring list (home) ----- */
-function bringSection(d) {
-  if (venueOf(d) !== 'home' || d.round.phase !== 'done' || !d.host) return '';
-  const list = d.bring || [], editor = d.is_host || can('organize'), conf = d.seats && d.seats.my === 'confirmed';
-  return `<h2>ماذا تجلب معك؟</h2><div class="panel">
-    ${list.length ? list.map(b => `<div class="bring"><div class="bt"><b>${esc(b.title)}</b><small>${b.who ? (b.mine ? 'أنت ستجلبه' : 'يجلبه ' + esc(b.who.n)) : 'لم يختره أحد'}</small></div>
-      ${(!b.who || b.mine) && conf ? `<button type="button" class="btn small${b.mine ? '' : ' primary'}" data-act="claim" data-id="${b.id}">${b.mine ? 'تراجع' : 'سأجلبه'}</button>` : ''}
-      ${editor ? `<button type="button" class="x" data-act="del-bring" data-id="${b.id}" aria-label="حذف">✕</button>` : ''}</div>`).join('')
-      : `<p class="muted">${editor ? 'أضف ما تحتاجه للسهرة، وكل ضيف يختار ما سيجلبه.' : 'لم يضف المضيف شيئاً بعد.'}</p>`}
-    ${editor ? `<form data-form="add-bring" class="row" style="margin-top:12px"><input name="title" maxlength="60" placeholder="مثال: مشروبات، فشار، حلويات" required style="flex:1"><button class="btn small" type="submit">إضافة</button></form>` : ''}
-  </div>`;
-}
 
 function homeHostPanel(d) {
   if (venueOf(d) !== 'home') return '';
@@ -2367,7 +2371,7 @@ function doneView(d) {
     return `${banner(d)}${winnerBlock(d)}<div class="panel" style="margin-top:12px"><p>تعادل بين السينما (${n(d.venue.cinema)}) والبيت (${n(d.venue.home)}). أي واحد منكم يقدر يحسمه.</p></div>${tasksView(d)}`;
   }
   if (v === 'home') {
-    return `${banner(d)}${winnerBlock(d)}${homeHostPanel(d)}${seatBar(d)}${seatsSection(d)}${bringSection(d)}${tasksView(d)}`;
+    return `${banner(d)}${winnerBlock(d)}${homeHostPanel(d)}${seatBar(d)}${seatsSection(d)}${tasksView(d)}`;
   }
   const dr = d.draw || {}, st = d.draw_stats || {}, o = d.my_offer;
   const people = list => `<div class="hostlist">${list.map(x => `<span class="chip">${av(x.a, x.n)}${esc(x.n)}</span>`).join('')}</div>`;
@@ -2868,13 +2872,7 @@ function organizePanel(d) {
       <label for="riMode">التذاكر</label><select id="riMode" name="tmode"><option value="single" ${r.ticket_mode === 'single' ? 'selected' : ''}>شخص واحد يشتري للجميع</option><option value="each" ${r.ticket_mode === 'each' ? 'selected' : ''}>كل شخص يشتري تذكرته</option></select>
       <label for="riBuyer">من يشتري؟ (عند شخص واحد)</label><select id="riBuyer" name="buyer"><option value=""${d.buyer && d.buyer.id ? '' : ' selected'}>${d.buyer ? 'تحدّد (مخفي)' : 'اختر'}</option>${roster.map(x => `<option value="${x.id}" ${d.buyer && d.buyer.id === x.id ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select>
       <button class="btn block" style="margin-top:12px" type="submit">حفظ</button></form>
-    <div class="panel"><h3>مهام السهرة</h3>
-      ${(d.tasks || []).map(t => `<div class="task${t.done ? ' done' : ''}"><div class="tt"><b>${esc(t.title)}</b><small>${t.assignee ? 'على ' + esc(t.assignee.n) : 'بلا مكلَّف'}${t.done ? '، تمت' : ''}</small></div>
-        <button type="button" class="btn small danger" data-act="del-task" data-id="${t.id}">حذف</button></div>`).join('') || '<p class="muted">لا مهام بعد.</p>'}
-      <form data-form="add-task" style="margin-top:10px">
-        <label for="tkTitle">مهمة جديدة</label><input id="tkTitle" name="title" maxlength="80" required placeholder="مثال: حجز التذاكر">
-        <label for="tkWho">على من؟</label><select id="tkWho" name="who"><option value="">بلا مكلَّف</option>${roster.map(x => `<option value="${x.id}">${esc(x.n)}</option>`).join('')}</select>
-        <button class="btn block" style="margin-top:12px" type="submit">إضافة المهمة</button></form></div>`;
+`;
 }
 function activityPanel() {
   const list = S.activity; if (!list) return '';
@@ -3377,8 +3375,7 @@ function todoItems(d, h) {
   const it = [];
   if (d.round && d.round.phase !== 'cancelled') {
     if (d.round.phase === 'voting' && !d.my_vote) it.push({ ic: '🗳️', t: `صوّت على «${d.round.title}»`, s: `يُغلق التصويت ${ago(d.round.vote_deadline)}`, a: 'data-act="go" data-v="cinema"' });
-    (d.bring || []).filter(b => b.mine).forEach(b => it.push({ ic: '🧺', t: `أحضر ${b.title}`, s: `لسهرة «${d.round.title}»`, a: 'data-act="go" data-v="cinema"' }));
-    (d.tasks || []).filter(t => t.mine && !t.done).forEach(t => it.push({ ic: '✅', t: t.title, s: `مهمتك في «${d.round.title}»`, a: 'data-act="go" data-v="cinema"' }));
+    (d.jobs || []).filter(t => t.mine && !t.done).forEach(t => it.push({ ic: '🧺', t: t.title, s: `عليك في «${d.round.title}»`, a: 'data-act="go" data-v="cinema"' }));
   }
   if (d.rating && d.rating.my_film == null) it.push({ ic: '⭐', t: `قيّم سهرة «${d.rating.title}»`, s: 'تقييمك سري ولا يراه أحد', a: 'data-act="to-rating"' });
   (h && h.todo || []).forEach(x => {
@@ -4054,9 +4051,7 @@ function homeStep(d) {
       <span style="flex:1"><label for="hvT">إلى</label><input id="hvT" name="to" type="time" value="${esc((me && me.to) || '23:30')}"></span></div>
       <div class="hvplat">${PLATFORMS.map(p => `<label class="hvp"><input type="checkbox" name="plat" value="${esc(p)}" ${me && (me.platforms || []).includes(p) ? 'checked' : ''}><span>${esc(p)}</span></label>`).join('')}</div>
       <div class="ppb" style="margin-top:10px"><button class="p" type="submit">حفظ</button><button type="button" data-act="host-form">إلغاء</button></div></form>` : '';
-  const bring = (d.bring || []).length || me || can('organize') ? `<div class="hvsec">من يجيب ماذا؟</div>
-      ${(d.bring || []).map(b => `<div class="hvbring"><span>${esc(b.title)}</span><small>${b.who ? (b.mine ? 'أنت' : esc(b.who.n)) : ''}</small>${!b.who || b.mine ? `<button type="button" data-act="claim" data-id="${b.id}">${b.mine ? 'تراجع' : 'أجيبه'}</button>` : ''}</div>`).join('') || '<p class="ppm" style="white-space:normal">لا شيء بعد.</p>'}
-      ${me || can('organize') ? `<form data-form="add-bring" class="hvadd"><input name="title" maxlength="60" placeholder="مثال: فشار، مشروبات" required><button type="submit">إضافة</button></form>` : ''}` : '';
+  const bring = '';
   return `<div class="ppt">أي بيت؟</div><div class="ppm">${hs ? (vols.length ? `${n(vols.length)} ${vols.length === 1 ? 'بيت متاح' : 'بيوت متاحة'} · صوّت لواحد` : 'لم يعرض أحد بيته بعد') : 'جارٍ التحميل…'}</div>
     <div class="hvlist">${vols.map(v => `<div class="hvrow${hs.my_vote === v.id ? ' on' : ''}"><span class="gic">${av(v.a, v.n)}</span><span class="hvtx"><b>${esc(v.mine ? 'بيتي' : v.n)}</b><small>${[v.capacity ? `يتسع ${n(v.capacity)}` : '', tm(v.from, v.to), (v.platforms || []).join('، ')].filter(Boolean).map(esc).join(' · ')}</small></span>
       <button type="button" class="hvvote" data-act="host-vote" data-id="${v.id}" aria-pressed="${hs.my_vote === v.id}">${hs.my_vote === v.id ? '✓ ' : ''}${n(v.votes || 0)}</button></div>`).join('')}</div>
@@ -4430,9 +4425,7 @@ function bdayPop() {
       ${places.length ? (bk.done ? `<div class="fbk ok"><span class="fok">✓</span><div><b>تم الحجز</b>${bk.note ? `<small>${esc(bk.note)}</small>` : ''}</div>${bk.mine ? '<button type="button" class="fpa" data-act="bd-book" data-a="undo">تعديل</button>' : ''}</div>`
         : bk.claimed ? (bk.mine ? `<form class="fform" data-form="bd-booked"><input name="note" maxlength="120" placeholder="تفاصيل الحجز"><button type="submit">تم الحجز</button></form>` : '<div class="ppm">أحد الشلة تكفّل بالحجز.</div>')
         : '<div class="ppb"><button type="button" data-act="bd-book" data-a="claim">أنا أحجز</button></div>') : ''}` });
-    const it = p.items || [];
-    cards.push({ k: 'bring', t: 'مين يجيب إيش', h: `${it.length ? `<div class="fpls">${it.slice(0, 6).map(x => `<div class="fpl static">${ico('party')}<span class="fpx"><b>${esc(x.title)}</b><small>${x.who ? (x.mine ? 'أنت تجيبه' : 'يجيبه ' + esc(x.who)) : 'ما أحد اختاره'}</small></span>${!x.who || x.mine ? `<button type="button" class="fpa${x.mine ? ' on' : ''}" data-act="bd-claim" data-id="${x.id}">${x.mine ? 'تراجع' : 'أنا'}</button>` : ''}</div>`).join('')}</div>` : '<div class="ppm">الكيكة، الشموع، البالونات… أضيفوها وكل واحد يتكفّل بشي.</div>'}
-      <form class="fform" data-form="bd-item"><input name="title" maxlength="60" placeholder="مثال: الكيكة" required><button type="submit">أضف</button></form>` });
+    cards.push({ k: 'bring', t: 'مين يجيب إيش', h: jobsList('bday', p.plan, p.jobs, 'مثال: الكيكة، البالونات') });
     cards.push({ k: 'msgs', t: 'رسائل للعيد', h: `<div class="ppm">اكتب كلمة لـ${esc(p.n)}. ما تنفتح له إلا يوم عيده.</div>
       <form class="fform col" data-form="bd-msg"><textarea name="body" maxlength="500" rows="3" placeholder="كل عام وأنت بخير…">${esc(p.msg || '')}</textarea><button type="submit">${p.msg ? 'تعديل رسالتي' : 'احفظ رسالتي'}</button></form>
       <div class="ppm">${p.msg_n ? `كتب ${n(p.msg_n)} من الشلة` : 'ما أحد كتب بعد'}</div>` });
@@ -4635,7 +4628,11 @@ function itemPop(d) {
   const it = orbitItems(d).find(x => x.key === S.goPop); if (!it) return '';
   const h = it.sheet(), m = h.match(/<span class="opill( act)?">([^<]*)<\/span>/);   // the item's own heading becomes the box header
   const kd = { tent: 'kashta', brain: 'quiz' }[S.goPop], o = kd && (S.outings || []).filter(x => x.kind === kd && !x.archived && x.phase !== 'cancelled').sort((a, b) => new Date(a.when || a.vote_deadline) - new Date(b.when || b.vote_deadline))[0];
-  return popCards(it.n, it.ic, m ? m[2] : '', !!(m && m[1]), [{ k: 'main', t: '', h: h.replace(/<div class="okick">[\s\S]*?<\/div>/, '') }, o ? threadCard('outing', o.id) : null]);
+  let jc = null;
+  if (o) { if (!S.ojob || S.ojob.id !== o.id) { if (!S.ojobBusy) { S.ojobBusy = 1; grpc('get_outing', { p_outing: o.id }).then(x => { S.ojob = { id: o.id, jobs: x.jobs || [] }; }).catch(() => {}).finally(() => { S.ojobBusy = 0; renderSoft(); }); }
+      jc = { k: 'jobs', t: 'مين يجيب إيش', h: '<div class="ppfilms"><span class="ppph"></span><span class="ppph"></span></div>' }; }
+    else jc = { k: 'jobs', t: 'مين يجيب إيش', h: jobsList('outing', o.id, S.ojob.jobs, kd === 'quiz' ? 'مثال: الأسئلة، الجوائز' : 'مثال: الفحم، الخيمة') }; }
+  return popCards(it.n, it.ic, m ? m[2] : '', !!(m && m[1]), [{ k: 'main', t: '', h: h.replace(/<div class="okick">[\s\S]*?<\/div>/, '') }, jc, o ? threadCard('outing', o.id) : null]);
 }
 /* ----- seats: one row strip — I put my booked seat, the group picks the seats beside me ----- */
 async function loadSeats() { try { S.rseats = await grpc('seat_list'); } catch { S.rseats = S.rseats || []; } if (S.goPop === 'clap') renderSoft(); }
@@ -4836,6 +4833,7 @@ function cinemaPop(d) {
     home ? { k: 'home', t: 'أي بيت؟', h: homeStep(d) } : null,
     { k: 'films', t: voting ? 'التصويت' : 'السهرة', h: main },
     !voting && venueOf(d) !== 'home' ? { k: 'seats', t: 'المقاعد والتذاكر', h: seatsCard(d) } : null,
+    { k: 'jobs', t: 'مين يجيب إيش', h: jobsList('round', r.id, d.jobs, venueOf(d) === 'home' ? 'مثال: الفشار، المشروبات' : 'مثال: حجز التذاكر') },
     d.round ? threadCard('round', d.round.id) : null,
     voting ? { k: 'picks', t: 'ترشيحات المجموعات', h: picksRow() } : null,
     voting ? { k: 'cine', t: 'في السينما الآن', h: discoverSections('cine') } : null,
@@ -5192,10 +5190,7 @@ function outingView() {
     // quiz rules & game (to be designed)
     if (quiz) body += `<h2>المسابقة 🧠</h2><div class="panel qzsoon"><div class="bkok"><span>🔔</span><div><b>الأنظمة والأسئلة قريباً</b><small>الجوال بازر، الأسئلة على الشاشة، وحماية من الغش</small></div></div>${o.note ? `<p class="qrules"><b>الشروط:</b> ${esc(o.note)}</p>` : ''}</div>`;
     // bring list
-    if ((!rest && !quiz) || o.items.length) body += `<h2>ماذا تجلب معك؟</h2><div class="panel">${o.items.length ? o.items.map(b => `<div class="bring"><div class="bt"><b>${esc(b.title)}</b><small>${b.who ? (b.mine ? 'أنت ستجلبه' : 'يجلبه ' + esc(b.who.n)) : 'لم يختره أحد'}</small></div>
-        ${(!b.who || b.mine) && going ? `<button type="button" class="btn small${b.mine ? '' : ' primary'}" data-act="oclaim" data-id="${b.id}">${b.mine ? 'تراجع' : 'سأجلبه'}</button>` : ''}
-        ${org || o.mine ? `<button type="button" class="x" data-act="odel-item" data-id="${b.id}" aria-label="حذف">✕</button>` : ''}</div>`).join('') : '<p class="muted">القائمة فارغة.</p>'}
-      ${going || org ? `<form data-form="oadd-item" class="row" style="margin-top:12px"><input name="title" maxlength="60" placeholder="أضف شيئاً نحتاجه" required style="flex:1"><button class="btn small" type="submit">إضافة</button></form>` : '<p class="muted" style="margin-top:8px">صوّت أولاً لتختار ما ستجلبه.</p>'}</div>`;
+    body += `<h2>مين يجيب إيش</h2><div class="panel">${jobsList('outing', o.id, o.jobs, quiz ? 'مثال: الأسئلة، الجوائز' : 'مثال: الفحم، الخيمة')}</div>`;
     // cars
     const myCar = o.cars.find(c => c.mine);
     if (!online) body += `<h2>السيارات والمشاوير 🚗</h2>${o.cars.map(c => {
@@ -5221,12 +5216,7 @@ function outingView() {
       ${going ? `<form data-form="oadd-exp" style="margin-top:12px"><b>دفعت شيئاً؟</b><div class="row" style="margin-top:8px"><input name="title" maxlength="60" placeholder="${rest ? 'مثال: الفاتورة' : 'مثال: فحم وحطب'}" required style="flex:1"><input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="المبلغ" required style="flex:0 0 96px"></div>
         <button class="btn block" style="margin-top:10px" type="submit">تسجيل</button></form><p class="muted" style="font-size:.8rem;margin-top:6px">${rest && o.pay && o.pay.mode === 'gulf' ? 'العزيمة على العازم: يدفع الفاتورة كاملة، ومن دفع شيئاً يسترده منه.' : rest && o.pay && o.pay.mode === 'kr' ? 'كل واحد يدفع طلبه: سجّلوا طلباتكم، وتوزّع الفاتورة (مع الضريبة والخدمة) بنسبة كل طلب.' : 'تُقسم التكاليف بالتساوي على الحاضرين'}، ويحسب التطبيق من يدفع لمن بأقل عدد تحويلات.</p>` : ''}</div>`;
     // tasks
-    if (o.tasks.length || org) body += `<h2>المهام</h2><div class="panel">${o.tasks.map(t => `<div class="task${t.done ? ' done' : ''}">
-        <button type="button" class="check" role="checkbox" aria-checked="${t.done}" data-act="otoggle-task" data-id="${t.id}" ${t.mine || org ? '' : 'disabled'}>${t.done ? '✓' : ''}</button>
-        <div class="tt"><b>${esc(t.title)}</b><small>${t.assignee ? (t.mine ? 'مهمتك' : 'على ' + esc(t.assignee.n)) : 'بلا مكلَّف'}</small></div>
-        ${org ? `<button type="button" class="x" data-act="odel-task" data-id="${t.id}" aria-label="حذف">✕</button>` : ''}</div>`).join('') || '<p class="muted">لا مهام بعد.</p>'}
-      ${org ? `<form data-form="oadd-task" style="margin-top:10px"><div class="row"><input name="title" maxlength="80" placeholder="مثال: حجز المكان" required style="flex:1"><select name="who" style="flex:0 0 120px"><option value="">بلا مكلَّف</option>${(d.roster || []).map(x => `<option value="${x.id}">${esc(x.n)}</option>`).join('')}</select></div>
-        <button class="btn block" style="margin-top:10px" type="submit">إضافة مهمة</button></form>` : ''}</div>`;
+
   }
   // controls
   if (ctl) {
@@ -5890,7 +5880,6 @@ const acts = {
   'bd-paid': () => guard(() => bdDo(() => grpc('bday_paid', { p_uid: bdPlan().uid }))),
   'bd-ovote': t => guard(() => bdDo(() => grpc('bday_opt_vote', { p_opt: t.dataset.id }))),
   'bd-book': t => guard(() => bdDo(() => grpc('bday_book', { p_uid: bdPlan().uid, p_action: t.dataset.a }), t.dataset.a === 'claim' ? 'شكراً! أكّد بعد ما تحجز' : '')),
-  'bd-claim': t => guard(() => bdDo(() => grpc('bday_item_claim', { p_item: t.dataset.id }))),
   'hall-open': () => { S.hallPick = !S.hallPick; renderSoft(); },
   'hall-pick': t => guard(async () => { const h = HALLS.find(x => x.k === t.dataset.k); if (!h) return; await grpc('seatmap_layout', { p_layout: hallLayout(h) }); S.hallPick = false; await loadSeatMap(); toast('صالة ' + h.n + ' جاهزة، اضغط مقعدك'); }),
   'gs-alt': () => { S.gsAlt = (S.gsAlt || 0) + 1; renderSoft(); },
@@ -5963,14 +5952,11 @@ const acts = {
   'opick-slot': t => { S.odraft.slot = t.dataset.id; render(); },
   ovote: () => guard(async () => { await grpc('outing_vote', { p_outing: S.oid, p_place: S.odraft.place, p_slot: S.odraft.slot }); await loadOuting(); render(); loadWeather(); toast('سجّلنا حضورك ✓'); }),
   owithdraw: () => { if (!S.confirmOwd) { S.confirmOwd = true; render(); return; } guard(async () => { await grpc('outing_withdraw', { p_outing: S.oid }); S.confirmOwd = false; S.odraft = {}; await loadOuting(); render(); toast('سجّلنا أنك لن تحضر'); }); },
-  oclaim: t => guard(async () => { await grpc('outing_item', { p_outing: S.oid, p_action: 'claim', p_id: t.dataset.id }); await loadOuting(); render(); }),
-  'odel-item': t => guard(async () => { await grpc('outing_item', { p_outing: S.oid, p_action: 'delete', p_id: t.dataset.id }); await loadOuting(); render(); }),
+  'job-act': t => guard(async () => { const sc = (t.closest('[data-scope]') || {}).dataset?.scope; await grpc('job_act', { p_id: t.dataset.id, p_action: t.dataset.a }); await jobsRefresh(sc); }),
   'ocar-join': t => guard(async () => { await grpc('outing_car', { p_outing: S.oid, p_action: 'join', p_car: t.dataset.id }); await loadOuting(); render(); toast('ركبت معه 🚗'); }),
   'ocar-leave': () => guard(async () => { await grpc('outing_car', { p_outing: S.oid, p_action: 'leave' }); await loadOuting(); render(); }),
   'ocar-withdraw': () => guard(async () => { await grpc('outing_car', { p_outing: S.oid, p_action: 'withdraw' }); await loadOuting(); render(); }),
   'odel-exp': t => guard(async () => { await grpc('outing_expense', { p_outing: S.oid, p_action: 'delete', p_id: t.dataset.id }); await loadOuting(); render(); }),
-  'otoggle-task': t => guard(async () => { await grpc('outing_task', { p_outing: S.oid, p_action: 'toggle', p_id: t.dataset.id }); await loadOuting(); render(); }),
-  'odel-task': t => guard(async () => { await grpc('outing_task', { p_outing: S.oid, p_action: 'delete', p_id: t.dataset.id }); await loadOuting(); render(); }),
   octl: t => guard(async () => {
     const a = t.dataset.a, o = S.outing;
     if (a === 'extend') await grpc('outing_control', { p_outing: o.id, p_action: 'deadline', p_deadline: new Date(new Date(o.vote_deadline).getTime() + 864e5).toISOString() });
@@ -6105,8 +6091,6 @@ const acts = {
     const layout = [...m.on].map(k => ({ k, x: +k.slice(1) - 1, y: k.charCodeAt(0) - 65 })).sort((a, b) => a.y - b.y || a.x - b.x);
     await grpc('set_layout', { p_layout: layout }); S.modal = null; await reload('حُفظت خريطة المقاعد');
   }),
-  claim: t => guard(async () => { await grpc('claim_bring_item', { p_id: t.dataset.id }); await reload(); }),
-  'del-bring': t => guard(async () => { await grpc('delete_bring_item', { p_id: t.dataset.id }); await reload(); }),
   'view-ticket': t => guard(async () => {
     const path = t.dataset.path, pdf = /\.pdf$/i.test(path);
     S.modal = { type: 'ticket', pdf }; render();
@@ -6118,8 +6102,6 @@ const acts = {
     try { await storage('DELETE', `tickets/${path}`); } catch {}
     await reload('حُذفت التذكرة');
   }),
-  'toggle-task': t => guard(async () => { await grpc('toggle_task', { p_id: t.dataset.id }); await reload(); }),
-  'del-task': t => guard(async () => { await grpc('delete_task', { p_id: t.dataset.id }); await reload('حُذفت المهمة'); }),
   'like-sugg': t => guard(async () => { await grpc('like_suggestion', { p_id: t.dataset.id }); await reload(); }),
   'del-sugg': t => {
     if (S.confirmSg !== t.dataset.id) { S.confirmSg = t.dataset.id; render(); return; }
@@ -6265,7 +6247,6 @@ const forms = {
   'bd-place': f => guard(() => bdDo(() => grpc('bday_opt_add', { p_uid: bdPlan().uid, p_kind: 'place', p_label: val(f, 'label') }))),
   'bd-time': f => guard(() => bdDo(() => grpc('bday_opt_add', { p_uid: bdPlan().uid, p_kind: 'time', p_at: new Date(val(f, 'at')).toISOString() }))),
   'bd-booked': f => guard(() => bdDo(() => grpc('bday_book', { p_uid: bdPlan().uid, p_action: 'done', p_note: val(f, 'note') }), 'تم تأكيد الحجز')),
-  'bd-item': f => guard(() => bdDo(() => grpc('bday_item_add', { p_uid: bdPlan().uid, p_title: val(f, 'title') }))),
   'bd-msg': f => guard(() => bdDo(() => grpc('bday_msg', { p_uid: bdPlan().uid, p_body: val(f, 'body') }), 'حُفظت رسالتك 🤫')),
 
   'fbook-done': f => guard(async () => { const fb = S.fbox; await grpc('outing_booking', { p_outing: fb.o.id, p_action: 'done', p_note: val(f, 'note') }); fb.o = await grpc('get_outing', { p_outing: fb.o.id }); renderSoft(); toast('تم تأكيد الحجز'); }),
@@ -6320,10 +6301,9 @@ const forms = {
     if (freq) await grpc('set_repeat', { p_kind: 'outing', p_src: id, p_freq: freq });
     S.orepeat = null; await loadRepeats(true); await loadOutings(); await openOuting(id); toast(freq ? 'فُتح التصويت · تتكرر ' + FREQ_TXT[freq] + ' 🔁' : 'فُتح التصويت 🎉');
   }),
-  'oadd-item': f => guard(async () => { await grpc('outing_item', { p_outing: S.oid, p_action: 'add', p_title: val(f, 'title') }); await loadOuting(); render(); const i = document.querySelector('form[data-form=oadd-item] input'); if (i) i.focus(); }),
+  'job-add': f => guard(async () => { await grpc('job_add', { p_scope: f.dataset.scope, p_ref: f.dataset.ref, p_title: val(f, 'title') }); f.reset(); await jobsRefresh(f.dataset.scope); const i = document.querySelector(`form[data-form=job-add][data-ref="${f.dataset.ref}"] input`); if (i) i.focus(); }),
   'ocar-offer': f => guard(async () => { await grpc('outing_car', { p_outing: S.oid, p_action: 'offer', p_seats: +val(f, 'seats'), p_depart: val(f, 'depart') }); await loadOuting(); render(); toast('عرضت سيارتك 🚗'); }),
   'oadd-exp': f => guard(async () => { await grpc('outing_expense', { p_outing: S.oid, p_action: 'add', p_title: val(f, 'title'), p_amount: +val(f, 'amount') }); await loadOuting(); render(); toast('سُجّل المبلغ'); }),
-  'oadd-task': f => guard(async () => { await grpc('outing_task', { p_outing: S.oid, p_action: 'add', p_title: val(f, 'title'), p_assignee: val(f, 'who') || null }); await loadOuting(); render(); }),
   'opay-setup': f => guard(async () => { await grpc('outing_pay', { p_outing: S.oid, p_action: 'setup', p_mode: (f.querySelector('[name=paym]:checked') || {}).value, p_headcount: +f.elements.hc.value || null }); await loadOuting(); render(); toast('اعتُمد نظام الدفع'); }),
   'offer-host': f => guard(async () => {
     const plat = [...f.querySelectorAll('input[name=plat]:checked')].map(x => x.value);
@@ -6396,8 +6376,6 @@ const forms = {
       p_ticket_mode: val(f, 'tmode'), p_buyer: val(f, 'buyer') || null });
     await reload('حُفظ');
   }),
-  'add-task': f => guard(async () => { await grpc('add_task', { p_title: val(f, 'title'), p_assignee: val(f, 'who') || null }); await reload('أُضيفت المهمة'); }),
-  'add-bring': f => guard(async () => { await grpc('add_bring_item', { p_title: val(f, 'title') }); await reload(); const i = document.querySelector('form[data-form=add-bring] input'); if (i) i.focus(); }),
   'cancel-night': f => guard(async () => { await grpc('cancel_night', { p_cancel: true, p_reason: val(f, 'reason') }); S.modal = null; await reload('أُلغيت السهرة ونُشر إعلان'); }),
   'rename-group': f => guard(async () => { await grpc('rename_group', { p_name: val(f, 'name') }); await load(); render(); toast('حُفظ الاسم'); })
 };
