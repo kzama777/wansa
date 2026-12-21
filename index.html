@@ -7,7 +7,8 @@
 <meta name="theme-color" content="#fbfbfc">
 <meta name="description" content="ونسة: نظّموا سهرات الأفلام والكشتات والطلعات مع العائلة والأصدقاء — تصويت، قرعة، سيارات وتقسيم تكاليف">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1260,6 +1261,7 @@ img.poster,.mv img{filter:none}
 .bdtaste{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.bdtaste>div{padding:8px 10px;border:2px solid #121212;border-radius:14px;background:#fff;display:flex;flex-direction:column}.bdtaste small{font-size:.66rem;font-weight:800;color:#8b8b94}.bdtaste b{font-size:.8rem;font-weight:900}
 .fform.col{flex-direction:column}.fform textarea{border:2px solid #121212;border-radius:12px;padding:8px 10px;font:inherit;font-size:.82rem;resize:none;background:#fff;color:#131316}
 .fpl.static{cursor:default}
+.authlogo{display:flex;justify-content:center;margin:8px 0 6px}.authlogo img{display:block;width:240px;height:50px;object-fit:contain}
 .ppk span,.ppst,.pct,.gopop .ppb button.p,.btn.primary,.fbill b,.opv b,.stub b,.logo,.top h1,.hclock b,.nums{font-family:var(--display)!important;font-weight:800!important;letter-spacing:0}
 .ppav,.faces{cursor:pointer}.whotip{position:fixed;z-index:10000;max-width:min(300px,86vw);background:#121212;color:#fff;font-weight:800;font-size:.8rem;line-height:1.5;padding:7px 12px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;animation:wtin .15s ease-out}@keyframes wtin{from{opacity:0;transform:translateY(4px)}}
 .gopop .dock{position:static!important;inset:auto!important;padding:10px 0 0!important;background:none!important;box-shadow:none!important;margin:0!important;transform:none!important}.gopop h3{font-size:.9rem;margin:10px 0 6px}
@@ -2977,7 +2979,7 @@ const A_ICON = '<svg width="18" height="20" viewBox="0 0 17 20" aria-hidden="tru
 function authView() {
   const dev = location.hash === '#dev';
   const pending = ls.get('mn_join');
-  return `<main class="auth"><h1>${APP} ✨</h1>
+  return `<main class="auth"><h1 class="authlogo"><img src="wansa-logo.png" width="240" height="50" alt="${APP}"></h1>
     <p class="lead">${pending ? 'وصلتك دعوة للانضمام إلى مجموعة. سجّل الدخول أولاً.' : 'ونستكم مع العائلة والأصدقاء في مكان واحد: سهرة فيلم، كشتة للبر أو البحر، وجلسات المقاهي والبيوت. صوّتوا ونظّموا وتقاسموا.'}</p>
     <button class="oauth google" data-act="oauth" data-p="google">${G_ICON}<span>المتابعة بحساب Google</span></button>
     <button class="oauth apple" data-act="oauth" data-p="apple">${A_ICON}<span>المتابعة بحساب Apple</span></button>
