@@ -1261,7 +1261,7 @@ img.poster,.mv img{filter:none}
 .bdtaste{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.bdtaste>div{padding:8px 10px;border:2px solid #121212;border-radius:14px;background:#fff;display:flex;flex-direction:column}.bdtaste small{font-size:.66rem;font-weight:800;color:#8b8b94}.bdtaste b{font-size:.8rem;font-weight:900}
 .fform.col{flex-direction:column}.fform textarea{border:2px solid #121212;border-radius:12px;padding:8px 10px;font:inherit;font-size:.82rem;resize:none;background:#fff;color:#131316}
 .fpl.static{cursor:default}
-.dd .gpad{display:none}.gome.hold-game .dd .hand{opacity:0}.gome.hold-game .dd .gpad{display:inline;animation:gpadin .25s ease-out;transform-origin:0 -29px;transform-box:view-box}@keyframes gpadin{from{transform:scale(.4);opacity:0}}
+.dd .gpad,.dd .gpop,.dd .gsha{display:none}.gome.hold-game .dd .hand,.gome.hold-pop .dd .hand,.gome.hold-sha .dd .hand{opacity:0}.gome.hold-sha .dd .gsha{display:inline;animation:gpadin .25s ease-out;transform-origin:0 -29px;transform-box:view-box}.gome.hold-pop .dd .gpop{display:inline;animation:gpadin .25s ease-out;transform-origin:0 -29px;transform-box:view-box}.gome.hold-game .dd .gpad{display:inline;animation:gpadin .25s ease-out;transform-origin:0 -29px;transform-box:view-box}@keyframes gpadin{from{transform:scale(.4);opacity:0}}
 .authlogo{display:flex;justify-content:center;margin:8px 0 6px}.authlogo img{display:block;width:240px;height:50px;object-fit:contain}
 .ppk span,.ppst,.pct,.gopop .ppb button.p,.btn.primary,.fbill b,.opv b,.stub b,.logo,.top h1,.hclock b,.nums{font-family:var(--display)!important;font-weight:800!important;letter-spacing:0}
 .ppav,.faces{cursor:pointer}.whotip{position:fixed;z-index:10000;max-width:min(300px,86vw);background:#121212;color:#fff;font-weight:800;font-size:.8rem;line-height:1.5;padding:7px 12px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;animation:wtin .15s ease-out}@keyframes wtin{from{opacity:0;transform:translateY(4px)}}
@@ -1831,13 +1831,28 @@ function bpParts(o) {
 }
 // one character drawing for everything: avatars (head), the GO scene and the picker (full)
 // a small game controller, seen from the back (the character plays facing us), held in both hands while the game item is chosen
+const holdCls = k => ({ brain: ' hold-game', clap: ' hold-pop', plate: ' hold-sha' })[k] || '';
 function padSvg(hands) {
   const sk = (/fill="(#[0-9a-fA-F]{3,8})"/.exec(hands || '') || [0, '#F4D3C2'])[1], y = -29;
   return `<g class="gpad" aria-hidden="true">
     <path d="M-8.5 ${y - 3.5} q0 -3 2.6 -3 h2.4 q1.6 0 1.6 1.6 v1.4 z M8.5 ${y - 3.5} q0 -3 -2.6 -3 h-2.4 q-1.6 0 -1.6 1.6 v1.4 z" fill="#fff" stroke="#121212" stroke-width="1.6" stroke-linejoin="round"/>
     <path d="M-10 ${y - 1} q0 -2.6 2.6 -2.6 h14.8 q2.6 0 2.6 2.6 l0.8 5.6 q0.4 3.2 -2.4 3.2 q-2 0 -3.2 -2.6 l-0.6 -1.2 h-9.2 l-0.6 1.2 q-1.2 2.6 -3.2 2.6 q-2.8 0 -2.4 -3.2 z" fill="#fff" stroke="#121212" stroke-width="1.8" stroke-linejoin="round"/>
     <path d="M-3 ${y + 1.4} h6" stroke="#121212" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>
-    <circle cx="-9.4" cy="${y + 4}" r="4.6" fill="${sk}" stroke="#121212" stroke-width="1.8"/><circle cx="9.4" cy="${y + 4}" r="4.6" fill="${sk}" stroke="#121212" stroke-width="1.8"/></g>`;
+    <circle cx="-9.4" cy="${y + 4}" r="4.6" fill="${sk}" stroke="#121212" stroke-width="1.8"/><circle cx="9.4" cy="${y + 4}" r="4.6" fill="${sk}" stroke="#121212" stroke-width="1.8"/></g>
+  <g class="gpop" aria-hidden="true">
+    <g fill="#FFF4D6" stroke="#121212" stroke-width="1.4"><circle cx="-4.6" cy="${y - 7}" r="2.9"/><circle cx="0.4" cy="${y - 8.6}" r="3.1"/><circle cx="5" cy="${y - 7.2}" r="2.8"/><circle cx="-2" cy="${y - 10.6}" r="2.6"/><circle cx="2.9" cy="${y - 11.4}" r="2.4"/></g>
+    <path d="M-7.6 ${y - 5.4} H7.6 L5.8 ${y + 8.6} H-5.8 Z" fill="#fff" stroke="#121212" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M-3.4 ${y - 5.2} L-2.6 ${y + 8.4} M1.2 ${y - 5.2} L1 ${y + 8.4} M5.2 ${y - 5.2} L4 ${y + 8.4}" stroke="#E8473B" stroke-width="2.1"/>
+    <path d="M-7.6 ${y - 5.4} H7.6 L5.8 ${y + 8.6} H-5.8 Z" fill="none" stroke="#121212" stroke-width="1.8" stroke-linejoin="round"/>
+    <circle cx="-8.2" cy="${y + 3.2}" r="4.6" fill="${sk}" stroke="#121212" stroke-width="1.8"/><circle cx="8.2" cy="${y + 3.2}" r="4.6" fill="${sk}" stroke="#121212" stroke-width="1.8"/></g>
+  <g class="gsha" aria-hidden="true">
+    <path d="M-8.6 ${y - 3} Q-8.6 ${y - 12.4} 0 ${y - 12.4} Q8.6 ${y - 12.4} 8.6 ${y - 3} Z" fill="#F2B45A" stroke="#121212" stroke-width="1.8" stroke-linejoin="round"/>
+    <g fill="#FFF4D6" stroke="none"><ellipse cx="-3.6" cy="${y - 8.6}" rx=".9" ry=".55"/><ellipse cx="0.6" cy="${y - 10}" rx=".9" ry=".55"/><ellipse cx="4" cy="${y - 7.8}" rx=".9" ry=".55"/></g>
+    <path d="M-9.4 ${y - 2.2} q2.4 2.6 4.7 0 q2.4 2.6 4.7 0 q2.4 2.6 4.7 0 q2.4 2.6 4.7 0" fill="#6DBE45" stroke="#121212" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M-8.4 ${y - 1} H8.4 L7.4 ${y + 1.6} L5.8 ${y + 0.6} L4.2 ${y + 2.4} H-8.4 Z" fill="#FFC93C" stroke="#121212" stroke-width="1.2" stroke-linejoin="round"/>
+    <rect x="-8.8" y="${y + 1.4}" width="17.6" height="4" rx="2" fill="#7A3E22" stroke="#121212" stroke-width="1.6"/>
+    <path d="M-8.4 ${y + 5.4} H8.4 Q8.4 ${y + 9.6} 4.6 ${y + 9.6} H-4.6 Q-8.4 ${y + 9.6} -8.4 ${y + 5.4} Z" fill="#F2B45A" stroke="#121212" stroke-width="1.8" stroke-linejoin="round"/>
+    <circle cx="-9.2" cy="${y + 3.6}" r="4.6" fill="${sk}" stroke="#121212" stroke-width="1.8"/><circle cx="9.2" cy="${y + 3.6}" r="4.6" fill="${sk}" stroke="#121212" stroke-width="1.8"/></g>`;
 }
 function ddSvg(kind, mode = 'full', solid, mood) {
   let head = DD_HEAD[kind] || DD_HEAD.saudi, body = DD_BODY[kind] || DD_BODY.saudi, hands = DD_HANDS, feet = DD_FEET;
@@ -5001,7 +5016,7 @@ function goScene(d) {
     <div class="gostage" id="ostage" data-n="${N}"><div class="gohub" id="ohub">${N ? '<div class="gohalo"></div>' : ''}
       <div class="oring">${its.map((a, i) => `<button type="button" class="oit${i === cur ? ' on' : ''}" data-i="${i}" data-key="${a.key}" data-clip="${clipKind(a) || ''}" aria-label="${esc(a.n)}">${ico(a.ic)}${a.dot && !(S.mySt && S.mySt.mute) ? '<u></u>' : ''}</button>`).join('')}</div>
       ${N ? clipStart(clipKind(its[cur])) : ''}
-      <div class="ognd"></div>${propsHtml(d)}<button type="button" class="gome${N && its[cur] && its[cur].key === 'brain' ? ' hold-game' : ''}" data-act="me-menu" aria-label="خياراتي" aria-expanded="${!!S.meMenu}">${meSvg}${S.bday && S.bday.mine && S.bday.mine.days === 0 ? BD_HAT : ''}</button>${meMenuHtml()}
+      <div class="ognd"></div>${propsHtml(d)}<button type="button" class="gome${N && its[cur] ? holdCls(its[cur].key) : ''}" data-act="me-menu" aria-label="خياراتي" aria-expanded="${!!S.meMenu}">${meSvg}${S.bday && S.bday.mine && S.bday.mine.days === 0 ? BD_HAT : ''}</button>${meMenuHtml()}
       ${rd ? `<div class="gosay"><div><b>${esc(rd.t)}</b><small>${rd.dot ? URG : URG_OFF}${esc(rd.s)}</small></div></div>` : N ? `<div class="gosay">${its.map((a, i) => `<div class="${i === cur ? '' : 'out'}"><b>${esc(a.t)}</b><small>${a.dot ? URG : URG_OFF}${esc(a.s || '')}</small></div>`).join('')}</div>` : empty}${crewHtml(d)}
       </div>
       <div class="goground" id="goground" aria-hidden="true"></div>${goDots()}${whenHtml()}${railHtml()}
@@ -5039,7 +5054,7 @@ function initOrbit() {
       el.style.transform = `translate(${(Math.cos(a) * R).toFixed(1)}px,${(Math.sin(a) * R - 20).toFixed(1)}px) scale(${s.toFixed(3)})`; el.style.opacity = o; el.style.pointerEvents = o > .5 ? '' : 'none'; });
     const idx = ((Math.round(-rot / STEP) % N) + N) % N;
     if (idx !== cur) { cur = idx; S.orbKey = items[idx].dataset.key; const clip = $('.goclip'); if (clip) { const k = items[idx].dataset.clip; clip.dataset.k = k; clearTimeout(clip._e); clip.classList.remove('on'); if (CLIP_LIVE && CLIP_LIVE.node === clip) CLIP_LIVE = null; clipQ(!!k); }
-      items.forEach((e, i) => e.classList.toggle('on', i === idx)); pourSync(); linkSync(); { const me = $('.gome'); if (me) me.classList.toggle('hold-game', S.orbKey === 'brain'); } says.forEach((e, i) => e.classList.toggle('out', i !== idx));
+      items.forEach((e, i) => e.classList.toggle('on', i === idx)); pourSync(); linkSync(); { const me = $('.gome'); if (me) { me.classList.toggle('hold-game', S.orbKey === 'brain'); me.classList.toggle('hold-pop', S.orbKey === 'clap'); me.classList.toggle('hold-sha', S.orbKey === 'plate'); } } says.forEach((e, i) => e.classList.toggle('out', i !== idx));
       if (navigator.vibrate) try { navigator.vibrate(6); } catch { /* ignore */ } }
   };
   const glide = (to, ms) => { const f0 = rot, t0 = performance.now(); cancelAnimationFrame(anim);
