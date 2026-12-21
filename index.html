@@ -1611,7 +1611,7 @@ const APP = 'ونسة';
 const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' } }) : null;
 
 const ERR = { ticket_count: 'عدد التذاكر لازم يساوي عدد المقاعد، أو ملف واحد للكل', tickets_in: 'التذاكر انرفعت، ما تقدر تغيّر المقاعد', no_ticket: 'تذكرتك ما وصلت بعد', seat_taken: 'هذا المقعد أخذه أحد قبلك', bday_locked: 'عيد ميلادك ثابت ولا يتغيّر', char_locked: 'شخصيتك ثابتة، تقدر تغيّر الشعر والجسم بس',
-  host_taken:'سبقك أحد بالعزيمة 👑', host_only:'العازم وحده يحدد الميزانية', no_mode:'اختر نظام الدفع أولاً', not_gulf:'العزيمة متاحة في نظام Boss Toss فقط', not_kr:'تسجيل الطلب متاح في Picky Sticky و Woody Buddy فقط', bad_mode:'نظام دفع غير صحيح', bad_count:'العدد بين ١ و٥٠', voting_closed:'انتهى التصويت',
+  host_taken:'سبقك أحد بالعزيمة 👑', host_only:'العازم وحده يحدد الميزانية', no_mode:'صوّتوا على نظام الدفع أولاً', vote_closed:'انتهى التصويت', not_gulf:'العزيمة متاحة في نظام Boss Toss فقط', not_kr:'تسجيل الطلب متاح في Picky Sticky و Woody Buddy فقط', bad_mode:'نظام دفع غير صحيح', bad_count:'العدد بين ١ و٥٠', voting_closed:'انتهى التصويت',
   char_taken:'هذه الشخصية مأخوذة في إحدى مجموعاتك، اختر غيرها',
   not_enough:'لم يكتمل عدد المشاركين بعد',
   ai_off:'الاقتراحات غير متاحة حالياً', ai_failed:'تعذّر الاقتراح الآن، جرّب بعد قليل',
@@ -4731,14 +4731,15 @@ function vrow(x) {
 // where and when for an outing: pick a place and a time, then confirm
 function outingVote(o) {
   S.oid = o.id;
-  if (S.odraft.id !== o.id) S.odraft = { id: o.id, place: o.my_vote ? o.my_vote.place_id : undefined, slot: o.my_vote ? o.my_vote.slot_id : undefined };
+  if (S.odraft.id !== o.id) S.odraft = { id: o.id, place: o.my_vote ? o.my_vote.place_id : undefined, slot: o.my_vote ? o.my_vote.slot_id : undefined, pay: o.pay && o.pay.my_mode || undefined };
   const dr = S.odraft, cur = o.currency, rest = isRest(o.kind);
   if (!dr.slot && o.slots.length === 1) dr.slot = o.slots[0].id;
   if (!dr.place && o.places.length === 1) dr.place = o.places[0].id;
-  const changed = !o.my_vote || o.my_vote.place_id !== dr.place || o.my_vote.slot_id !== dr.slot, paused = S.data && S.data.member && S.data.member.paused;
+  const changed = !o.my_vote || o.my_vote.place_id !== dr.place || o.my_vote.slot_id !== dr.slot || (rest && dr.pay && dr.pay !== (o.pay && o.pay.my_mode)), paused = S.data && S.data.member && S.data.member.paused;
   return `<div class="ppsec">وين؟</div><div class="fpls">${o.places.map(p => vrow({ ic: rest ? 'plate' : 'map', title: p.name, on: dr.place === p.id, n: p.votes, voters: p.voters, attrs: `data-act="opick-place" data-id="${p.id}"`,
       sub: esc((PTYPES[p.ptype] || [''])[0]) + (rest && priceOf(o, p.id) ? '، ' + money(priceOf(o, p.id), cur) + ' للشخص' : ''), extra: commLine(placeKey(p), cur) })).join('')}</div>
     <div class="ppsec" style="margin-top:10px">ومتى؟</div><div class="fpls">${o.slots.map(sl => vrow({ ic: 'calendar', title: slotLabel(sl.starts_at), on: dr.slot === sl.id, n: sl.votes, voters: sl.voters, attrs: `data-act="opick-slot" data-id="${sl.id}"`, extra: clashLine(sl.id, sl.starts_at) })).join('')}</div>
+    ${rest && o.pay ? `<div class="ppsec" style="margin-top:10px">وكيف ندفع؟</div>${payVote(o)}` : ''}
     <div class="ppb" style="margin-top:10px"><button type="button" class="p" data-act="ovote" ${dr.place && dr.slot && changed && !paused ? '' : 'disabled'}>${!o.my_vote ? 'أنا معكم ✓' : changed ? 'حدّث اختياري' : 'صوتك مسجّل ✓'}</button></div>
     ${o.my_vote ? `<button type="button" class="flink" data-act="owithdraw">${S.confirmOwd ? 'تأكيد: ما أقدر أحضر' : 'ما أقدر أحضر'}</button>` : ''}`;
 }
@@ -5186,18 +5187,21 @@ const PAYM = {
   en: ['Even Steven', 'كل واحد يدفع عن نفسه، والميزانية الموحّدة = أقل ميزانية', 'money'],
   kr: ['Picky Sticky', 'كل واحد يدفع ما طلبه بالضبط، بلا ميزانية موحّدة', 'plate'],
   gulf: ['Boss Toss', 'واحد يعزم الكل، والبقية لا يدفعون شيئاً', 'trophy'],
-  wb: ['Woody Buddy', 'كل واحد يعزم واحد: قرعة سرّية، وتدفع طلب رفيقك', 'gift']
+  wb: ['Woody Buddy', 'كل واحد يعزم واحد: قرعة سرّية، وتدفع طلب رفيقك', 'wheel']
 };
 /* Woody Buddy: I only ever see who I treat, never who treats me */
-const buddyRow = (o) => { const p = o.pay || {}, b = p.buddy, cur = o.currency; if (p.mode !== 'wb') return ''; return b ? `<div class="payhost" style="margin-top:10px">${av(b.a, b.n)}<div><b>رفيقك: ${esc(b.n)} 🤠</b><small>${b.order != null ? `الطلب ${money(b.order, cur)} · حسابه عليك` : 'حسابه عليك · الطلب لم يُسجّل بعد'}</small></div></div>` : `<div class="payhost" style="margin-top:10px">${ico('gift')}<div><b>رفيقك بالقرعة 🤠</b><small>تُسحب بعد انتهاء التصويت، ولا أحد يعرف من يعزمه</small></div></div>`; };
+const buddyRow = (o) => { const p = o.pay || {}, b = p.buddy, cur = o.currency; if (p.mode !== 'wb') return ''; return b ? `<div class="payhost" style="margin-top:10px">${av(b.a, b.n)}<div><b>رفيقك: ${esc(b.n)} 🤠</b><small>${b.order != null ? `الطلب ${money(b.order, cur)} · حسابه عليك` : 'حسابه عليك · الطلب لم يُسجّل بعد'}</small></div></div>` : `<div class="payhost" style="margin-top:10px">${ico('wheel')}<div><b>رفيقك بالقرعة 🤠</b><small>تُسحب بعد انتهاء التصويت، ولا أحد يعرف من يعزمه</small></div></div>`; };
 function payPick(sel = 'en', hc = 4) {
-  return `<label>نظام الدفع</label><div class="paym" role="radiogroup">${Object.entries(PAYM).map(([k, [l, d, ic]]) => `<label class="paymb"><input type="radio" name="paym" value="${k}" ${k === sel ? 'checked' : ''}>${ico(ic)}<b>${l}</b><small>${d}</small></label>`).join('')}</div>
+  return `<label>اقتراحك لنظام الدفع <small class="muted">· والمجموعة تصوّت عليه</small></label><div class="paym" role="radiogroup">${Object.entries(PAYM).map(([k, [l, d, ic]]) => `<label class="paymb"><input type="radio" name="paym" value="${k}" ${k === sel ? 'checked' : ''}>${ico(ic)}<b>${l}</b><small>${d}</small></label>`).join('')}</div>
     <label for="ofH">كم شخص سيذهب؟</label><input id="ofH" name="hc" type="number" inputmode="numeric" min="1" max="50" value="${hc}" required style="max-width:120px">
     <p class="muted" style="font-size:.8rem;margin-top:6px">حين يكتمل العدد يقترح التطبيق مطعماً من القائمة يناسب الميزانية ويفضّله الأكثر.</p>`;
 }
+/* pay mode is voted by everyone while the outing vote is open; the leader is the mode */
+const payVote = o => { const p = o.pay || {}, v = p.votes || {}; return `<div class="fpls">${Object.entries(PAYM).map(([k, [l, d, ic]]) => vrow({ ic, title: l, sub: d, on: S.odraft.pay === k, n: v[k] || 0, attrs: `data-act="opick-pay" data-m="${k}"` })).join('')}</div>`; };
 function payCard(o) {
   const p = o.pay || {}, d = S.data, org = p.can_setup, cur = o.currency, cnt = p.count || 0, hc = p.headcount;
-  if (!p.mode) return org ? `<h2>نظام الدفع 💳</h2><form class="panel" data-form="opay-setup">${payPick('en', 4)}<button class="btn primary block" style="margin-top:14px" type="submit">اعتماد</button></form>` : '';
+  const voting = o.phase === 'voting';
+  if (!p.mode) return voting ? `<h2>نظام الدفع 💳</h2><div class="panel paycard"><p class="muted" style="margin:0">لم يُصوَّت على طريقة الدفع بعد. اختاروها مع المكان والموعد في بطاقة التصويت.</p></div>` : '';
   const [ml, md, mic] = PAYM[p.mode];
   const prog = hc ? `<div class="payprog"><i style="width:${Math.min(100, Math.round(cnt * 100 / hc))}%"></i></div><small class="muted">${p.mode === 'gulf' ? 'الحضور' : 'أدخلوا ميزانيتهم'}: ${n(cnt)} من ${n(hc)}</small>` : '';
   let mine = '';
@@ -5222,7 +5226,7 @@ function payCard(o) {
       : `<div class="paysug none">${ico('question')}<div><b>لا يوجد مطعم ضمن الميزانية</b><small>أضيفوا مطعماً بسعر أقل من ${p.budget != null ? money(p.budget, cur) : 'الميزانية'} للشخص.</small></div></div>`;
   }
   return `<h2>نظام الدفع 💳</h2><div class="panel paycard"><div class="paymode">${ico(mic)}<div style="flex:1"><b>${ml}</b><small>${md}</small></div>
-      ${org && o.phase === 'voting' ? `<select data-act-change="opay-mode" aria-label="تغيير النظام">${Object.entries(PAYM).map(([k, [l]]) => `<option value="${k}" ${k === p.mode ? 'selected' : ''}>${l}</option>`).join('')}</select>` : ''}</div>
+<small class="muted">${voting ? 'المتصدّر' : 'المعتمد'}</small></div>
     ${prog}<div style="margin-top:12px">${mine}</div>${sug}</div>`;
 }
 const priceOf = (o, id) => { const x = o.pay && o.pay.prices && o.pay.prices[id]; return x ? x.price : null; };
@@ -6113,7 +6117,8 @@ const acts = {
   'toggle-preset': t => t.setAttribute('aria-pressed', t.getAttribute('aria-pressed') !== 'true'),
   'opick-place': (t, e) => { if (e.target.closest('a')) return; S.odraft.place = t.dataset.id; render(); },
   'opick-slot': t => { S.odraft.slot = t.dataset.id; render(); },
-  ovote: () => guard(async () => { await grpc('outing_vote', { p_outing: S.oid, p_place: S.odraft.place, p_slot: S.odraft.slot }); await loadOuting(); if (S.fbox && S.fbox.o && S.fbox.o.id === S.oid) S.fbox.o = S.outing; loadOutings(); render(); loadWeather(); toast('سجّلنا حضورك ✓'); }),
+  'opick-pay': t => { S.odraft.pay = t.dataset.m; render(); },
+  ovote: () => guard(async () => { await grpc('outing_vote', { p_outing: S.oid, p_place: S.odraft.place, p_slot: S.odraft.slot }); if (S.odraft.pay && S.outing && S.outing.pay && S.odraft.pay !== S.outing.pay.my_mode) await grpc('outing_pay', { p_outing: S.oid, p_action: 'vote', p_mode: S.odraft.pay }); await loadOuting(); if (S.fbox && S.fbox.o && S.fbox.o.id === S.oid) S.fbox.o = S.outing; loadOutings(); render(); loadWeather(); toast('سجّلنا حضورك ✓'); }),
   owithdraw: () => { if (!S.confirmOwd) { S.confirmOwd = true; render(); return; } guard(async () => { await grpc('outing_withdraw', { p_outing: S.oid }); S.confirmOwd = false; S.odraft = {}; await loadOuting(); render(); toast('سجّلنا أنك لن تحضر'); }); },
   'job-act': t => guard(async () => { const sc = (t.closest('[data-scope]') || {}).dataset?.scope; await grpc('job_act', { p_id: t.dataset.id, p_action: t.dataset.a }); await jobsRefresh(sc); }),
   'ocar-join': t => guard(async () => { await grpc('outing_car', { p_outing: S.oid, p_action: 'join', p_car: t.dataset.id }); await loadOuting(); render(); toast('ركبت معه 🚗'); }),
@@ -6467,7 +6472,6 @@ const forms = {
   'job-add': f => guard(async () => { await grpc('job_add', { p_scope: f.dataset.scope, p_ref: f.dataset.ref, p_title: val(f, 'title') }); f.reset(); await jobsRefresh(f.dataset.scope); const i = document.querySelector(`form[data-form=job-add][data-ref="${f.dataset.ref}"] input`); if (i) i.focus(); }),
   'ocar-offer': f => guard(async () => { await grpc('outing_car', { p_outing: S.oid, p_action: 'offer', p_seats: +val(f, 'seats'), p_depart: val(f, 'depart') }); await loadOuting(); render(); toast('عرضت سيارتك 🚗'); }),
   'oadd-exp': f => guard(async () => { await grpc('outing_expense', { p_outing: S.oid, p_action: 'add', p_title: val(f, 'title'), p_amount: +val(f, 'amount') }); await loadOuting(); render(); toast('سُجّل المبلغ'); }),
-  'opay-setup': f => guard(async () => { await grpc('outing_pay', { p_outing: S.oid, p_action: 'setup', p_mode: (f.querySelector('[name=paym]:checked') || {}).value, p_headcount: +f.elements.hc.value || null }); await loadOuting(); render(); toast('اعتُمد نظام الدفع'); }),
   'offer-host': f => guard(async () => {
     const plat = [...f.querySelectorAll('input[name=plat]:checked')].map(x => x.value);
     await grpc('offer_host', { p_on: true, p_capacity: +val(f, 'cap') || null, p_from: val(f, 'from') || null, p_to: val(f, 'to') || null, p_platforms: plat });
@@ -6575,7 +6579,6 @@ document.addEventListener('change', e => {
   if (i.id === 'repSel') { guard(async () => { await grpc('set_repeat', { p_kind: i.dataset.kind, p_src: i.dataset.id, p_freq: i.value || 'off' }); await loadRepeats(true); render(); toast(i.value ? 'تتكرر ' + FREQ_TXT[i.value] + ' 🔁' : 'أُوقف التكرار'); }); return; }
   if (i.id === 'seatFor') { S.seatFor = i.value; render(); if (i.value) toast('اضغط الآن على المقعد'); return; }
   if (i.dataset.actChange === 'hide-busy') { acts['hide-busy'](i); return; }
-  if (i.dataset.actChange === 'opay-mode') { guard(async () => { await grpc('outing_pay', { p_outing: S.oid, p_action: 'setup', p_mode: i.value, p_headcount: (S.outing.pay || {}).headcount || null }); await loadOuting(); render(); toast('تغيّر نظام الدفع'); }); return; }
   if (i.matches('input[name=sl]')) { refreshFormWeek(); return; }
   if (i.matches('input[name=stimg]')) {
     const file = i.files[0]; if (!file) return;
