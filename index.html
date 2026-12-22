@@ -3302,6 +3302,20 @@ function repeatPick(sel = '') {
     <p class="muted" style="font-size:.8rem;margin-top:6px">إن اخترت التكرار، يفتح التطبيق التصويت على الموعد القادم تلقائياً بنفس الإعدادات.</p>`;
 }
 const repBadge = id => { const r = repeatOf(id); return r ? `<span class="repb">🔁 تتكرر ${FREQ_TXT[r.freq]}${r.next_at ? ' · القادمة ' + esc(fDayMonth.format(new Date(r.next_at))) : ''}</span>` : ''; };
+/* a restaurant can repeat only after the group has actually been there */
+const wentTo = o => { const w = o && o.phase === 'done' && (o.slots || []).find(x => x.id === (o.winner || {}).slot_id); return !!w && !!o.winner.place_id && new Date(w.starts_at) <= Date.now() + (S.offset || 0); };
+const canRepeat = o => !isRest(o.kind) || wentTo(o);
+const triedKeys = () => { const src = S.orepeat; return new Set([...((S.tried && S.tried.gid === S.gid && S.tried.list) || []).flatMap(x => [x.key, pkey(x.name)]), ...(src && isRest(src.kind) && wentTo(src) ? src.places.flatMap(p => [placeKey(p), pkey(p.name)]) : [])]); };
+function repSync() {
+  const box = document.getElementById('repBox'); if (!box || !isRest(S.newKind)) return;
+  const names = [...document.querySelectorAll('#oplaces [name=pn]')].map(i => i.value.trim()).filter(Boolean), t = triedKeys();
+  box.hidden = !(names.length && names.every(x => t.has(pkey(x))));
+}
+async function loadTried() {
+  const gid = S.gid;
+  try { const list = await grpc('our_places'); if (S.gid === gid) S.tried = { gid, list: list || [] }; } catch { /* without the list the choice stays hidden */ }
+  repSync();
+}
 function repeatCtl(kind, id) {
   const r = repeatOf(id);
   return `<div class="repctl"><label for="repSel" style="margin:0">🔁 التكرار</label><select id="repSel" data-kind="${kind}" data-id="${id}">${FREQS.map(([v, l]) => `<option value="${v}" ${(r ? r.freq : '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
@@ -5334,6 +5348,7 @@ function newOutingView() {
   const places = src ? src.places.map(p => oPlaceRow(p, kind)).join('') : quiz ? oPlaceRow({ ptype: 'q_online', name: 'أونلاين' }, kind) + oPlaceRow({ ptype: 'home' }, kind) : rest ? oPlaceRow({ ptype: 'r_grill' }, kind) + oPlaceRow({ ptype: 'r_italian' }, kind) : oPlaceRow({ ptype: 'desert' }, kind) + oPlaceRow({ ptype: 'sea' }, kind);
   const srcItems = src ? src.items.map(i => i.title) : null;
   const presets = [...new Set([...PRESET_ITEMS.desert, ...PRESET_ITEMS.sea, ...(srcItems || [])])];
+  if (rest) setTimeout(loadTried);
   return `${backTo(kind)}
     <h1 class="roundtitle">${k.ic} ${src ? (src.noShift ? 'اقتراح جاهز' : 'تكرار: ' + esc(src.title)) : rest ? 'عزومة مطعم جديدة' : quiz ? 'ليلة كويز جديدة' : k.name + ' جديدة'}</h1>
     <form class="panel" data-form="create-outing" style="margin-top:12px">
@@ -5349,7 +5364,7 @@ function newOutingView() {
       <div class="gchips" id="opreset">${presets.map(x => `<button type="button" class="gchip" aria-pressed="${srcItems ? srcItems.includes(x) : PRESET_ITEMS.desert.includes(x)}" data-act="toggle-preset">${esc(x)}</button>`).join('')}</div>
       <input name="extra" placeholder="أشياء أخرى، افصل بينها بفاصلة" maxlength="300" style="margin-top:8px">`}
       <label for="ofC">العملة ${rest ? 'لتقسيم الفاتورة' : quiz ? 'لتقسيم التكاليف أو الجوائز' : 'لتقسيم التكاليف'}</label><select id="ofC" name="cur">${CURRENCIES.map(c => `<option ${c === cur ? 'selected' : ''}>${c}</option>`).join('')}</select>
-      ${repeatPick(src && src.freq || '')}
+      <div id="repBox"${rest ? ' hidden' : ''}>${repeatPick(src && src.freq || '')}</div>
       <button class="btn primary block" style="margin-top:18px" type="submit">فتح التصويت</button>
     </form>`;
 }
@@ -5472,9 +5487,9 @@ function outingBody(o) {
         <button class="btn block" style="margin-top:10px" type="submit">اعتماد</button></form>` : ''}
       <div class="row" style="margin-top:10px">${o.phase === 'cancelled' ? `<button class="btn small" style="flex:1" data-act="octl" data-a="restore">إعادة الطلعة</button>` : `<button class="btn small danger" style="flex:1" data-act="octl" data-a="cancel">${armL('octl-cancel', 'إلغاء الطلعة')}</button>`}
         ${!o.archived ? `<button class="btn small" style="flex:1" data-act="octl" data-a="archive">${armL('octl-archive', 'إنهاء ونقلها للسابقة')}</button>` : ''}</div>
-      ${can('create_round') ? repeatCtl('outing', o.id) : ''}</div>`;
+      ${can('create_round') && (canRepeat(o) || repeatOf(o.id)) ? repeatCtl('outing', o.id) : ''}</div>`;
   }
-  if (can('create_round') && o.phase !== 'voting' && OKINDS.find(x => x.k === o.kind && x.live)) body += `<button type="button" class="btn block" style="margin-top:12px" data-act="o-again">🔁 كرّرها مرة أخرى</button>`;
+  if (can('create_round') && o.phase !== 'voting' && (canRepeat(o) || repeatOf(o.id)) && OKINDS.find(x => x.k === o.kind && x.live)) body += `<button type="button" class="btn block" style="margin-top:12px" data-act="o-again">🔁 كرّرها مرة أخرى</button>`;
   return body;
 }
 
@@ -6187,7 +6202,7 @@ const acts = {
   'new-outing': t => { S.newKind = t.dataset.k; S.orepeat = null; S.newTitle = null; S.view = 'outing-new'; render(); window.scrollTo(0, 0); },
   'add-oplace': () => $('#oplaces').insertAdjacentHTML('beforeend', oPlaceRow({ ptype: isRest(S.newKind) ? 'r_arabic' : 'other' })),
   'add-oslot': () => $('#oslots').insertAdjacentHTML('beforeend', slotRow()),
-  'rm-orow': t => t.closest('.oprow').remove(),
+  'rm-orow': t => { t.closest('.oprow').remove(); repSync(); },
   'toggle-preset': t => t.setAttribute('aria-pressed', t.getAttribute('aria-pressed') !== 'true'),
   'opick-place': (t, e) => { if (e.target.closest('a')) return; S.odraft.place = t.dataset.id; render(); },
   'opick-slot': t => { S.odraft.slot = t.dataset.id; render(); },
@@ -6533,7 +6548,7 @@ const forms = {
     if (!places.length) throw fail('need_one_place');
     if (!slots.length) throw fail('need_one_slot');
     const items = f.elements.extra ? [...f.querySelectorAll('#opreset .gchip[aria-pressed=true]')].map(b => b.textContent.trim()).concat(val(f, 'extra').split(/[,،]/).map(x => x.trim()).filter(Boolean)) : [];
-    const freq = (f.querySelector('[name=rep]:checked') || {}).value || '';
+    const freq = (f.querySelector('#repBox:not([hidden]) [name=rep]:checked') || {}).value || '';
     const prices = [...f.querySelectorAll('#oplaces .oprow')].filter(r => r.querySelector('[name=pn]').value.trim()).map(r => { const x = r.querySelector('[name=pr]'); return x && +x.value > 0 ? +x.value : null; });
     const paym = (f.querySelector('[name=paym]:checked') || {}).value, hc = f.elements.hc ? +f.elements.hc.value : null;
     const id = await grpc('create_outing', { p_kind: S.newKind || 'kashta', p_title: val(f, 'title'), p_note: val(f, 'note'), p_deadline: new Date(val(f, 'vd')).toISOString(), p_places: places, p_slots: slots, p_items: items, p_currency: val(f, 'cur') });
@@ -6650,6 +6665,7 @@ document.addEventListener('submit', e => {
     return; }
   e.preventDefault(); const fn = forms[f.dataset.form]; if (fn) fn(f);
 });
+document.addEventListener('input', e => { if (e.target.name === 'pn' && e.target.closest('#oplaces')) repSync(); });
 document.addEventListener('change', e => {
   const i = e.target; if (!i.matches) return;
   if (i.id === 'repSel') { guard(async () => { await grpc('set_repeat', { p_kind: i.dataset.kind, p_src: i.dataset.id, p_freq: i.value || 'off' }); await loadRepeats(true); render(); toast(i.value ? 'تتكرر ' + FREQ_TXT[i.value] + ' 🔁' : 'أُوقف التكرار'); }); return; }
