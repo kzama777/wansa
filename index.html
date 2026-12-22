@@ -1312,7 +1312,7 @@ img.poster,.mv img{filter:none}
 .chead{display:flex;align-items:center;gap:10px}.chead h3{margin:0}
 .fform{display:flex;gap:6px;margin:8px 0 2px}.fform input,.fform select{flex:1;min-width:0;height:36px;border:2px solid #121212;border-radius:12px;padding:0 10px;font:inherit;font-size:.8rem;background:#fff;color:#131316}
 .fform select{flex:0 0 92px;padding:0 6px}.fform button{flex:none;height:36px;padding:0 14px;border-radius:12px;border:0;background:#121212;color:#fff;font:inherit;font-size:.78rem;font-weight:900}
-.fbk{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px;border:2.5px solid #121212;border-radius:16px;background:#fff}.fbk.ok{background:#eef8f1}.ptag{flex:none;padding:4px 10px;border-radius:12px;background:#f0f0f3;font-size:.7rem;font-weight:900;color:#121212}
+.fbk{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px;border:2.5px solid #121212;border-radius:16px;background:#fff}.fbk.ok{background:#eef8f1}.stepic{flex:none;width:30px;height:30px;fill:none;stroke:#121212;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.fbk .pw{display:block;font-size:.78rem;line-height:1.9;color:#33333a}.pushm .fbk{margin:8px 0}.pushm .ppm{margin:6px 0;color:#6b6b74;font-size:.8rem;white-space:normal}.pushm .ppb{margin-top:10px}.ptag{flex:none;padding:4px 10px;border-radius:12px;background:#f0f0f3;font-size:.7rem;font-weight:900;color:#121212}
 .fok{flex:none;width:26px;height:26px;border-radius:50%;background:#121212;color:#fff;display:grid;place-items:center;font-weight:900}.fbk>div{flex:1;min-width:0;display:flex;flex-direction:column}.fbk b{font-size:.86rem;font-weight:900}.fbk small{font-size:.7rem;font-weight:700;color:#6b6b74}.fbk .ico{width:22px;height:22px}
 .flink{display:block;margin:6px auto 0;border:0;background:none;font:inherit;font-size:.72rem;font-weight:800;color:#8b8b94;text-decoration:underline}
 .fols{display:flex;flex-direction:column;gap:4px;margin:8px 0}.fols span{padding:6px 10px;border-radius:12px;background:#f3f3f6;font-size:.8rem;font-weight:800}
@@ -1618,7 +1618,7 @@ const ERR = { ticket_count: 'عدد التذاكر لازم يساوي عدد ا
   vote_deadline_past:'إغلاق التصويت يجب أن يكون في المستقبل', title_required:'اكتب عنواناً للجولة', voting_still_open:'التصويت ما زال مفتوحاً',
   voting_not_open:'التصويت ليس مفتوحاً', bad_image:'تعذّر قراءة الصورة، جرّب صورة أخرى', bad_body:'اكتب نص الإعلان (حتى ٥٠٠ حرف)',
   vote_first:'صوّت أولاً', paused:'حسابك موقوف مؤقتاً في هذه المجموعة', bad_food:'خيار الطعام غير صحيح', bad_seats:'عدد المقاعد من ١ إلى ١٠٠',
-  seats_locked:'لا يمكن تغيير عدد المقاعد بعد إغلاق التصويت', too_many:'وصلت إلى الحد الأقصى', bad_title:'اكتب العنوان', bad_template:'القالب غير صالح',
+  seats_locked:'لا يمكن تغيير عدد المقاعد بعد إغلاق التصويت', push_failed:'ما قدرنا نفعّل التنبيهات. جرّب مرة ثانية', too_many:'وصلت إلى الحد الأقصى', bad_title:'اكتب العنوان', bad_template:'القالب غير صالح',
   rating_closed:'انتهى وقت التقييم', not_participant:'التقييم لمن حضر هذه السهرة فقط', bad_stars:'اختر من نجمة إلى خمس', not_found:'العنصر غير موجود',
   bad_url:'الرابط غير صحيح', pick_permission:'اختر صلاحية واحدة على الأقل', bad_perm:'صلاحية غير صحيحة', bad_member:'العضو غير موجود أو لم يصوّت', changed_once:'غيّرت اختيارك مرة، وما تقدر تغيّره ثانية', too_small:'ما يمكن إخراج أحد وأنتم اثنين بس. تقدر تطلع أنت من المجموعة', bad_price:'السعر غير صحيح',
   upload_failed:'تعذّر رفع الملف، حاول مرة أخرى', bad_avatar:'اختيار غير صحيح', avatar_locked:'شخصيتك ثابتة — تستطيع تغيير الشعر والوزن فقط', bad_count:'عدد الصور غير صحيح', network:'تعذّر الاتصال، تحقق من الإنترنت',
@@ -3160,6 +3160,7 @@ function modalView() {
         <span class="thumb">${x.poster_path ? `<img src="${IMG(x.poster_path, 'w92')}" alt="">` : ''}</span><span class="nm"><b>${esc(x.title)}</b><small>${esc((x.release_date || '').slice(0, 4))}${x.original_title && x.original_title !== x.title ? ' · ' + esc(x.original_title) : ''}</small></span></button>`).join('') || (Array.isArray(m.results) ? '<p class="muted">لا نتائج.</p>' : '')}</div>
       <button type="button" class="btn block" style="margin-top:12px" data-act="close-modal">إغلاق</button></div></div>`;
   }
+  if (m.type === 'push') return pushModal();
   if (m.type === 'profile') {
     const me = S.me || {};
     return `<div class="scrim" data-act="close-modal"><form class="sheet tall" data-form="profile">
@@ -3175,6 +3176,7 @@ function modalView() {
       <div class="row" style="margin-top:14px"><button class="btn primary" style="flex:1" type="submit">حفظ</button><button type="button" class="btn" data-act="close-modal">إغلاق</button></div>
       ${S.gid && S.data ? `<label class="tgl" style="margin-top:16px"><input type="checkbox" data-act-change="hide-busy" ${S.gbusy && S.gbusy.hide ? '' : 'checked'}><span><b>أظهر لـ«${esc(S.data.group.name)}» أني مشغول</b><small>إذا كان عندك موعد في مجموعة أخرى بنفس الوقت، يرون كلمة «مشغول» فقط، دون أي تفاصيل.</small></span></label>` : ''}
       <button type="button" class="btn block" style="margin-top:14px" data-act="open-taste">🎯 ذوقي في الأفلام</button>
+      <button type="button" class="btn block" style="margin-top:8px" data-act="push-open">🔔 التنبيهات${S.push === 'on' ? ' · شغّالة' : ''}</button>
       <div class="danger-zone"><button type="button" class="btn block" data-act="logout">تسجيل الخروج</button><p style="text-align:center;margin-top:10px;font-size:.82rem"><a href="privacy.html" target="_blank" rel="noopener" style="color:var(--muted)">سياسة الخصوصية</a></p>
         <button type="button" class="linkdanger" data-act="delete-account">${m.confirmDel ? 'تأكيد: احذف حسابي وكل بياناتي نهائياً' : 'حذف الحساب'}</button></div></form></div>`;
   }
@@ -4707,6 +4709,7 @@ function grpPop(d) {
   const strip = h => (h || '').replace(/<div class="boardhead"><h2>[\s\S]*?<\/h2>/, '<div class="boardhead">');
   const cards = [
     { k: 'todo', t: 'مطلوب منك', h: strip(todoCard(d)) },
+    S.push === 'off' || S.push === 'ios' ? { k: 'push', t: 'التنبيهات', h: pushBody() } : null,
     { k: 'polls', t: 'أسئلة سريعة', h: strip(pollsCard()) },
     d.rating ? { k: 'rate', t: 'قيّم السهرة', h: strip(ratingCard(d)) } : null,
     { k: 'ann', t: 'الإعلانات', h: strip(boardView(d)) || '<div class="ppm">ما فيه إعلانات.</div>' },
@@ -5923,10 +5926,10 @@ const acts = {
     guard(async () => { await rpc('leave_group', { p_group: t.dataset.id }); S.confirmLeave = null; await loadMe(); render(); toast('غادرت المجموعة'); });
   },
   'open-profile': () => { S.modal = { type: 'profile' }; render(); },
-  logout: async () => { try { await sb.auth.signOut(); } catch {} ls.set('mn_gid', null); signedOut(); },
+  logout: async () => { try { await pushOff(); } catch {} try { await sb.auth.signOut(); } catch {} ls.set('mn_gid', null); signedOut(); },
   'delete-account': () => {
     if (!S.modal.confirmDel) { S.modal.confirmDel = true; render(); return; }
-    guard(async () => { await rpc('delete_account'); try { await sb.auth.signOut(); } catch {} ls.set('mn_gid', null); signedOut(); toast('حُذف حسابك'); });
+    guard(async () => { await rpc('delete_account'); try { await pushOff(); } catch {} try { await sb.auth.signOut(); } catch {} ls.set('mn_gid', null); signedOut(); toast('حُذف حسابك'); });
   },
   'pick-movie': t => { S.draft.movie = t.dataset.id; render(); },
   'pick-slot': t => { S.draft.slot = t.dataset.id; render(); },
@@ -6616,9 +6619,76 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
 
+/* ---------- notifications (web push) ---------- */
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isInstalled = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const pushCan = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+// on · off · denied (blocked in the phone) · ios (must be on the home screen first) · no
+async function pushCheck() {
+  let v = 'no';
+  if (isIOS() && !isInstalled()) v = 'ios';
+  else if (pushCan()) {
+    if (Notification.permission === 'denied') v = 'denied';
+    else { const r = await navigator.serviceWorker.getRegistration('./').catch(() => null), s = r && await r.pushManager.getSubscription().catch(() => null); v = s && Notification.permission === 'granted' ? 'on' : 'off'; }
+  }
+  S.push = v; return v;
+}
+async function pushSave(sub) { const j = sub.toJSON(); await rpc('push_subscribe', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Riyadh' }); }
+async function pushOn() {
+  const perm = await Notification.requestPermission();   // must come first, straight from the tap
+  if (perm !== 'granted') { await pushCheck(); return false; }
+  const key = await rpc('push_key'); if (!key) throw fail('push_failed');
+  await navigator.serviceWorker.register('sw.js'); const reg = await navigator.serviceWorker.ready;
+  const raw = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  let sub = await reg.pushManager.getSubscription();
+  try { sub = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw }); } catch { throw fail('push_failed'); }
+  await pushSave(sub); S.push = 'on'; return true;
+}
+async function pushOff() {
+  const r = await navigator.serviceWorker.getRegistration('./'), s = r && await r.pushManager.getSubscription();
+  if (s) { await rpc('push_unsubscribe', { p_endpoint: s.endpoint }).catch(() => {}); await s.unsubscribe().catch(() => {}); }
+  S.push = 'off';
+}
+// each time the app opens: this device belongs to whoever is signed in now, in the time zone they are in now
+async function pushSync() {
+  try { if (await pushCheck() === 'on') { const r = await navigator.serviceWorker.getRegistration('./'); await pushSave(await r.pushManager.getSubscription()); } } catch {}
+  if (S.screen === 'app') renderSoft();
+}
+const PUSH_WHAT = ['فُتح تصويت جديد', 'تصويت قرّب يُغلق وأنت ما صوّتّ', 'تحدّد الموعد أو أُلغي', 'موعدكم بعد ٣ ساعات', 'رسالة خاصة لك'];
+const stepIc = { share: '<path d="M12 15V3m0 0L8 7m4-4 4 4"/><path d="M8 10H6v11h12V10h-2"/>', add: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8m-4-4h8"/>', open: '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/><path d="m9.5 10.5 2 2 3.5-4"/>' };
+const stepRow = (k, t, sm) => `<div class="fbk"><svg class="stepic" viewBox="0 0 24 24" aria-hidden="true">${stepIc[k]}</svg><div><b>${t}</b><small>${sm}</small></div></div>`;
+function pushBody() {
+  const v = S.push;
+  if (v === 'ios') return `<p class="ppm">على الآيفون لازم تضيف ونسة إلى الشاشة الرئيسية أول، بعدها تشتغل التنبيهات:</p>
+    ${stepRow('share', '١. اضغط زر المشاركة', 'في متصفح Safari، المربع اللي فيه سهم لفوق')}${stepRow('add', '٢. اختر «إضافة إلى الشاشة الرئيسية»', 'بالإنجليزي: Add to Home Screen')}${stepRow('open', '٣. افتح ونسة من الأيقونة الجديدة', 'سجّل دخولك، وارجع هنا وفعّل التنبيهات')}`;
+  const what = `<div class="fbk"><div>${PUSH_WHAT.map(x => `<small class="pw">• ${x}</small>`).join('')}</div></div><p class="ppm">من ١١ مساءً إلى ٩ صباحاً ما يوصلك شي، وينتظر للصباح.</p>`;
+  if (v === 'on') return `<div class="fbk ok"><span class="fok">✓</span><div><b>التنبيهات شغّالة</b><small>على هذا الجهاز</small></div></div>${what}<div class="ppb"><button type="button" class="p" data-act="push-test">جرّب تنبيه</button><button type="button" data-act="push-off">أوقفها</button></div>`;
+  if (v === 'denied') return `<div class="fbk">${ico('bell')}<div><b>التنبيهات مقفلة من الجهاز</b><small>${isIOS() ? 'افتح الإعدادات ← الإشعارات ← ونسة، واسمح بها' : 'اسمح بالإشعارات لهذا الموقع من إعدادات المتصفح'}</small></div></div>`;
+  if (v === 'off') return `${what}<div class="ppb" style="margin-top:12px"><button type="button" class="p" data-act="push-on">فعّل التنبيهات</button></div>`;
+  return `<div class="fbk">${ico('bell')}<div><b>هذا المتصفح لا يدعم التنبيهات</b><small>افتح ونسة من Chrome أو Safari</small></div></div>`;
+}
+function pushModal() { return `<div class="scrim" data-act="close-modal"><div class="sheet"><h3>التنبيهات</h3><div class="pushm">${pushBody()}</div><button type="button" class="btn block" style="margin-top:14px" data-act="close-modal">إغلاق</button></div></div>`; }
+Object.assign(acts, {
+  'push-open': () => { S.modal = { type: 'push' }; render(); pushCheck().then(() => { if (S.modal && S.modal.type === 'push') render(); }); },
+  'push-on': () => guard(async () => { const ok = await pushOn(); render(); toast(ok ? 'التنبيهات شغّالة 🎉' : 'ما تفعّلت التنبيهات'); }),
+  'push-off': () => guard(async () => { await pushOff(); render(); toast('وقّفنا التنبيهات على هذا الجهاز'); }),
+  'push-test': () => guard(async () => { await grpc('push_test'); toast('أرسلنا لك تنبيهاً، يوصل خلال ثوانٍ'); })
+});
+// a tapped notification opens the thing it is about
+async function openNote(n) {
+  const [p, g, r] = String(n || '').split('~'); if (!g || !S.me || !(S.me.groups || []).some(x => x.id === g)) return;
+  if (S.gid !== g || S.screen !== 'app') await openGroup(g);
+  S.modal = null; S.goPop = null;
+  if (p === 'outing' && r) { S.outings = null; await openOuting(r); } else if (p === 'cinema') { await refresh(true); acts['cine-open'](); }
+  else if (p === 'dm' && r) { S.view = 'home'; render(); acts['dm-open']({ dataset: { id: r } }); }
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.note) openNote(e.data.note).catch(() => {}); });
+
 /* ---------- boot ---------- */
 async function afterSignIn() {
-  await loadMe();
+  await loadMe(); pushSync();
+  const note = S.note; S.note = null;
+  if (note) { try { await openNote(note); if (S.screen === 'app') return; } catch {} }
   rpc('get_taste').then(t => { S.taste = t; if (S.screen === 'app' && S.view === 'home') render(); }).catch(() => {});
   const saved = ls.get('mn_gid'), groups = S.me.groups || [];
   if (!ls.get('mn_join') && saved && groups.some(g => g.id === saved)) { try { await openGroup(saved); return; } catch {} }
@@ -6628,7 +6698,8 @@ async function afterSignIn() {
 (async function boot() {
   const qs = new URLSearchParams(location.search), join = qs.get('join');
   if (join && /^[A-Za-z0-9]{6,10}$/.test(join)) ls.set('mn_join', join.toUpperCase());
-  if (join) history.replaceState(null, '', location.pathname + location.hash);
+  if (qs.get('n')) S.note = qs.get('n').slice(0, 120);
+  if (join || S.note) history.replaceState(null, '', location.pathname + location.hash);
   try {
     if (!sb) throw fail('network');
     const { data } = await sb.auth.getSession();
