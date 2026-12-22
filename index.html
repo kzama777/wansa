@@ -997,13 +997,6 @@ img.poster,.mv img{filter:none}
 .paymb input{position:absolute;opacity:0;pointer-events:none}.paymb .ico{grid-row:span 2;width:30px;height:30px}
 .paymb b{font-size:.95rem}.paymb small{color:var(--muted);font-size:.78rem;line-height:1.4}
 .paymb:has(input:checked){border-color:#111;background:#fff}
-.paymode{display:flex;align-items:center;gap:10px}.paymode .ico{width:34px;height:34px}.paymode b{display:block}.paymode small{color:var(--muted);font-size:.8rem}
-.paymode select{flex:0 0 auto;width:auto;min-height:36px;padding:0 10px}
-.payprog{height:6px;border-radius:3px;background:#ececf0;margin:12px 0 4px;overflow:hidden}.payprog i{display:block;height:100%;background:#111;border-radius:3px;transition:width .3s}
-.payhost{display:flex;align-items:center;gap:10px}.payhost .ico{width:34px;height:34px}.payhost b{display:block}.payhost small{color:var(--muted);font-size:.8rem}
-.paybud{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:#111;color:#fff}.paybud b{font-size:1.05rem}
-.paysug{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border-radius:16px;border:2px solid #111}.paysug .ico{width:34px;height:34px}.paysug b{display:block}.paysug small{display:block;color:var(--muted);font-size:.78rem}
-.paysug.none{border-style:dashed;border-color:#c9c9cf}
 .addplace{margin-top:12px}
 .day.off{background:#f1f1f3}
 .day.hol{background:#f1f1f3;box-shadow:inset 0 0 0 1.5px #111}
@@ -1262,7 +1255,7 @@ img.poster,.mv img{filter:none}
 .fform.col{flex-direction:column}.fform textarea{border:2px solid #121212;border-radius:12px;padding:8px 10px;font:inherit;font-size:.82rem;resize:none;background:#fff;color:#131316}
 .fpl.static{cursor:default}
 .sttabs{grid-template-columns:repeat(4,1fr)!important}.sttabs button{font-size:.74rem!important}.stbody{min-height:300px}.strow{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border:2px solid var(--line,#e6e6eb);border-radius:16px}.strow span{flex:1;display:flex;flex-direction:column}.strow small{color:#6d6a75;font-size:.76rem}.strow input{width:22px;height:22px}
-.fpl.vrow{width:100%;text-align:start}.gopop .ppb button:disabled{opacity:.45}
+.fpl.vrow{width:100%;text-align:start}.gopop .fpl.vrow.on small{color:#d4d4da!important}.gopop .ppb button:disabled{opacity:.45}
 .dd .gpad,.dd .gpop,.dd .gsha,.dd .gbd,.dd .gdal,.dd .glan{display:none}.gome.hold-dal .dd .hand,.gome.hold-lan .dd .hand{opacity:0}.gome.hold-dal .dd .gdal,.gome.hold-lan .dd .glan{display:inline;animation:gpadin .25s ease-out;transform-origin:0 -29px;transform-box:view-box}.gome.hold-dal .dd,.gome.hold-lan .dd{overflow:visible}.gome.hold-bd .dd{overflow:visible}.gome.hold-bd .dd .gbd{display:inline;animation:gpadin .25s ease-out;transform-origin:0 -60px;transform-box:view-box}.gome.hold-game .dd .hand,.gome.hold-pop .dd .hand,.gome.hold-sha .dd .hand{opacity:0}.gome.hold-sha .dd .gsha{display:inline;animation:gpadin .25s ease-out;transform-origin:0 -29px;transform-box:view-box}.gome.hold-pop .dd .gpop{display:inline;animation:gpadin .25s ease-out;transform-origin:0 -29px;transform-box:view-box}.gome.hold-game .dd .gpad{display:inline;animation:gpadin .25s ease-out;transform-origin:0 -29px;transform-box:view-box}@keyframes gpadin{from{transform:scale(.4);opacity:0}}
 .authlogo{display:flex;justify-content:center;margin:8px 0 6px}.authlogo img{display:block;width:240px;height:50px;object-fit:contain}
 .ppk span,.ppst,.pct,.gopop .ppb button.p,.btn.primary,.fbill b,.opv b,.stub b,.logo,.top h1,.hclock b,.nums{font-family:var(--display)!important;font-weight:800!important;letter-spacing:0}
@@ -1319,7 +1312,7 @@ img.poster,.mv img{filter:none}
 .chead{display:flex;align-items:center;gap:10px}.chead h3{margin:0}
 .fform{display:flex;gap:6px;margin:8px 0 2px}.fform input,.fform select{flex:1;min-width:0;height:36px;border:2px solid #121212;border-radius:12px;padding:0 10px;font:inherit;font-size:.8rem;background:#fff;color:#131316}
 .fform select{flex:0 0 92px;padding:0 6px}.fform button{flex:none;height:36px;padding:0 14px;border-radius:12px;border:0;background:#121212;color:#fff;font:inherit;font-size:.78rem;font-weight:900}
-.fbk{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px;border:2.5px solid #121212;border-radius:16px;background:#fff}.fbk.ok{background:#eef8f1}
+.fbk{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px;border:2.5px solid #121212;border-radius:16px;background:#fff}.fbk.ok{background:#eef8f1}.ptag{flex:none;padding:4px 10px;border-radius:12px;background:#f0f0f3;font-size:.7rem;font-weight:900;color:#121212}
 .fok{flex:none;width:26px;height:26px;border-radius:50%;background:#121212;color:#fff;display:grid;place-items:center;font-weight:900}.fbk>div{flex:1;min-width:0;display:flex;flex-direction:column}.fbk b{font-size:.86rem;font-weight:900}.fbk small{font-size:.7rem;font-weight:700;color:#6b6b74}.fbk .ico{width:22px;height:22px}
 .flink{display:block;margin:6px auto 0;border:0;background:none;font:inherit;font-size:.72rem;font-weight:800;color:#8b8b94;text-decoration:underline}
 .fols{display:flex;flex-direction:column;gap:4px;margin:8px 0}.fols span{padding:6px 10px;border-radius:12px;background:#f3f3f6;font-size:.8rem;font-weight:800}
@@ -3312,6 +3305,8 @@ async function loadOuting(id) {
   S.outing = await grpc('get_outing', { p_outing: id || S.oid });
   const o = S.outing;
   if (S.odraft.id !== o.id) S.odraft = { id: o.id };
+  if (S.odraft.pay === undefined && o.pay) S.odraft.pay = o.pay.my_mode || undefined;
+  if (S.fbox && S.fbox.o && S.fbox.o.id === o.id) S.fbox.o = o;   // the restaurant box shows the same outing
   if (S.odraft.place === undefined && o.my_vote) { S.odraft.place = o.my_vote.place_id; S.odraft.slot = o.my_vote.slot_id; }
   if (o.phase === 'done' && o.my_vote && o.my_stars === undefined) grpc('my_place_rating', { p_outing: o.id }).then(v => { o.my_stars = v || 0; if (S.outing === o) renderSoft(); }).catch(() => {});
   if (o.places && o.places.length) loadComm(o.places.map(placeKey)).then(() => { if (S.view === 'outing' && S.outing === o) renderSoft(); });
@@ -3499,7 +3494,7 @@ setInterval(() => { document.querySelectorAll('[data-cd]').forEach(el => { const
 function pollCard(p) {
   const tot = p.total || 0, mx = Math.max(...p.counts);
   const left = p.closed ? 'انتهى التصويت' : `يُغلق ${ago(p.closes_at)}`;
-  return `<div class="panel poll"><div class="pq"><b>${esc(p.q)}</b>${p.mine || can('organize') ? `<button type="button" class="x" data-act="poll-del" data-id="${p.id}" aria-label="حذف">✕</button>` : ''}</div>
+  return `<div class="panel poll"><div class="pq"><b>${esc(p.q)}</b>${p.mine || can('organize') ? `<button type="button" class="x" data-act="poll-del" data-id="${p.id}" aria-label="${S.arm === 'poll' + p.id ? 'تأكيد الحذف' : 'حذف'}">${S.arm === 'poll' + p.id ? '؟' : '✕'}</button>` : ''}</div>
     ${p.options.map((o, i) => { const c = p.counts[i] || 0, pct = tot ? Math.round(c * 100 / tot) : 0;
       return `<button type="button" class="popt${p.my === i ? ' my' : ''}${p.closed && c === mx && c > 0 ? ' win' : ''}" ${p.closed ? 'disabled' : `data-act="poll-vote" data-id="${p.id}" data-i="${i}"`}>
         <span class="pbar" style="width:${pct}%"></span><span class="pl">${p.my === i ? '✓ ' : ''}${esc(o)}</span><span class="pc">${n(c)}</span></button>`; }).join('')}
@@ -4400,7 +4395,7 @@ function foodPop() {
       : '<p class="ppm" style="white-space:normal;margin:6px 0 4px">تظهر هنا المطاعم اللي رحتوها في مجموعاتك، والمطاعم اللي اتفقت عليها مجموعتان أو أكثر.</p>'}`;
   S.fpicksShown = picks;
   const more = fb.loading ? {} : foodMore(fb, o, voting, wp, ws, cur, nm);
-  return popCards('مطعم', 'plate', st, voting && !o.my_vote, [{ k: 'vote', t: voting ? 'التصويت' : o ? 'المطعم' : 'مطعم', h: top }, more.book, more.bill, rlists(more, pk),
+  return popCards('مطعم', 'plate', st, voting && !o.my_vote, [{ k: 'vote', t: voting ? 'التصويت' : o ? 'المطعم' : 'مطعم', h: top }, !fb.loading && o && !more.bill ? { k: 'pay', t: 'الدفع', h: payBody(o) } : null, more.book, more.bill, rlists(more, pk),
     o ? threadCard('outing', o.id) : null, { k: 'taste', t: 'ذوق المجموعة', h: taste.replace(/<div class="ppsec">.*?<\/div>/, '') }, more.nogo, o ? foodCtlCard(o) : null]);
 }
 /* ----- more groups: a nudge to start one, and keeping groups from doubling up ----- */
@@ -4631,8 +4626,9 @@ function foodMore(fb, o, voting, wp, ws, cur, nm) {
     const me = S.data && S.data.member && S.data.member.id, mine = (o.settle || []).filter(x => x.from.id === me || x.to.id === me), pm = o.pay && o.pay.mode;
     out.bill = { k: 'bill', t: 'الحساب', h: `<div class="fbill"><div><b>${money(o.total || 0, cur)}</b><small>المجموع</small></div><div><b>${o.share != null ? money(o.share, cur) : '—'}</b><small>${pm === 'kr' || pm === 'gulf' || pm === 'wb' ? 'نصيبك' : 'على كل واحد'}</small></div></div>
       ${mine.length ? mine.map(x => x.from.id === me ? `<div class="settle out">ادفع لـ <b>${esc(x.to.n)}</b> <span>${money(x.amount, cur)}</span></div>` : `<div class="settle in"><b>${esc(x.from.n)}</b> يدفع لك <span>${money(x.amount, cur)}</span></div>`).join('') : o.total > 0 ? '<div class="ppm">حسابك مسوّى ✓</div>' : ''}
-      ${buddyRow(o)}${pm === 'kr' || pm === 'wb' ? `<form class="fform" data-form="fbill-order"><input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="كم كان طلبك؟" value="${o.pay.my_order != null ? esc(o.pay.my_order) : ''}"><button type="submit">حفظ</button></form>` : ''}
-      <form class="fform" data-form="fbill-add"><input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="دفعت الفاتورة؟ كم المبلغ" required><button type="submit">سجّل</button></form>` };
+      ${hostRow(o)}${buddyRow(o)}${pm === 'kr' || pm === 'wb' ? `<div class="ppm">${n(o.pay.orders || 0)} من ${n(o.pay.going || 0)} سجّلوا طلباتهم${(o.pay.orders || 0) < (o.pay.going || 0) ? '، والناقص يُحسب بالمتوسط' : ' ✓'}</div><form class="fform" data-form="fbill-order"><input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="كم كان طلبك؟" value="${o.pay.my_order != null ? esc(o.pay.my_order) : ''}"><button type="submit">حفظ</button></form>` : ''}
+      <form class="fform" data-form="fbill-add"><input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="دفعت الفاتورة؟ كم المبلغ" required><button type="submit">سجّل</button></form>
+      ${(o.expenses || []).filter(e => e.mine).map(e => `<div class="fbk"><div><b>${money(e.amount, cur)}</b><small>دفعتها أنت · ${esc(e.title)}</small></div><button type="button" class="fpa" data-act="odel-exp" data-id="${e.id}">${S.arm === 'exp' + e.id ? 'تأكيد' : 'حذف'}</button></div>`).join('')}` };
   }
   // want to try
   const went = new Set((fb.ours || []).flatMap(x => [x.key, pkey(x.name)])), wl = (fb.wish || []).filter(w => !went.has(pkey(w.name))).slice(0, 8);
@@ -5183,14 +5179,27 @@ function quizzesView(d) {
 const backTo = kind => isQuiz(kind) ? `<button class="linkbtn" style="margin-top:14px" data-act="go" data-v="quizzes">→ الكويزات</button>` : `<button class="linkbtn" style="margin-top:14px" data-act="go" data-v="outings">→ الطلعات</button>`;
 
 /* ----- restaurants: who pays (English / Korean / Gulf) ----- */
+/* anything that affects everyone asks once more: the same button turns into a confirm for 4 seconds */
+function armed(k) {
+  clearTimeout(S.armT);
+  if (S.arm === k) { S.arm = null; return true; }
+  S.arm = k; render(); toast('اضغط مرة ثانية للتأكيد');
+  S.armT = setTimeout(() => { if (S.arm === k) { S.arm = null; renderSoft(); } }, 4000);
+  return false;
+}
+const armL = (k, l) => S.arm === k ? 'تأكيد؟' : l;
 const PAYM = {
-  en: ['Even Steven', 'كل واحد يدفع عن نفسه، والميزانية الموحّدة = أقل ميزانية', 'money'],
+  en: ['Even Steven', 'الفاتورة بالتساوي على الكل، والميزانية = أقل ميزانية', 'money'],
   kr: ['Picky Sticky', 'كل واحد يدفع ما طلبه بالضبط، بلا ميزانية موحّدة', 'plate'],
   gulf: ['Boss Toss', 'واحد يعزم الكل، والبقية لا يدفعون شيئاً', 'trophy'],
   wb: ['Woody Buddy', 'كل واحد يعزم واحد: قرعة سرّية، وتدفع طلب رفيقك', 'wheel']
 };
 /* Woody Buddy: I only ever see who I treat, never who treats me */
-const buddyRow = (o) => { const p = o.pay || {}, b = p.buddy, cur = o.currency; if (p.mode !== 'wb') return ''; return b ? `<div class="payhost" style="margin-top:10px">${av(b.a, b.n)}<div><b>رفيقك: ${esc(b.n)} 🤠</b><small>${b.order != null ? `الطلب ${money(b.order, cur)} · حسابه عليك` : 'حسابه عليك · الطلب لم يُسجّل بعد'}</small></div></div>` : `<div class="payhost" style="margin-top:10px">${ico('wheel')}<div><b>رفيقك بالقرعة 🤠</b><small>تُسحب بعد انتهاء التصويت، ولا أحد يعرف من يعزمه</small></div></div>`; };
+const buddyRow = (o) => { const p = o.pay || {}, b = p.buddy, cur = o.currency; if (p.mode !== 'wb') return ''; return `<div class="fbk">${b ? av(b.a, b.n) : ico('wheel')}<div><b>${b ? 'رفيقك: ' + esc(b.n) : 'رفيقك بالقرعة'} 🤠</b><small>${b ? (b.order != null ? `الطلب ${money(b.order, cur)} · حسابه عليك` : 'حسابه عليك · الطلب لم يُسجّل بعد') : 'تُسحب بعد انتهاء التصويت، ولا أحد يعرف من يعزمه'}</small></div></div>`; };
+/* Boss Toss: who treats everyone, or the button to be the one */
+const hostRow = o => { const p = o.pay || {}; if (p.mode !== 'gulf') return '';
+  if (!p.host) return `<div class="fbk">${ico('trophy')}<div><b>ما أحد تكفّل بعد</b><small>أول من يضغط يصير العازم. وإذا ما تكفّل أحد، تنقسم الفاتورة بالتساوي</small></div></div><div class="ppb"><button type="button" class="p" data-act="opay" data-a="host">أنا عازمكم 👑</button></div>`;
+  return `<div class="fbk ok">${p.host_mine ? ico('trophy') : av(p.host.a, p.host.n)}<div><b>${p.host_mine ? 'أنت العازم' : esc(p.host.n) + ' عازمكم'} 👑</b><small>${p.host_mine ? 'الفاتورة كلها عليك' : 'ما تدفع شي'}</small></div>${p.host_mine ? '<button type="button" class="fpa" data-act="opay" data-a="unhost">تراجع</button>' : ''}</div>`; };
 function payPick(sel = 'en', hc = 4) {
   return `<label>اقتراحك لنظام الدفع <small class="muted">· والمجموعة تصوّت عليه</small></label><div class="paym" role="radiogroup">${Object.entries(PAYM).map(([k, [l, d, ic]]) => `<label class="paymb"><input type="radio" name="paym" value="${k}" ${k === sel ? 'checked' : ''}>${ico(ic)}<b>${l}</b><small>${d}</small></label>`).join('')}</div>
     <label for="ofH">كم شخص سيذهب؟</label><input id="ofH" name="hc" type="number" inputmode="numeric" min="1" max="50" value="${hc}" required style="max-width:120px">
@@ -5198,36 +5207,20 @@ function payPick(sel = 'en', hc = 4) {
 }
 /* pay mode is voted by everyone while the outing vote is open; the leader is the mode */
 const payVote = o => { const p = o.pay || {}, v = p.votes || {}; return `<div class="fpls">${Object.entries(PAYM).map(([k, [l, d, ic]]) => vrow({ ic, title: l, sub: d, on: S.odraft.pay === k, n: v[k] || 0, attrs: `data-act="opick-pay" data-m="${k}"` })).join('')}</div>`; };
-function payCard(o) {
-  const p = o.pay || {}, d = S.data, org = p.can_setup, cur = o.currency, cnt = p.count || 0, hc = p.headcount;
-  const voting = o.phase === 'voting';
-  if (!p.mode) return voting ? `<h2>نظام الدفع 💳</h2><div class="panel paycard"><p class="muted" style="margin:0">لم يُصوَّت على طريقة الدفع بعد. اختاروها مع المكان والموعد في بطاقة التصويت.</p></div>` : '';
-  const [ml, md, mic] = PAYM[p.mode];
-  const prog = hc ? `<div class="payprog"><i style="width:${Math.min(100, Math.round(cnt * 100 / hc))}%"></i></div><small class="muted">${p.mode === 'gulf' ? 'الحضور' : 'أدخلوا ميزانيتهم'}: ${n(cnt)} من ${n(hc)}</small>` : '';
-  let mine = '';
-  if (p.mode === 'gulf') {
-    mine = p.host ? (p.host_mine
-      ? `<div class="payhost">${ico('trophy')}<div><b>أنت العازم 👑</b><small>ميزانية البقية صفر تلقائياً</small></div></div>
-         <form data-form="opay-budget" class="row" style="margin-top:10px"><input name="amount" type="number" inputmode="decimal" min="1" step="1" placeholder="ميزانية العزيمة كلها" value="${p.host_budget != null ? esc(p.host_budget) : ''}" required style="flex:1"><button class="btn small primary" type="submit">حفظ</button></form>
-         ${p.budget != null ? `<p class="muted" style="font-size:.8rem;margin-top:6px">تقريباً ${money(p.budget, cur)} للشخص</p>` : ''}
-         <button type="button" class="linkdanger" data-act="opay" data-a="unhost">تراجع عن العزيمة</button>`
-      : `<div class="payhost">${av(p.host.a, p.host.n)}<div><b>${esc(p.host.n)} عازمكم 👑</b><small>ميزانيتك: ${money(0, cur)} · لا تدفع شيئاً</small></div></div>`)
-      : `<p class="muted" style="margin:0 0 10px">لم يتكفّل أحد بالعزيمة بعد. أول من يضغط يصبح العازم، وتصبح ميزانية البقية صفراً.</p><button type="button" class="btn primary block" data-act="opay" data-a="host">أنا عازمكم 👑</button>`;
-  } else {
-    const myB = p.my_budget, forced = (p.mode === 'en' || p.mode === 'wb') && myB != null && p.budget != null && +p.budget < +myB;
-    mine = `<form data-form="opay-budget" class="row"><input name="amount" type="number" inputmode="decimal" min="1" step="1" placeholder="ميزانيتك للشخص" value="${myB != null ? esc(myB) : ''}" required style="flex:1"><button class="btn small primary" type="submit">${myB != null ? 'تحديث' : 'حفظ'}</button></form>
-      ${(p.mode === 'en' || p.mode === 'wb') && p.budget != null ? `<div class="paybud"><span>الميزانية الموحّدة</span><b>${money(p.budget, cur)}</b></div>${forced ? `<p class="muted" style="font-size:.8rem;margin-top:4px">تعدّلت ميزانيتك تلقائياً من ${money(myB, cur)} إلى ${money(p.budget, cur)} لأنها أقل ميزانية في المجموعة.</p>` : ''}` : ''}
-      ${p.mode === 'kr' && p.budget != null ? `<p class="muted" style="font-size:.8rem;margin-top:6px">متوسط ميزانيات المجموعة ${money(p.budget, cur)}، وكل واحد يدفع طلبه فقط.</p>` : ''}${buddyRow(o)}`;
-  }
-  let sug = '';
-  if (p.complete) {
+function payBody(o) {
+  const p = o.pay || {}, cur = o.currency, voting = o.phase === 'voting';
+  if (!p.mode) return `<div class="fbk">${ico('question')}<div><b>لم تُختر طريقة الدفع</b><small>${voting ? 'اختاروها مع المكان والموعد في بطاقة التصويت' : 'تنقسم الفاتورة بالتساوي'}</small></div></div>`;
+  const [ml, md, mic] = PAYM[p.mode], gulf = p.mode === 'gulf', mine = gulf ? p.host_budget : p.my_budget;
+  let h = `<div class="fbk">${ico(mic)}<div><b>${ml}</b><small>${md}</small></div><span class="ptag">${voting ? 'المتصدّر' : 'المعتمد'}</span></div>${hostRow(o)}${buddyRow(o)}`;
+  if (!gulf || p.host_mine) h += `<div class="fbill"><div><b>${mine != null ? money(mine, cur) : '—'}</b><small>${gulf ? 'ميزانية العزيمة' : 'ميزانيتي'}</small></div><div><b>${p.budget != null ? money(p.budget, cur) : '—'}</b><small>${gulf ? 'تقريباً للشخص' : p.mode === 'kr' ? 'متوسط المجموعة' : 'الميزانية الموحّدة'}</small></div></div>
+    <form class="fform" data-form="opay-budget"><input name="amount" type="number" inputmode="decimal" min="1" step="1" placeholder="${gulf ? 'ميزانية العزيمة كلها' : 'ميزانيتك للشخص'}" value="${mine != null ? esc(mine) : ''}" required><button type="submit">حفظ</button></form>
+    ${!gulf && p.headcount ? `<div class="ppm">${n(p.count || 0)} من ${n(p.headcount)} أدخلوا ميزانيتهم</div>` : ''}`;
+  if (p.complete && voting) {
     const sp = o.places.find(x => x.id === p.suggest);
-    sug = sp ? `<div class="paysug">${ico('target')}<div style="flex:1"><small>اقتراح · ضمن الميزانية ومفضّل من الأكثر</small><b>${esc(sp.name)}</b><small>${money(priceOf(o, sp.id), cur)} للشخص تقريباً · ${n(sp.votes)} صوت</small></div>${o.phase === 'voting' && S.odraft.place !== sp.id ? `<button type="button" class="btn small primary" data-act="opick-place" data-id="${sp.id}">اختره</button>` : ''}</div>`
-      : `<div class="paysug none">${ico('question')}<div><b>لا يوجد مطعم ضمن الميزانية</b><small>أضيفوا مطعماً بسعر أقل من ${p.budget != null ? money(p.budget, cur) : 'الميزانية'} للشخص.</small></div></div>`;
+    h += sp ? `<div class="fbk">${ico('target')}<div><b>${esc(sp.name)}</b><small>يناسب الميزانية والأكثر أصواتاً · ${money(priceOf(o, sp.id), cur)} للشخص</small></div>${S.odraft.place !== sp.id ? `<button type="button" class="fpa" data-act="opick-place" data-id="${sp.id}">اختره</button>` : '<span class="ptag">اخترته</span>'}</div>`
+      : `<div class="fbk">${ico('question')}<div><b>لا يوجد مطعم ضمن الميزانية</b><small>أضيفوا مطعماً بأقل من ${p.budget != null ? money(p.budget, cur) : 'الميزانية'} للشخص</small></div></div>`;
   }
-  return `<h2>نظام الدفع 💳</h2><div class="panel paycard"><div class="paymode">${ico(mic)}<div style="flex:1"><b>${ml}</b><small>${md}</small></div>
-<small class="muted">${voting ? 'المتصدّر' : 'المعتمد'}</small></div>
-    ${prog}<div style="margin-top:12px">${mine}</div>${sug}</div>`;
+  return h;
 }
 const priceOf = (o, id) => { const x = o.pay && o.pay.prices && o.pay.prices[id]; return x ? x.price : null; };
 function addPlaceForm(o) {
@@ -5336,7 +5329,7 @@ function outingBody(o) {
   const wp = o.places.find(p => p.id === o.winner.place_id), ws = o.slots.find(s => s.id === o.winner.slot_id);
   const going = !!o.my_vote, pt = wp ? PTYPES[wp.ptype] : null;
   const online = wp && wp.ptype === 'q_online';
-  let body = rest && o.phase !== 'cancelled' ? payCard(o) : '';
+  let body = rest && o.phase !== 'cancelled' ? `<h2>الدفع</h2>${payBody(o)}` : '';
   if (o.phase === 'voting') {
     body += `<h2>وين نروح؟</h2>${outingVote(o)}${rest ? addPlaceForm(o) : ''}`;
   } else if (o.phase === 'done' && (!wp || !ws)) {
@@ -5392,12 +5385,12 @@ function outingBody(o) {
   // controls
   if (ctl) {
     body += `<h2>إدارة الطلعة</h2><div class="panel">
-      ${o.phase === 'voting' ? `<div class="row"><button class="btn small" style="flex:1" data-act="octl" data-a="extend">تمديد يوم</button><button class="btn small" style="flex:1" data-act="octl" data-a="close">إغلاق التصويت</button></div>` : ''}
+      ${o.phase === 'voting' ? `<div class="row"><button class="btn small" style="flex:1" data-act="octl" data-a="extend">تمديد يوم</button><button class="btn small" style="flex:1" data-act="octl" data-a="close">${armL('octl-close', 'إغلاق التصويت')}</button></div>` : ''}
       ${o.phase === 'done' ? `<form data-form="owinner"><label>المكان</label><select name="place">${o.places.map(p => `<option value="${p.id}" ${p.id === o.winner.place_id ? 'selected' : ''}>${PTYPES[p.ptype][1]} ${esc(p.name)} (${n(p.votes)})</option>`).join('')}</select>
         <label>الموعد</label><select name="slot">${o.slots.map(s => `<option value="${s.id}" ${s.id === o.winner.slot_id ? 'selected' : ''}>${esc(fmt(s.starts_at))} (${n(s.votes)})</option>`).join('')}</select>
         <button class="btn block" style="margin-top:10px" type="submit">اعتماد</button></form>` : ''}
-      <div class="row" style="margin-top:10px">${o.phase === 'cancelled' ? `<button class="btn small" style="flex:1" data-act="octl" data-a="restore">إعادة الطلعة</button>` : `<button class="btn small danger" style="flex:1" data-act="octl" data-a="cancel">إلغاء الطلعة</button>`}
-        ${!o.archived ? `<button class="btn small" style="flex:1" data-act="octl" data-a="archive">إنهاء ونقلها للسابقة</button>` : ''}</div>
+      <div class="row" style="margin-top:10px">${o.phase === 'cancelled' ? `<button class="btn small" style="flex:1" data-act="octl" data-a="restore">إعادة الطلعة</button>` : `<button class="btn small danger" style="flex:1" data-act="octl" data-a="cancel">${armL('octl-cancel', 'إلغاء الطلعة')}</button>`}
+        ${!o.archived ? `<button class="btn small" style="flex:1" data-act="octl" data-a="archive">${armL('octl-archive', 'إنهاء ونقلها للسابقة')}</button>` : ''}</div>
       ${can('create_round') ? repeatCtl('outing', o.id) : ''}</div>`;
   }
   if (can('create_round') && o.phase !== 'voting' && OKINDS.find(x => x.k === o.kind && x.live)) body += `<button type="button" class="btn block" style="margin-top:12px" data-act="o-again">🔁 كرّرها مرة أخرى</button>`;
@@ -6001,7 +5994,7 @@ const acts = {
   'to-polls': () => { const el = $('#polls'); if (el) el.scrollIntoView({ behavior: smooth(), block: 'start' }); },
   'poll-vote': t => guard(async () => { const h = homeData(), p = h && (h.polls || []).find(x => x.id === t.dataset.id); const i = +t.dataset.i;
     await grpc('poll_vote', { p_poll: t.dataset.id, p_opt: p && p.my === i ? null : i }); await loadHome(true); render(); }),
-  'poll-del': t => guard(async () => { await grpc('delete_poll', { p_poll: t.dataset.id }); await loadHome(true); render(); toast('حُذف السؤال'); }),
+  'poll-del': t => armed('poll' + t.dataset.id) && guard(async () => { await grpc('delete_poll', { p_poll: t.dataset.id }); await loadHome(true); render(); toast('حُذف السؤال'); }),
   'bday-plan': t => { S.newKind = 'kashta'; S.orepeat = null; S.newTitle = 'عيد ميلاد ' + t.dataset.n + ' 🎂'; S.view = 'outing-new'; render(); window.scrollTo(0, 0); },
   rsub: t => { S.rsub = t.dataset.t; render(); if (S.rsub === 'stats') loadStats(); else loadArchive(); },
   go: t => {
@@ -6124,8 +6117,8 @@ const acts = {
   'ocar-join': t => guard(async () => { await grpc('outing_car', { p_outing: S.oid, p_action: 'join', p_car: t.dataset.id }); await loadOuting(); render(); toast('ركبت معه 🚗'); }),
   'ocar-leave': () => guard(async () => { await grpc('outing_car', { p_outing: S.oid, p_action: 'leave' }); await loadOuting(); render(); }),
   'ocar-withdraw': () => guard(async () => { await grpc('outing_car', { p_outing: S.oid, p_action: 'withdraw' }); await loadOuting(); render(); }),
-  'odel-exp': t => guard(async () => { await grpc('outing_expense', { p_outing: S.oid, p_action: 'delete', p_id: t.dataset.id }); await loadOuting(); render(); }),
-  octl: t => guard(async () => {
+  'odel-exp': t => armed('exp' + t.dataset.id) && guard(async () => { await grpc('outing_expense', { p_outing: S.oid, p_action: 'delete', p_id: t.dataset.id }); await loadOuting(); render(); }),
+  octl: t => (['extend', 'restore'].includes(t.dataset.a) || armed('octl-' + t.dataset.a)) && guard(async () => {
     const a = t.dataset.a, o = S.outing;
     if (a === 'extend') await grpc('outing_control', { p_outing: o.id, p_action: 'deadline', p_deadline: new Date(new Date(o.vote_deadline).getTime() + 864e5).toISOString() });
     else await grpc('outing_control', { p_outing: o.id, p_action: a });
