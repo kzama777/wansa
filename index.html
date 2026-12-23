@@ -1000,7 +1000,8 @@ img.poster,.mv img{filter:none}
 .hostck{display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:10px 14px;border-radius:16px;border:2px dashed #c9c9d0;opacity:.4;pointer-events:none}.hostck input{width:22px;height:22px;flex:none;margin:0;accent-color:#121212}.hostck b{display:block;font-size:.9rem}.hostck small{color:var(--muted);font-size:.76rem}
 .paym:has(input[value=gulf]:checked)+.hostck{opacity:1;pointer-events:auto;border:2px solid #121212}
 .hostck small{display:block;min-height:2.8em;line-height:1.4}.hostck strong{color:#121212;font-weight:900}
-.hc2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.hc2>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px;border:2.5px solid #121212;border-radius:16px;background:#fff;text-align:center}.hc2 b{font-size:1.4rem;font-weight:900;line-height:1.2;white-space:nowrap}.hc2 small{font-size:.74rem;font-weight:800;color:#6b6b74}.hc2 .now{background:#121212;color:#fff}.hc2 .now small{color:#d4d4da}.estw{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:9px 12px;border:2px solid #121212;border-radius:14px;background:#FFF4D6;font-size:.78rem;font-weight:800;color:#121212}.estw .ico{width:20px;height:20px;flex:none}.hosts .btn.primary{margin-top:14px}
+.hc2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.hc2>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px;border:2.5px solid #121212;border-radius:16px;background:#fff;text-align:center}.hc2 b{font-size:1.4rem;font-weight:900;line-height:1.2;white-space:nowrap}.hc2 small{font-size:.74rem;font-weight:800;color:#6b6b74}.hc2 .now{background:#121212;color:#fff}.hc2 .now small{color:#d4d4da}.cityt{font-size:.78rem;font-weight:800;padding:2px 10px;border:2px solid #121212;border-radius:99px;margin-inline-start:6px;background:#fff}.cityr{display:flex;gap:8px;align-items:stretch}.cityr input{flex:1;min-width:0;margin:0}.cityr .btn{flex:none}.gopop .cityf{display:block;margin:10px 0}.cityf label{display:block;margin:0 0 6px;white-space:nowrap}
+.estw{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:9px 12px;border:2px solid #121212;border-radius:14px;background:#FFF4D6;font-size:.78rem;font-weight:800;color:#121212}.estw .ico{width:20px;height:20px;flex:none}.hosts .btn.primary{margin-top:14px}
 .hostq small{white-space:nowrap}.hostq{min-height:58px;box-sizing:border-box}.hostq .fpa{min-width:92px}.pvote.set .fpl{opacity:.35;cursor:default}.pvote.set .fpl.on{opacity:1}.hostq .fpa.dark{background:#121212;color:#fff}
 .addplace{margin-top:12px}
 .day.off{background:#f1f1f3}
@@ -4397,7 +4398,7 @@ async function loadFoodBox() {
   try {
     if (!S.outings) await loadOutings();
     const act = foodActive();
-    const [o, picks, gt, mt, wish, av, avAll, ord, ours] = await Promise.all([act ? grpc('get_outing', { p_outing: act.id }).catch(() => null) : null, grpc('food_picks').catch(() => []), grpc('group_food_taste').catch(() => null),
+    const [o, picks, gt, mt, wish, av, avAll, ord, ours] = await Promise.all([act ? grpc('get_outing', { p_outing: act.id }).catch(() => { fb.err = act.id; return null; }) : null, grpc('food_picks').catch(() => []), grpc('group_food_taste').catch(() => null),
       S.ftaste !== undefined ? S.ftaste : rpc('my_food_taste').catch(() => null), grpc('wish_list').catch(() => []), grpc('group_avoid', { p_outing: act && act.phase !== 'voting' ? act.id : null }).catch(() => null), grpc('group_avoid').catch(() => null),
       null, grpc('our_places').catch(() => [])]);
     Object.assign(fb, { loading: false, o, picks: picks || [], gt, wish: wish || [], av, kinds: (avAll && avAll.kinds) || [], ord, ours: ours || [] }); S.ftaste = mt || null;
@@ -4420,6 +4421,7 @@ function foodPop() {
   const cur = o ? o.currency : myCur(), nm = k => (PTYPES[k] || ['مطعم'])[0];
   const st = !o ? '' : voting ? (o.my_vote ? 'صوّتّ ✓' : URG + 'صوّت الآن') : 'تحدّد';
   let top = '';
+  if (fb.err) return popCards('مطعم', 'plate', '', false, [{ k: 'vote', t: '', h: failBox('food') }]);
   if (fb.loading) top = '<div class="ppfilms"><span class="ppph"></span><span class="ppph"></span><span class="ppph"></span></div>';
   else if (voting) {
     const lead = o.slots.slice().sort((a, b) => (b.votes || 0) - (a.votes || 0) || new Date(a.starts_at) - new Date(b.starts_at))[0];
@@ -4639,7 +4641,8 @@ async function bdDo(fn, ok) { await fn(); await loadBday(true); if (ok) toast(ok
 
 // the restaurant outing's controls, from the same sections the outing uses everywhere
 function foodCtl(fo) {
-  if (!S.outing || S.outing.id !== fo.id) { if (S.oboxBusy !== fo.id) { S.oboxBusy = fo.id; S.oid = fo.id; S.odraft = {}; loadOuting(fo.id).catch(() => {}).finally(() => { S.oboxBusy = null; renderSoft(); }); } return ''; }
+  if (S.oboxErr === fo.id) return '';
+  if (!S.outing || S.outing.id !== fo.id) { if (S.oboxBusy !== fo.id) { S.oboxBusy = fo.id; S.oid = fo.id; S.odraft = {}; loadOuting(fo.id).catch(() => { S.oboxErr = fo.id; }).finally(() => { S.oboxBusy = null; renderSoft(); }); } return ''; }
   S.oid = fo.id; return manageBox(S.outing);
 }
 /* ----- one card for our restaurants: want to try · been there · suggestions (each place shows in one tab only) ----- */
@@ -4816,7 +4819,7 @@ function outingVote(o) {
   if (!dr.slot && o.slots.length === 1) dr.slot = o.slots[0].id;
   if (!dr.place && o.places.length === 1) dr.place = o.places[0].id;
   const changed = !o.my_vote || o.my_vote.place_id !== dr.place || o.my_vote.slot_id !== dr.slot || (rest && dr.pay && !(o.pay && o.pay.host) && dr.pay !== (o.pay && o.pay.my_mode)), paused = S.data && S.data.member && S.data.member.paused;
-  return `${rest ? avRow(S.fbox && S.fbox.av, 'أصناف ما ناكلها') : ''}<div class="ppsec">وين؟</div><div class="fpls">${o.places.map(p => vrow({ ic: rest ? 'plate' : 'map', title: p.name, on: dr.place === p.id, n: p.votes, voters: p.voters, attrs: `data-act="opick-place" data-id="${p.id}"`,
+  return `${rest ? avRow(S.fbox && S.fbox.av, 'أصناف ما ناكلها') : ''}<div class="ppsec">وين؟${rest && o.city ? ` <small class="cityt">${esc(o.city)}</small>` : ''}</div><div class="fpls">${o.places.map(p => vrow({ ic: rest ? 'plate' : 'map', title: p.name, on: dr.place === p.id, n: p.votes, voters: p.voters, attrs: `data-act="opick-place" data-id="${p.id}"`,
       sub: esc((PTYPES[p.ptype] || [''])[0]) + (rest && priceOf(o, p.id) ? '، ' + money(priceOf(o, p.id), cur) + ' للشخص' : rest && estLine(o, p.id) ? '، ' + estLine(o, p.id) : ''), extra: commLine(placeKey(p), cur) + (rest ? avRisk(p.ptype) : '') })).join('')}</div>
     <div class="ppsec" style="margin-top:10px">ومتى؟</div><div class="fpls">${o.slots.map(sl => vrow({ ic: 'calendar', title: slotLabel(sl.starts_at), on: dr.slot === sl.id, n: sl.votes, voters: sl.voters, attrs: `data-act="opick-slot" data-id="${sl.id}"`, extra: clashLine(sl.id, sl.starts_at) })).join('')}</div>
     ${rest && o.places.some(p => estLine(o, p.id)) ? `<div class="ppm">${EST_WARN}</div>` : ''}${rest && o.pay ? `<div class="ppsec" style="margin-top:10px">${o.pay.host ? 'الدفع محسوم ✓' : 'وكيف ندفع؟'}</div>${payVote(o)}` : ''}
@@ -4834,7 +4837,7 @@ function outingParts(o) {
 // managing is rare, so it is folded at the end of the first card instead of having a card of its own
 function manageBox(o) {
   const x = outingParts(o).find(y => y[0] === 'إدارة الطلعة'); if (!x) return '';
-  return `<button type="button" class="flink ctlt" data-act="ctl-tog" aria-expanded="${!!S.ctlOpen}">إدارة الطلعة ${S.ctlOpen ? '▴' : '▾'}</button>${S.ctlOpen ? x[1] : ''}`;
+  return `<button type="button" class="flink ctlt" data-act="ctl-tog" aria-expanded="${!!S.ctlOpen}">إدارة الطلعة ${S.ctlOpen ? '▴' : '▾'}</button>${S.ctlOpen ? cityBox(o) + x[1] : ''}`;
 }
 // five topics at most: the outing itself, who brings what, cars, money (and the chat is added after)
 function outingCards(o) {
@@ -4855,6 +4858,7 @@ function outingCards(o) {
   return cards;
 }
 
+const failBox = k => `<div class="fbk">${ico('question')}<div><b>تعذّر الفتح</b><small>بياناتكم محفوظة، حاول مرة أخرى</small></div><button type="button" class="fpa" data-act="box-retry" data-k="${k}">أعد المحاولة</button></div>`;
 function itemPop(d) {
   const it = orbitItems(d).find(x => x.key === S.goPop); if (!it) return '';
   const h = it.sheet(), m = h.match(/<span class="opill( act)?">([^<]*)<\/span>/);   // the item's own heading becomes the box header
@@ -4863,7 +4867,8 @@ function itemPop(d) {
   // the nearest outing of this kind opens inside the box: every section is a card
   let oc = [];
   if (o) {
-    if (!S.outing || S.outing.id !== o.id) { if (S.oboxBusy !== o.id) { S.oboxBusy = o.id; S.oid = o.id; S.odraft = {}; loadOuting(o.id).then(() => loadWeather()).catch(() => {}).finally(() => { S.oboxBusy = null; renderSoft(); }); }
+    if (S.oboxErr === o.id) oc = [{ k: 'main', t: o.title || '', h: failBox('item') }];
+    else if (!S.outing || S.outing.id !== o.id) { if (S.oboxBusy !== o.id) { S.oboxBusy = o.id; S.oid = o.id; S.odraft = {}; loadOuting(o.id).then(() => loadWeather()).catch(() => { S.oboxErr = o.id; }).finally(() => { S.oboxBusy = null; renderSoft(); }); }
       oc = [{ k: 'main', t: o.title || '', h: '<div class="ppfilms"><span class="ppph"></span><span class="ppph"></span></div>' }]; }
     else { S.oid = o.id; oc = outingCards(S.outing); if (oc[0]) oc[0].h += (h.match(/<button type="button" class="linkbtn gosall"[\s\S]*?<\/button>/) || [''])[0]; }
   }
@@ -5356,7 +5361,7 @@ const estWait = o => !!(S.est && S.est.id === o.id && S.est.wait);
 const estLine = (o, id) => { if (paidOf(o, id)) return ''; const e = estOf(o, id); return e ? `تقريباً ${money(e.v, o.currency)} للشخص` : estWait(o) && !priceOf(o, id) ? 'نقدّر السعر…' : ''; };
 async function loadEst(o, k = 0) {
   if (!o || !isRest(o.kind) || o.phase !== 'voting' || !o.places.some(p => !priceOf(o, p.id))) return;
-  const sig = o.places.map(p => p.id + p.name).join(); if (!k && S.est && S.est.id === o.id && S.est.sig === sig) return;
+  const sig = (o.city || '') + o.currency + o.places.map(p => p.id + p.name).join(); if (!k && S.est && S.est.id === o.id && S.est.sig === sig) return;
   if (!k) S.est = { id: o.id, sig, p: S.est && S.est.id === o.id ? S.est.p : {}, wait: true };
   try { const r = await grpc('outing_prices', { p_outing: o.id }); if (!S.est || S.est.id !== o.id || S.est.sig !== sig) return; S.est.p = (r && r.p) || {}; S.est.wait = !!(r && r.wait) && k < 8; }
   catch { if (S.est && S.est.id === o.id) S.est.wait = false; }
@@ -5377,13 +5382,27 @@ function oPlaceRow(p = {}, kind = S.newKind) {
     <input name="pn" placeholder="${isRest(kind) ? 'اسم المطعم' : 'اسم المكان'}" maxlength="80" value="${esc(p.name || '')}" style="flex:1"><button type="button" class="x" data-act="rm-orow" aria-label="حذف">✕</button></div>
     ${isRest(kind) ? `<div class="row"><input name="pr" type="number" inputmode="decimal" min="1" step="1" placeholder="سعر الشخص تقريباً" value="${esc(p.price || '')}" style="flex:1"><input name="pm" class="ltr" inputmode="url" placeholder="رابط الخريطة (اختياري)" value="${esc(p.map_url || '')}" style="flex:1.4"></div>` : `<input name="pm" class="ltr" inputmode="url" placeholder="رابط الخريطة (اختياري) https://maps…" value="${esc(p.map_url || '')}">`}</div>`;
 }
+/* the city: it tells apart branches and same-name restaurants, and sets the currency */
+const CITIES = { SAR: ['الرياض', 'جدة', 'مكة', 'المدينة المنورة', 'الدمام', 'الخبر', 'الظهران', 'الأحساء', 'الطائف', 'أبها', 'خميس مشيط', 'تبوك', 'بريدة', 'حائل', 'جازان', 'نجران', 'ينبع', 'الجبيل', 'العلا'],
+  AED: ['دبي', 'أبوظبي', 'الشارقة', 'عجمان', 'العين', 'رأس الخيمة', 'الفجيرة', 'أم القيوين'], KWD: ['الكويت', 'السالمية', 'حولي', 'الفروانية', 'الجهراء'], QAR: ['الدوحة', 'الوكرة', 'الريان', 'لوسيل'],
+  BHD: ['المنامة', 'المحرق', 'الرفاع'], OMR: ['مسقط', 'صلالة', 'صحار', 'نزوى'], EUR: ['مدريد', 'برشلونة', 'ماربيا', 'باريس', 'روما', 'ميلانو', 'برلين', 'ميونخ', 'أمستردام'], USD: ['نيويورك', 'لوس أنجلوس', 'ميامي'] };
+const cityN = x => String(x || '').trim().replace(/\s+/g, ' ').replace(/[أإآ]/g, 'ا').replace(/ة$/, 'ه').replace(/ة /g, 'ه ');
+const cityCur = x => (Object.entries(CITIES).find(([, l]) => l.some(c => cityN(c) === cityN(x))) || [])[0] || null;
+const cityStd = x => Object.values(CITIES).flat().find(c => cityN(c) === cityN(x)) || String(x || '').trim();   // one spelling for each known city
+const cityKey = () => 'wansa.city.' + S.gid;
+const cityList = () => `<datalist id="cityL">${Object.values(CITIES).flat().map(c => `<option value="${c}">`).join('')}</datalist>`;
+function cityBox(o) {
+  if (!isRest(o.kind) || o.phase !== 'voting') return '';
+  return `<form data-form="set-city" class="fform cityf"><label for="cityE">المدينة</label><div class="cityr"><input id="cityE" name="city" list="cityL" maxlength="40" required autocomplete="off" value="${esc(o.city || '')}" placeholder="مثال: جدة"><button class="btn small" type="submit">حفظ</button></div>${cityList()}</form>`;
+}
 function newOutingView() {
   const kind = S.newKind || 'kashta', k = kindOf(kind), rest = isRest(kind), quiz = isQuiz(kind), noBring = rest || quiz, src = S.orepeat && S.orepeat.kind === kind ? S.orepeat : null;
   const t1 = new Date(); t1.setDate(t1.getDate() + 1); t1.setHours(20, 0, 0, 0);
   const od = S.slotHint ? [new Date(S.slotHint + 'T12:00'), addDays(new Date(S.slotHint + 'T12:00'), 1)] : rest ? nextGoodNights(2, 1) : nextOffDays(2, 1);
   const s = new Date(od[0]); s.setHours(rest ? 21 : 16, 0, 0, 0);
   const s2 = new Date(od[1] || addDays(s, 1)); s2.setHours(rest ? 21 : 16, 0, 0, 0);
-  const cur = src && src.currency ? src.currency : (S.me && { SA: 'SAR', AE: 'AED', KW: 'KWD', QA: 'QAR', BH: 'BHD', OM: 'OMR', ES: 'EUR', FR: 'EUR', DE: 'EUR', IT: 'EUR', NL: 'EUR', US: 'USD' }[S.me.country]) || 'SAR';
+  const city0 = !rest ? '' : src && src.city || ls.get(cityKey()) || '';
+  const cur = src && src.currency ? src.currency : cityCur(city0) || (S.me && { SA: 'SAR', AE: 'AED', KW: 'KWD', QA: 'QAR', BH: 'BHD', OM: 'OMR', ES: 'EUR', FR: 'EUR', DE: 'EUR', IT: 'EUR', NL: 'EUR', US: 'USD' }[S.me.country]) || 'SAR';
   let slotsHtml = slotRow(toLocalInput(s)) + slotRow(toLocalInput(s2)), vd = t1;
   if (src) {
     const sh = src.noShift ? { dates: src.slots.map(x => new Date(x.starts_at)).sort((a, b) => a - b) } : shiftDates(src.slots.map(x => x.starts_at), 7);
@@ -5401,6 +5420,7 @@ function newOutingView() {
       <label for="ofT">العنوان</label><input id="ofT" name="title" maxlength="60" required value="${esc(src ? src.title : S.newTitle || (rest ? 'عشاء المطعم' : quiz ? 'ليلة كويز' : k.name + ' الويكند'))}">
       <label for="ofN">${quiz ? 'الشروط (اختياري)' : 'ملاحظة (اختياري)'}</label><input id="ofN" name="note" maxlength="300" value="${esc(src && src.note || '')}" placeholder="${quiz ? 'مثال: فرق من شخصين، والخاسر يعزم الفائز' : rest ? 'مثال: نلبس رسمي، والحجز لـ ٨ أشخاص' : 'مثال: نجتمع عند بيت أبو أحمد الساعة ٣'}">
       ${rest ? payPick(src && src.pay_mode || 'en', src && src.headcount || 4) : ''}
+      ${rest ? `<label for="ofCity">المدينة</label><input id="ofCity" name="city" list="cityL" maxlength="40" required autocomplete="off" value="${esc(city0)}" placeholder="مثال: جدة">${cityList()}` : ''}
       <label>${rest ? 'المطاعم المقترحة (ويضيف الأعضاء غيرها)' : quiz ? 'أين؟ أونلاين أو مكان التجمّع' : 'الأماكن المقترحة للتصويت'}</label><div id="oplaces">${places}</div>
       <button type="button" class="btn small" data-act="add-oplace">+ ${rest ? 'مطعم' : 'مكان'}</button>
       <label>المواعيد المقترحة</label><div id="oslots">${slotsHtml}</div>
@@ -6199,7 +6219,7 @@ const acts = {
     S.view = 'outing-new'; render(); window.scrollTo(0, 0); },
   flive: t => guard(async () => { const { k, v } = t.dataset; await grpc('report_live', { p_key: k, p_kind: v }); S.myLive = { ...(S.myLive || {}), [k]: v }; if (S.comm) delete S.comm[k]; await loadComm([k]); renderSoft(); toast('شكراً، وصلت 👌'); }),
   'orate': t => guard(async () => { const v = +t.dataset.v; await grpc('rate_place', { p_outing: S.oid, p_stars: v }); S.orated = { ...(S.orated || {}), [S.oid]: v }; render(); toast('شكراً على تقييمك ⭐'); }),
-  'pop-close': () => { S.goPop = null; S.boxOid = null; S.popOut = true; renderSoft(); },
+  'pop-close': () => { S.goPop = null; S.oboxErr = null; S.boxOid = null; S.popOut = true; renderSoft(); },
   'clash-edit': t => { const k = t.dataset.k; S.clashEdit = S.clashEdit || {}; S.clashEdit[k] = !S.clashEdit[k]; renderSoft(); },
   'film-choose': t => guard(async () => {
     const k = t.dataset.k, g = t.dataset.g || null; if (S.clashEdit) delete S.clashEdit[k];
@@ -6253,6 +6273,7 @@ const acts = {
   'opick-place': (t, e) => { if (e.target.closest('a')) return; S.odraft.place = t.dataset.id; render(); },
   'opick-slot': t => { S.odraft.slot = t.dataset.id; render(); },
   'opick-pay': t => { S.odraft.pay = t.dataset.m; if (t.dataset.m === 'gulf' && S.outing && S.outing.pay && !S.outing.pay.host) S.modal = { type: 'host' }; render(); },
+  'box-retry': t => { S.oboxErr = null; if (t.dataset.k === 'food') loadFoodBox(); renderSoft(); },
   'host-ask': () => { S.modal = { type: 'host' }; render(); },
   'host-yes': () => { S.modal = null; S.arm = 'opay-host'; acts.opay({ dataset: { a: 'host' } }); },
   ovote: () => guard(async () => { await grpc('outing_vote', { p_outing: S.oid, p_place: S.odraft.place, p_slot: S.odraft.slot }); if (S.odraft.pay && S.outing && S.outing.pay && !S.outing.pay.host && S.odraft.pay !== S.outing.pay.my_mode) await grpc('outing_pay', { p_outing: S.oid, p_action: 'vote', p_mode: S.odraft.pay }); await loadOuting(); if (S.fbox && S.fbox.o && S.fbox.o.id === S.oid) S.fbox.o = S.outing; loadOutings(); render(); loadWeather(); toast('سجّلنا حضورك ✓'); }),
@@ -6600,6 +6621,7 @@ const forms = {
     const prices = [...f.querySelectorAll('#oplaces .oprow')].filter(r => r.querySelector('[name=pn]').value.trim()).map(r => { const x = r.querySelector('[name=pr]'); return x && +x.value > 0 ? +x.value : null; });
     const paym = (f.querySelector('[name=paym]:checked') || {}).value, hc = f.elements.hc ? +f.elements.hc.value : null;
     const id = await grpc('create_outing', { p_kind: S.newKind || 'kashta', p_title: val(f, 'title'), p_note: val(f, 'note'), p_deadline: new Date(val(f, 'vd')).toISOString(), p_places: places, p_slots: slots, p_items: items, p_currency: val(f, 'cur') });
+    if (f.elements.city) { const c = cityStd(val(f, 'city')); ls.set(cityKey(), c); await grpc('set_outing_city', { p_outing: id, p_city: c, p_currency: null }); }
     if (paym) {
       // Boss Toss needs someone who pays: without a host it is only the first vote for it
       const gulf = paym === 'gulf', host = gulf && f.elements.ihost.checked;
@@ -6611,6 +6633,7 @@ const forms = {
     if (freq) await grpc('set_repeat', { p_kind: 'outing', p_src: id, p_freq: freq });
     S.orepeat = null; await loadRepeats(true); await loadOutings(); await openOuting(id); toast(freq ? 'فُتح التصويت · تتكرر ' + FREQ_TXT[freq] + ' 🔁' : 'فُتح التصويت 🎉');
   }),
+  'set-city': f => guard(async () => { const c = cityStd(val(f, 'city')), cur = cityCur(c); ls.set(cityKey(), c); await grpc('set_outing_city', { p_outing: S.oid, p_city: c, p_currency: cur }); S.est = null; await loadOuting(); render(); toast('حُفظت المدينة'); }),
   'job-add': f => guard(async () => { await grpc('job_add', { p_scope: f.dataset.scope, p_ref: f.dataset.ref, p_title: val(f, 'title') }); f.reset(); await jobsRefresh(f.dataset.scope); const i = document.querySelector(`form[data-form=job-add][data-ref="${f.dataset.ref}"] input`); if (i) i.focus(); }),
   'ocar-offer': f => guard(async () => { await grpc('outing_car', { p_outing: S.oid, p_action: 'offer', p_seats: +val(f, 'seats'), p_depart: val(f, 'depart') }); await loadOuting(); render(); toast('عرضت سيارتك 🚗'); }),
   'oadd-exp': f => guard(async () => { await grpc('outing_expense', { p_outing: S.oid, p_action: 'add', p_title: val(f, 'title'), p_amount: +val(f, 'amount') }); await loadOuting(); render(); toast('سُجّل المبلغ'); }),
@@ -6728,6 +6751,7 @@ function hostckSync() {
 }
 document.addEventListener('change', e => {
   const i = e.target; if (!i.matches) return;
+  if (i.id === 'ofCity') { i.value = cityStd(i.value); const c = cityCur(i.value), sel = $('#ofC'); if (c && sel) { sel.value = c; hostckSync(); } return; }
   if (i.id === 'repSel') { guard(async () => { await grpc('set_repeat', { p_kind: i.dataset.kind, p_src: i.dataset.id, p_freq: i.value || 'off' }); await loadRepeats(true); render(); toast(i.value ? 'تتكرر ' + FREQ_TXT[i.value] + ' 🔁' : 'أُوقف التكرار'); }); return; }
   if (i.id === 'seatFor') { S.seatFor = i.value; render(); if (i.value) toast('اضغط الآن على المقعد'); return; }
   if (i.dataset.actChange === 'hide-busy') { acts['hide-busy'](i); return; }
