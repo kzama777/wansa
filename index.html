@@ -1909,6 +1909,47 @@ const PRESETS = [
   { id: 'p:c3', name: 'الكاب', dd: 'cap' }, { id: 'p:c4', name: 'المحجّبة', dd: 'hijab' }, { id: 'p:c5', name: 'الجد', dd: 'grandpa' },
   { id: 'p:c6', name: 'الصغير', dd: 'kid' }, { id: 'p:c7', name: 'المجعّد', dd: 'curly' }, { id: 'p:c8', name: 'البنت', dd: 'girl' }
 ];
+/* he or she: the character says it (built ones carry it in the first digit). Every sentence about a member goes through gx */
+const isW = a => /^d:1/.test(a || '') || ['p:c1', 'p:c4', 'p:c8'].includes(a);
+const womanOf = x => { if (!x) return false; const ro = (S.data && S.data.roster) || [], y = x.a ? x : ro.find(m => m.id && m.id === x.id) || ro.find(m => m.n === (x.n || x.name)) || {}; return isW(y.a || x.avatar); };
+const gx = (x, m, f) => womanOf(x) ? f : m;
+const moodOf = (k, x) => { const m = MOODS[k]; return womanOf(x) ? [MOODS_W[k][0], m[1], MOODS_W[k][1]] : m; };
+const MOODS_W = { sleepy: ['نعسانة', 'ما راح تطلع اليوم'], hungry: ['جوعانة', 'أي أحد يبغى يتعشى؟'], gloomy: ['مو رايقة', 'عليها غيمة اليوم · لا تدعوها'], excited: ['متحمّسة', 'جاهزة لأي طلعة!'] };
+/* the same screens speak to a woman in the feminine. Applied to the app's own words just before they are painted; what people write (chats, titles, notes, fields) is left alone */
+const FEM_P = [['تكون أنت العازم', 'تكونين أنتِ العازمة'], ['ستقوم أنت بالعزيمة', 'ستقومين أنتِ بالعزيمة'], ['أنت العازم', 'أنتِ العازمة'], ['أنا العازم', 'أنا العازمة'], ['أنت المضيف', 'أنتِ المضيفة'], ['أنت المنظّم', 'أنتِ المنظّمة'], ['أنت من يشتري', 'أنتِ من يشتري'],
+  ['أنت مو موجود', 'أنتِ مو موجودة'], ['لست عضواً', 'لستِ عضوة'], ['أنت عضو', 'أنتِ عضوة'], ['أني مشغول', 'أني مشغولة'], ['أنك مسافر', 'أنك مسافرة'], ['أنت مبدئياً', 'أنتِ مبدئياً'], ['مشغول في هذه الأيام', 'مشغولة في هذه الأيام'], ['لم تصوّت', 'لم تصوّتي'],
+  ['فلم تدخل', 'فلم تدخلي'], ['تدخله مرة', 'تدخلينه مرة'], ['تطلع أنت من', 'تطلعين أنتِ من'], ['متى فاضي', 'متى فاضية'], ['ليست لديك', 'ليست لديكِ']];
+const FEM_W = { اختر: 'اختاري', اضغط: 'اضغطي', اكتب: 'اكتبي', أضف: 'أضيفي', أضفه: 'أضيفيه', اسحب: 'اسحبي', افتح: 'افتحي', جرّب: 'جرّبي', حدّد: 'حدّدي', أدخل: 'أدخلي', سجّل: 'سجّلي', ارفع: 'ارفعي', أرسل: 'أرسلي', ابحث: 'ابحثي', حاول: 'حاولي', أعد: 'أعيدي', فعّل: 'فعّلي', ابدأ: 'ابدئي', انسخ: 'انسخي', الصق: 'الصقي', اسأل: 'اسألي', ادعُ: 'ادعي', احذف: 'احذفي', عدّل: 'عدّلي', غيّر: 'غيّري', تأكد: 'تأكدي', راجع: 'راجعي', راجِع: 'راجعي', قيّم: 'قيّمي', خذ: 'خذي', اقترح: 'اقترحي', اقترحه: 'اقترحيه', اترك: 'اتركي', اتركه: 'اتركيه', أغلق: 'أغلقي',
+  أنت: 'أنتِ', تقدر: 'تقدرين', تبي: 'تبين', تستطيع: 'تستطيعين', تريد: 'تريدين', تريده: 'تريدينه', تحبه: 'تحبينه', تحبها: 'تحبينها', تحب: 'تحبين', تعزم: 'تعزمين', ستدفع: 'ستدفعين', ستدفعه: 'ستدفعينه', ستحجز: 'ستحجزين', تحجز: 'تحجزين', تكمل: 'تكملين', تنضم: 'تنضمين', انضم: 'انضمي', ارجع: 'ارجعي', أنشئ: 'أنشئي', ادفع: 'ادفعي', احجز: 'احجزي', اعتمد: 'اعتمدي', أظهر: 'أظهري', ضع: 'ضعي', تضيف: 'تضيفين', خلّه: 'خلّيه', اسمح: 'اسمحي', أكّد: 'أكّدي', اقرأ: 'اقرئي', احسمه: 'احسميه', متأكد: 'متأكدة', ثبّت: 'ثبّتي',
+  لتحجزه: 'لتحجزيه', لتضع: 'لتضعي', لتقترحه: 'لتقترحيه', لترى: 'لتري', لتبدأ: 'لتبدئي', لتدعم: 'لتدعمي', تعدّل: 'تعدّلين', تغيّر: 'تغيّرين', تغيّره: 'تغيّرينه', تحدد: 'تحددين', تصحّحه: 'تصحّحينه', تشاهده: 'تشاهدينه', تخفّض: 'تخفّضين', تختار: 'تختارين', صوّت: 'صوّتي', لفّ: 'لفّي', احفظ: 'احفظي', اشترِ: 'اشتري', امسح: 'امسحي', علّم: 'علّمي', افصل: 'افصلي', اعتمدها: 'اعتمديها', تقترح: 'تقترحين', تنطلق: 'تنطلقين', مسافر: 'مسافرة' };
+const AR_W = /(?<![\u0621-\u0652])([وف]?)([\u0621-\u0652]+)(?![\u0621-\u0652])/g;
+function femText(t) {
+  if (!/[\u0621-\u064a]/.test(t)) return t;
+  if (/^\s*مو موجود\s*$/.test(t)) return t.replace('موجود', 'موجودة');
+  for (const [a, b] of FEM_P) if (t.includes(a)) t = t.replace(new RegExp(a + '(?![\\u0621-\\u0652])', 'g'), b);   // whole words only, so a second pass changes nothing
+  return t.replace(AR_W, (all, pre, w, at) => {
+    const word = Object.hasOwn(FEM_W, pre + w) ? pre + w : w, p = word === w ? pre : '', f = Object.hasOwn(FEM_W, word) ? FEM_W[word] : null; if (!f) return all;
+    const before = t.slice(0, at), after = t.slice(at + all.length);
+    if (word === 'صوّت' && !/^( الآن| أولاً| للفيلم| على| لواحد|:)/.test(after)) return all;              // «صوّت ٣» counts votes
+    if (word === 'ضع' && pre || word === 'أنت' && /^ بخير/.test(after)) return all;                      // «وضع الاختفاء», and a wish written to someone else
+    if (word === 'انضم' && !/^( برمز| إلى «|\s*$)/.test(after)) return all;                             // «انضم فهد»
+    if (word === 'قيّم' && /من $/.test(before)) return all;
+    if (word === 'اقترح' && /(واحد|أحد) $/.test(before)) return all;
+    if (word === 'تختار' && /^ القرعة/.test(after)) return all;                                       // the draw chooses
+    if (word === 'ثبّت' && /^ المضيف/.test(after)) return all;
+    if (['تغيّر', 'تحدد', 'تعدّل', 'تخفّض', 'تصحّحه', 'تغيّره', 'تشاهده'].includes(word) && !/(تقدر|تقدرين|تبي|تبين|أين) $/.test(before)) return all;
+    if (word === 'مسافر' && !/^\s*$/.test(before + after)) return all;
+    return p + f;
+  });
+}
+const FEM_SKIP = '.cmsg p, .pq, .ppt, .nouser, [data-user], script, style, textarea';
+function femNode(n) {
+  if (n.nodeType === 3) { if (n.parentElement && n.parentElement.closest(FEM_SKIP)) return; const v = femText(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; return; }
+  if (n.nodeType !== 1 || n.matches(FEM_SKIP)) return;
+  const w = document.createTreeWalker(n, 4); let x; const all = []; while ((x = w.nextNode())) all.push(x); all.forEach(femNode);
+  for (const e of [n, ...n.querySelectorAll('[placeholder],[aria-label]')]) for (const a of ['placeholder', 'aria-label']) { const v = e.getAttribute && e.getAttribute(a); if (v) { const f = femText(v); if (f !== v) e.setAttribute(a, f); } }
+}
+new MutationObserver(ms => { if (!S.me || !isW(S.me.avatar)) return; for (const m of ms) if (m.type === 'characterData') femNode(m.target); else m.addedNodes.forEach(femNode); }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 const presetOf = a => PRESETS.find(x => x.id === a) || (isBuilt(a) ? { id: a, name: 'شخصيتي', dd: a } : undefined);
 const SOLIDS = ['#ff6b6b', '#4dabf7', '#ffd43b', '#69db7c', '#da77f2', '#ffa94d', '#38d9a9', '#f783ac', '#748ffc', '#a9e34b', '#3bc9db', '#ff8787', '#e599f7', '#ffc078', '#63e6be', '#91a7ff'];
 /* each member without a character gets a different solid colour inside the group (by roster order) */
@@ -2394,7 +2435,7 @@ function ticketsSection(d) {
 function homeHostPanel(d) {
   if (venueOf(d) !== 'home') return '';
   if (d.host) {
-    return `<div class="panel" style="margin-top:12px"><div class="hostcard">${av(d.host.a, d.host.n)}<div><b>${d.is_host ? 'أنت المضيف 🏠' : 'المضيف: ' + esc(d.host.n)}</b>
+    return `<div class="panel" style="margin-top:12px"><div class="hostcard">${av(d.host.a, d.host.n)}<div><b>${d.is_host ? 'أنت المضيف 🏠' : gx(d.host, 'المضيف: ', 'المضيفة: ') + esc(d.host.n)}</b>
       <p class="muted">${d.is_host ? 'ارسم جلستك، وأضف ما تحتاجه من الضيوف.' : 'السهرة في بيته.'}</p></div></div></div>`;
   }
   return `<div class="panel" style="margin-top:12px"><p>${(d.volunteers || []).length ? '' : 'لم يتطوع أحد للاستضافة. '}أي واحد منكم يقدر يختار المضيف.</p></div>`;
@@ -2914,7 +2955,7 @@ function controlsPanel(d) {
       <button class="btn small${v.resolved === 'home' ? ' primary' : ''}" style="flex:1" data-act="set-venue" data-v="home">البيت</button></div>
       <p class="muted" style="margin-top:8px;font-size:.82rem">تغيير المكان يعيد القرعة والمقاعد.</p></div>` : '';
   const hostPanel = v.resolved === 'home' && ph !== 'voting' ? `<form class="panel" data-form="set-host"><h3>المضيف</h3>
-      <p class="muted">${d.host ? `المضيف الآن: ${esc(d.host.n)}${(d.volunteers || []).length > 1 ? ' (بالقرعة بين المتطوعين)' : ''}.` : 'لا يوجد مضيف. اختر أحد المصوّتين.'}</p>
+      <p class="muted">${d.host ? `${gx(d.host, 'المضيف', 'المضيفة')} الآن: ${esc(d.host.n)}${(d.volunteers || []).length > 1 ? ' (بالقرعة بين المتطوعين)' : ''}.` : 'لا يوجد مضيف. اختر أحد المصوّتين.'}</p>
       <select name="host">${(d.roster || []).map(x => `<option value="${x.id}" ${d.host && d.host.id === x.id ? 'selected' : ''}>${esc(x.n)}${(d.volunteers || []).some(y => y.id === x.id) ? ' (متطوع)' : ''}</option>`).join('')}</select>
       <button class="btn block" style="margin-top:10px" type="submit">تعيين المضيف</button></form>` : '';
   return `<div class="panel"><h3>${esc(r.title)}</h3>
@@ -3000,10 +3041,10 @@ function membersPanel() {
       ${list.map(m => {
         const prot = m.is_admin || m.is_assistant, canAct = (me.is_admin || !prot) && can('members'), isMe = m.id === me.id;
         return `<div class="mrow">${av(m.a, m.n)}<span class="nm">${esc(m.n)}${isMe ? ' <small class="muted">(أنت)</small>' : ''}${m.is_admin ? '<span class="badge">أدمن</span>' : ''}${m.is_assistant ? '<span class="badge">مساعد</span>' : ''}${m.paused ? '<span class="badge" style="background:var(--danger)">موقوف</span>' : ''}</span>
-        ${me.is_admin && !m.is_admin ? `<button class="btn small" data-act="open-assistant" data-id="${m.id}" data-name="${esc(m.n)}" data-assistant="${m.is_assistant ? 1 : 0}" data-perms="${esc((m.perms || []).join(','))}">${m.is_assistant ? 'صلاحياته' : 'تعيين مساعد'}</button>` : ''}
+        ${me.is_admin && !m.is_admin ? `<button class="btn small" data-act="open-assistant" data-id="${m.id}" data-name="${esc(m.n)}" data-assistant="${m.is_assistant ? 1 : 0}" data-perms="${esc((m.perms || []).join(','))}">${m.is_assistant ? gx(m, 'صلاحياته', 'صلاحياتها') : gx(m, 'تعيين مساعد', 'تعيين مساعدة')}</button>` : ''}
         ${me.is_admin && !isMe ? `<button class="btn small" data-act="transfer" data-id="${m.id}" data-name="${esc(m.n)}">${S.confirmRm === 'tr' + m.id ? 'تأكيد نقل الإدارة' : 'اجعله الأدمن'}</button>` : ''}
         ${isMe ? `<button class="btn small" data-act="pause" data-id="${m.id}" data-p="${m.paused ? 0 : 1}">${m.paused ? 'تفعيل' : 'إيقاف مؤقت'}</button>` : ''}
-        ${canAct && !m.is_admin && !isMe ? `<button class="btn small danger" data-act="rm-member" data-id="${m.id}">${S.confirmRm === m.id ? 'متأكد؟ يحتاج موافقة أكثر من نصف المجموعة' : 'اقترح إخراجه'}</button>` : ''}</div>`;
+        ${canAct && !m.is_admin && !isMe ? `<button class="btn small danger" data-act="rm-member" data-id="${m.id}">${S.confirmRm === m.id ? 'متأكد؟ يحتاج موافقة أكثر من نصف المجموعة' : gx(m, 'اقترح إخراجه', 'اقترح إخراجها')}</button>` : ''}</div>`;
       }).join('')}
     </div>
     ${true ? `<form class="panel" data-form="rename-group"><h3>اسم المجموعة</h3><input name="name" maxlength="40" value="${esc(g.name)}" required>
@@ -3574,7 +3615,7 @@ function feedCard() {
     const [ic, t, a] = x.t === 'o_new' ? [kd.ic, `فُتح التصويت على «${x.title}»`, `data-act="open-outing" data-id="${x.id}"`]
       : x.t === 'o_done' ? ['📌', `تحدد الموعد والمكان: «${x.title}»`, `data-act="open-outing" data-id="${x.id}"`]
       : x.t === 'r_new' ? ['🎬', `جولة أفلام جديدة: «${x.title}»`, 'data-act="cine-open"']
-      : x.t === 'join' ? [null, `انضم ${x.n} إلى المجموعة 👋`, '']
+      : x.t === 'join' ? [null, `${gx(x, 'انضم', 'انضمت')} ${x.n} إلى المجموعة 👋`, '']
       : ['🗳️', `سؤال جديد: «${x.title}»`, 'data-act="to-polls"'];
     return `<button type="button" class="grow" ${a || 'disabled'}><span class="gic">${ic || av(x.a, x.n)}</span><span class="gtx"><b>${esc(t)}</b><small>${esc(ago(x.at))}</small></span>${a ? '<span class="uar">←</span>' : ''}</button>`;
   };
@@ -3933,7 +3974,7 @@ function moodModal() {
   const cur = S.dayMood;
   return `<div class="scrim" data-act="close-modal"><div class="sheet"><h3>مزاجك اليوم</h3>
     <p class="muted" style="font-size:.84rem;margin:4px 0 12px">يظهر لأفراد مجموعاتك اليوم فقط.</p>
-    <div class="moodgrid">${Object.entries(MOODS).map(([k, [l, e, s]]) => `<button type="button" class="moodopt" aria-pressed="${cur === k}" data-act="mymood-set" data-m="${k}"><span class="moodfig">${presetOf(S.me && S.me.avatar) ? ddSvg(presetOf(S.me.avatar).dd, 'full', null, k) : noCharSvg((S.me && S.me.name) || '', 'full', k)}</span><b class="moodlab">${ico(MOOD_IC[k])}${l}</b><small>${esc(s)}</small></button>`).join('')}</div>
+    <div class="moodgrid">${Object.keys(MOODS).map(k => [k, moodOf(k, S.me)]).map(([k, [l, e, s]]) => `<button type="button" class="moodopt" aria-pressed="${cur === k}" data-act="mymood-set" data-m="${k}"><span class="moodfig">${presetOf(S.me && S.me.avatar) ? ddSvg(presetOf(S.me.avatar).dd, 'full', null, k) : noCharSvg((S.me && S.me.name) || '', 'full', k)}</span><b class="moodlab">${ico(MOOD_IC[k])}${l}</b><small>${esc(s)}</small></button>`).join('')}</div>
     ${cur ? '<button type="button" class="btn block" style="margin-top:10px" data-act="mymood-set" data-m="">عادي · امسح مزاجي</button>' : ''}
     <button type="button" class="btn block" style="margin-top:8px" data-act="close-modal">إغلاق</button></div></div>`;
 }
@@ -4513,7 +4554,7 @@ function bdayPop() {
   const nx = (b.next || []);
   cards.push({ k: 'next', t: 'العيد الجاي', h: p
     ? `<div class="bdnext"><span class="bdav">${av(p.a, p.n)}</span><div><b>${esc(p.n)}</b><small>${bdWhen(p.days)}، ${esc(new Date(p.date + 'T12:00:00').toLocaleDateString('ar-u-nu-arab', { day: 'numeric', month: 'long' }))}</small></div>${p.days <= 7 ? URG : ''}</div>
-      <div class="ppm">كل اللي ترتّبونه هنا ما يشوفه ${esc(p.n)} 🤫</div>
+      <div class="ppm">كل اللي ترتّبونه هنا ما ${gx(p, 'يشوفه', 'تشوفه')} ${esc(p.n)} 🤫</div>
       ${nx.filter(x => x.id !== p.uid).length ? `<div class="fpls">${nx.filter(x => x.id !== p.uid).slice(0, 3).map(x => `<div class="fpl static"><span class="av">${av(x.a, x.n)}</span><span class="fpx"><b>${x.me ? 'أنت' : esc(x.n)}</b><small>${bdWhen(x.days)}</small></span>${x.me ? '' : `<button type="button" class="fpa" data-act="bd-pick" data-id="${x.id}">رتّب له</button>`}</div>`).join('')}</div>` : ''}`
     : mine ? `<div class="bdhero"><b>عيدك ${bdWhen(mine.days)}</b><small>إذا الشلة يرتّبون لك شي، ما راح تشوفه هنا 😉</small></div>`
     : `<div class="ppm">ما فيه أعياد ميلاد قريبة. تأكد إن كل واحد مضيف عيد ميلاده.</div><div class="ppb"><button type="button" class="p" data-act="open-profile">أضف عيد ميلادك</button></div>` });
@@ -4555,18 +4596,18 @@ function bdayPop() {
         : bk.claimed ? (bk.mine ? `<form class="fform" data-form="bd-booked"><input name="note" maxlength="120" placeholder="تفاصيل الحجز"><button type="submit">تم الحجز</button></form>` : '<div class="ppm">أحد الشلة تكفّل بالحجز.</div>')
         : '<div class="ppb"><button type="button" data-act="bd-book" data-a="claim">أنا أحجز</button></div>') : ''}` });
     cards.push({ k: 'bring', t: 'مين يجيب إيش', h: jobsList('bday', p.plan, p.jobs, 'مثال: الكيكة، البالونات') });
-    cards.push({ k: 'msgs', t: 'رسائل للعيد', h: `<div class="ppm">اكتب كلمة لـ${esc(p.n)}. ما تنفتح له إلا يوم عيده.</div>
+    cards.push({ k: 'msgs', t: 'رسائل للعيد', h: `<div class="ppm">اكتب كلمة لـ${esc(p.n)}. ما تنفتح ${gx(p, 'له إلا يوم عيده', 'لها إلا يوم عيدها')}.</div>
       <form class="fform col" data-form="bd-msg"><textarea name="body" maxlength="500" rows="3" placeholder="كل عام وأنت بخير…">${esc(p.msg || '')}</textarea><button type="submit">${p.msg ? 'تعديل رسالتي' : 'احفظ رسالتي'}</button></form>
       <div class="ppm">${p.msg_n ? `كتب ${n(p.msg_n)} من الشلة` : 'ما أحد كتب بعد'}</div>` });
     const t = p.taste || {}, rows = [];
     if ((t.food || []).length) rows.push(['الأكل', t.food.map(k => (PTYPES[k] || [k])[0]).join('، ')]);
     (t.cats || []).forEach(c => (c.likes || []).length && rows.push([TCAT[c.cat] || c.cat, c.likes.join('، ')]));
-    cards.push({ k: 'taste', t: 'ذوقه', h: rows.length ? `<div class="ppm">من «ذوقي» حق ${esc(p.n)}، يمكن يساعدكم في الهدية:</div><div class="bdtaste">${rows.slice(0, 6).map(([a, v]) => `<div><small>${esc(a)}</small><b>${esc(v)}</b></div>`).join('')}</div>` : `<div class="ppm">${esc(p.n)} ما عبّى «ذوقي» بعد.</div>` });
+    cards.push({ k: 'taste', t: gx(p, 'ذوقه', 'ذوقها'), h: rows.length ? `<div class="ppm">من «ذوقي» حق ${esc(p.n)}، يمكن يساعدكم في الهدية:</div><div class="bdtaste">${rows.slice(0, 6).map(([a, v]) => `<div><small>${esc(a)}</small><b>${esc(v)}</b></div>`).join('')}</div>` : `<div class="ppm">${esc(p.n)} ما ${gx(p, 'عبّى', 'عبّت')} «ذوقي» بعد.</div>` });
   }
   const st = mine && mine.days === 0 ? 'عيدك اليوم 🎉' : p ? `${p.days <= 7 ? URG : ''}${esc(p.n)}، ${bdWhen(p.days)}` : '';
   // one topic per card: his taste helps with the ideas, ordering goes with the money
   const join = (from, to, h, first, t) => { const i = cards.findIndex(c => c.k === from), x = cards.find(c => c.k === to); if (i < 0 || !x) return; const a = cards[i].h; x.h = first ? a + h + x.h : x.h + h + a; if (t) x.t = t; cards.splice(i, 1); };
-  join('taste', 'gift', '<div class="ppsec" style="margin-top:14px">ذوقه</div>');
+  join('taste', 'gift', `<div class="ppsec" style="margin-top:14px">${gx(p, 'ذوقه', 'ذوقها')}</div>`);
   join('order', 'pool', '<div class="ppsec" style="margin-top:14px">القطّة</div>', true, 'الشراء والقطّة');
   if (p) cards.push(threadCard('bday', p.plan, 'نقاش العيد 🤫'));
   return popCards('عيد ميلاد', 'cake', st, false, cards);
@@ -4592,7 +4633,7 @@ function crewHtml(d) {
   // until the group fills up, the empty places show stand-in characters (same look, same places)
   const used = new Set([S.me && S.me.avatar, ...ro.map(x => x.a)]), fill = PRESETS.filter(p => !used.has(p.id));
   for (let k = 0; ro.length < 7 && k < fill.length; k++) ro.push({ id: 'ph' + k, n: fill[k].name || '', a: fill[k].id, ph: 1 });
-  return `<div class="gocrew">${Array.from({ length: 7 }, (_, i) => { const x = ro[i]; return x ? `<button type="button" class="gcm${x.on ? ' on' : ''}${lit[x.id] > now ? ' lit' : ''}" data-act="crew-tap" data-id="${esc(x.id)}" aria-label="${esc(x.n)}">${presetOf(x.a) ? ddSvg(presetOf(x.a).dd, 'full') : noCharSvg(x.n, 'full')}${!x.ph && un[x.id] ? '<u class="gud"></u>' : ''}${!x.ph && lit[x.id] > now ? `<i class="gdm" data-act="dm-open" data-id="${esc(x.id)}">راسله</i>` : ''}</button>` : '<span></span>'; }).join('')}</div>`;
+  return `<div class="gocrew">${Array.from({ length: 7 }, (_, i) => { const x = ro[i]; return x ? `<button type="button" class="gcm${x.on ? ' on' : ''}${lit[x.id] > now ? ' lit' : ''}" data-act="crew-tap" data-id="${esc(x.id)}" aria-label="${esc(x.n)}">${presetOf(x.a) ? ddSvg(presetOf(x.a).dd, 'full') : noCharSvg(x.n, 'full')}${!x.ph && un[x.id] ? '<u class="gud"></u>' : ''}${!x.ph && lit[x.id] > now ? `<i class="gdm" data-act="dm-open" data-id="${esc(x.id)}">${gx(x, 'راسله', 'راسلها')}</i>` : ''}</button>` : '<span></span>'; }).join('')}</div>`;
 }
 /* ----- talking: a private chat from the group row, and talk under each night, outing or birthday ----- */
 const chatTime = at => { const d = new Date(at); return d.toLocaleTimeString('ar-u-nu-arab', { hour: 'numeric', minute: '2-digit' }); };
@@ -4719,7 +4760,7 @@ function foodMore(fb, o, voting, wp, ws, cur, nm) {
   if (o && wp && !voting && o.my_vote && ws && new Date(ws.starts_at).getTime() < now + 36e5) {
     const me = S.data && S.data.member && S.data.member.id, mine = (o.settle || []).filter(x => x.from.id === me || x.to.id === me), pm = o.pay && o.pay.mode;
     out.bill = { k: 'bill', t: 'الحساب', h: `<div class="fbill"><div><b>${money(o.total || 0, cur)}</b><small>المجموع</small></div><div><b>${o.share != null ? money(o.share, cur) : '—'}</b><small>${pm === 'kr' || pm === 'gulf' || pm === 'wb' ? 'نصيبك' : 'على كل واحد'}</small></div></div>
-      ${mine.length ? mine.map(x => x.from.id === me ? `<div class="settle out">ادفع لـ <b>${esc(x.to.n)}</b> <span>${money(x.amount, cur)}</span></div>` : `<div class="settle in"><b>${esc(x.from.n)}</b> يدفع لك <span>${money(x.amount, cur)}</span></div>`).join('') : o.total > 0 ? '<div class="ppm">حسابك مسوّى ✓</div>' : ''}
+      ${mine.length ? mine.map(x => x.from.id === me ? `<div class="settle out">ادفع لـ <b>${esc(x.to.n)}</b> <span>${money(x.amount, cur)}</span></div>` : `<div class="settle in"><b>${esc(x.from.n)}</b> ${gx(x.from, 'يدفع', 'تدفع')} لك <span>${money(x.amount, cur)}</span></div>`).join('') : o.total > 0 ? '<div class="ppm">حسابك مسوّى ✓</div>' : ''}
       ${hostRow(o)}${buddyRow(o)}${pm === 'kr' || pm === 'wb' ? `<div class="ppm">${n(o.pay.orders || 0)} من ${n(o.pay.going || 0)} سجّلوا طلباتهم${(o.pay.orders || 0) < (o.pay.going || 0) ? '، والناقص يُحسب بالمتوسط' : ' ✓'}</div><form class="fform" data-form="fbill-order"><input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="كم كان طلبك؟" value="${o.pay.my_order != null ? esc(o.pay.my_order) : ''}"><button type="submit">حفظ</button></form>` : ''}
       <form class="fform" data-form="fbill-add"><input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="دفعت الفاتورة؟ كم المبلغ" required><button type="submit">سجّل</button></form>
       ${(o.expenses || []).filter(e => e.mine).map(e => `<div class="fbk"><div><b>${money(e.amount, cur)}</b><small>دفعتها أنت · ${esc(e.title)}</small></div><button type="button" class="fpa" data-act="odel-exp" data-id="${e.id}">${S.arm === 'exp' + e.id ? 'تأكيد' : 'حذف'}</button></div>`).join('')}` };
@@ -5032,7 +5073,7 @@ function seatStrip() {
       cells += `<button type="button" class="sst ${cls}" data-act="seat-pick" data-r="${r}" data-s="${k}" ${cls === 'taken' ? 'disabled' : ''} aria-label="${esc(r + k)}${x && x.n ? ' ' + esc(x.n) : ''}">${x && x.n ? av(x.a, x.n) : ''}<small>${n(k)}</small>${x && x.booked ? '<i>✓</i>' : ''}</button>`; }
     return `<div class="srow"><b>${r}</b><div class="sseats">${cells}</div></div>`;
   }).join('');
-  const say = mine ? `مقعدك ${mine.row}${n(mine.seat)}${mine.booked ? ' · محجوز ✓' : ' · لم تحجزه بعد'}` : booker ? `${esc(booker.by_me ? 'أنت' : booker.by)} حجز ${booker.row}${n(booker.seat)} · اختر مقعدك جنبه` : 'اختر مقعدك';
+  const say = mine ? `مقعدك ${mine.row}${n(mine.seat)}${mine.booked ? ' · محجوز ✓' : ' · لم تحجزه بعد'}` : booker ? `${booker.by_me ? 'حجزت' : esc(booker.by) + gx({ n: booker.by }, ' حجز', ' حجزت')} ${booker.row}${n(booker.seat)} · اختر مقعدك جنبه` : 'اختر مقعدك';
   return `<div class="ppm" style="margin-bottom:8px">${say}</div><div class="sscreen">الشاشة</div>${strip}
     <div class="slegend"><span><i class="lg mine"></i>مقعدك</span><span><i class="lg held"></i>محجوز لكم</span><span><i class="lg free"></i>فاضي</span></div>
     <div class="ppb" style="margin-top:8px">${mine && !mine.booked ? '<button type="button" class="p" data-act="seat-booked">حجزته ✓</button>' : ''}<button type="button" data-act="seat-form">${mine ? 'غيّر من رسالة الحجز' : 'حجزت مقاعد؟'}</button></div>`;
@@ -5151,7 +5192,7 @@ function statusCard() {
   const ps = ((S.gst && S.gst.people) || []).filter(m => m.mood || m.away_from || m.mute); if (!ps.length) return '';
   const fmtD = k => { const d = new Date(k + 'T12:00:00'); return `${n(d.getDate())}/${n(d.getMonth() + 1)}`; };
   return `<div class="panel" style="margin-bottom:12px"><b>حال المجموعة اليوم</b><div class="glist" style="margin-top:8px">${ps.map(m => {
-    const bits = [m.mood && MOODS[m.mood] ? MOODS[m.mood][1] + ' ' + MOODS[m.mood][0] : '', m.away_from ? `${m.away_kind === 'travel' ? 'مسافر' : 'مو موجود'} ${fmtD(m.away_from)}–${fmtD(m.away_to)}` : '', m.mute ? 'صامت اليوم' : ''].filter(Boolean);
+    const bits = [m.mood && MOODS[m.mood] ? MOODS[m.mood][1] + ' ' + moodOf(m.mood, m)[0] : '', m.away_from ? `${m.away_kind === 'travel' ? gx(m, 'مسافر', 'مسافرة') : gx(m, 'مو موجود', 'مو موجودة')} ${fmtD(m.away_from)}–${fmtD(m.away_to)}` : '', m.mute ? gx(m, 'صامت اليوم', 'صامتة اليوم') : ''].filter(Boolean);
     return `<div class="grow"><span class="gic">${av(m.a, m.n)}</span><span class="gtx"><b>${esc(m.mine ? 'أنت' : m.n)}</b><small>${esc(bits.join(' · '))}</small></span></div>`; }).join('')}</div></div>`;
 }
 
@@ -5302,11 +5343,11 @@ const PAYM = {
   wb: ['Woody Buddy', 'كل واحد يعزم واحد: قرعة سرّية، وتدفع طلب رفيقك', 'wheel']
 };
 /* Woody Buddy: I only ever see who I treat, never who treats me */
-const buddyRow = (o) => { const p = o.pay || {}, b = p.buddy, cur = o.currency; if (p.mode !== 'wb') return ''; return `<div class="fbk">${b ? av(b.a, b.n) : ico('wheel')}<div><b>${b ? 'رفيقك: ' + esc(b.n) : 'رفيقك بالقرعة'} 🤠</b><small>${b ? (b.order != null ? `الطلب ${money(b.order, cur)} · حسابه عليك` : 'حسابه عليك · الطلب لم يُسجّل بعد') : 'تُسحب بعد انتهاء التصويت، ولا أحد يعرف من يعزمه'}</small></div></div>`; };
+const buddyRow = (o) => { const p = o.pay || {}, b = p.buddy, cur = o.currency; if (p.mode !== 'wb') return ''; return `<div class="fbk">${b ? av(b.a, b.n) : ico('wheel')}<div><b>${b ? gx(b, 'رفيقك: ', 'رفيقتك: ') + esc(b.n) : 'رفيقك بالقرعة'} 🤠</b><small>${b ? (b.order != null ? `الطلب ${money(b.order, cur)} · حسابه عليك` : 'حسابه عليك · الطلب لم يُسجّل بعد') : 'تُسحب بعد انتهاء التصويت، ولا أحد يعرف من يعزمه'}</small></div></div>`; };
 /* Boss Toss: who treats everyone, or the button to be the one */
 const hostRow = o => { const p = o.pay || {}; if (p.mode !== 'gulf') return '';
   if (!p.host) return `<div class="fbk">${ico('trophy')}<div><b>ما أحد تكفّل بعد</b><small>أول من يضغط يصير العازم. وإذا ما تكفّل أحد، تنقسم الفاتورة بالتساوي</small></div></div><div class="ppb"><button type="button" class="p" data-act="opay" data-a="host">أنا عازمكم 👑</button></div>`;
-  return `<div class="fbk ok">${p.host_mine ? ico('trophy') : av(p.host.a, p.host.n)}<div><b>${p.host_mine ? 'أنت العازم' : esc(p.host.n) + ' عازمكم'} 👑</b><small>${p.host_mine ? 'الفاتورة كلها عليك' : 'ما تدفع شي'}</small></div>${p.host_mine ? `<button type="button" class="fpa" data-act="opay" data-a="unhost">${armL('opay-unhost', 'تراجع')}</button>` : ''}</div>`; };
+  return `<div class="fbk ok">${p.host_mine ? ico('trophy') : av(p.host.a, p.host.n)}<div><b>${p.host_mine ? 'أنت العازم' : esc(p.host.n) + gx(p.host, ' عازمكم', ' عازمتكم')} 👑</b><small>${p.host_mine ? 'الفاتورة كلها عليك' : 'ما تدفع شي'}</small></div>${p.host_mine ? `<button type="button" class="fpa" data-act="opay" data-a="unhost">${armL('opay-unhost', 'تراجع')}</button>` : ''}</div>`; };
 function payPick(sel = 'en', hc = 4) {
   return `<label>اقتراحك لنظام الدفع <small class="muted">· والمجموعة تصوّت عليه</small></label><div class="paym" role="radiogroup">${Object.entries(PAYM).map(([k, [l, d, ic]]) => `<label class="paymb"><input type="radio" name="paym" value="${k}" ${k === sel ? 'checked' : ''}>${ico(ic)}<b>${l}</b><small>${d}</small></label>`).join('')}</div>
     <label class="hostck"><input type="checkbox" name="ihost"><span><b>أنا العازم 👑</b><small>اكتب سعر الشخص للمطاعم بالأسفل، أو اتركه ونقدّره لك بعد فتح التصويت</small></span></label>
@@ -5335,7 +5376,7 @@ function hostModal() {
 }
 /* the first person who says «أنا العازم» settles the payment at once; place and time stay open. One row under the choices always says where Boss Toss stands, so nothing moves */
 const payVote = o => { const p = o.pay || {}, v = p.votes || {}, set = !!p.host, pick = S.odraft.pay === 'gulf'; return `<div class="fpls pvote${set ? ' set' : ''}">${Object.entries(PAYM).map(([k, [l, d, ic]]) => vrow({ ic, title: l, sub: d, on: set ? k === 'gulf' : S.odraft.pay === k, n: v[k] || 0, attrs: `data-act="opick-pay" data-m="${k}"${set ? ' disabled' : ''}` })).join('')}</div>
-  <div class="fbk hostq${set ? ' ok' : ''}">${set && !p.host_mine ? av(p.host.a, p.host.n) : ico('trophy')}<div>${set ? `<b>${p.host_mine ? 'أنت العازم' : esc(p.host.n) + ' عازمكم'} 👑</b><small>${p.host_mine && hostCost(o).cNow ? `تقريباً ${n(hostCost(o).cNow)} الآن، ${n(hostCost(o).cAll)} للكل` : 'حُسم الدفع، وباقي المكان والموعد'}</small>`
+  <div class="fbk hostq${set ? ' ok' : ''}">${set && !p.host_mine ? av(p.host.a, p.host.n) : ico('trophy')}<div>${set ? `<b>${p.host_mine ? 'أنت العازم' : esc(p.host.n) + gx(p.host, ' عازمكم', ' عازمتكم')} 👑</b><small>${p.host_mine && hostCost(o).cNow ? `تقريباً ${n(hostCost(o).cNow)} الآن، ${n(hostCost(o).cAll)} للكل` : 'حُسم الدفع، وباقي المكان والموعد'}</small>`
     : pick ? '<b>تكون أنت العازم؟</b><small>يُحسم الدفع، ويبقى المكان والموعد</small>' : v.gulf ? '<b>Boss Toss ينقصه عازم</b><small>ما يُعتمد إلا إذا أحد عزم</small>' : '<b>تبي تعزم الكل؟</b><small>اختر Boss Toss</small>'}</div>
     ${p.host_mine ? `<button type="button" class="fpa" data-act="opay" data-a="unhost">${armL('opay-unhost', 'تراجع')}</button>` : !set && pick ? `<button type="button" class="fpa dark" data-act="host-ask">أنا العازم</button>` : ''}</div>`; };
 function payBody(o) {
@@ -5511,7 +5552,7 @@ function outingBody(o) {
         ? `<div class="bkok"><span>✅</span><div><b>تم الحجز${bk.by ? ' · ' + esc(bk.mine ? 'بواسطتك' : bk.by.n) : ''}</b>${bk.note ? `<small>${esc(bk.note)}</small>` : ''}</div>${bk.mine || org ? `<button type="button" class="btn small" data-act="obook" data-a="undo">تعديل</button>` : ''}</div>`
         : bk.by ? (bk.mine
           ? `<form data-form="obook-done"><b>أنت ستحجز الطاولة</b><input name="note" maxlength="120" placeholder="مثال: محجوز باسم عبود · طاولة لـ ٨ · الساعة ٩" style="margin-top:8px"><div class="row" style="margin-top:10px"><button class="btn primary" style="flex:1" type="submit">تم الحجز ✓</button><button type="button" class="btn" data-act="obook" data-a="release">تراجع</button></div></form>`
-          : `<div class="bkok"><span>⏳</span><div><b>${esc(bk.by.n)} سيحجز الطاولة</b><small>لم يؤكد الحجز بعد</small></div>${org ? `<button type="button" class="btn small" data-act="obook" data-a="release">إلغاء</button>` : ''}</div>`)
+          : `<div class="bkok"><span>⏳</span><div><b>${esc(bk.by.n)} ${gx(bk.by, 'سيحجز', 'ستحجز')} الطاولة</b><small>${gx(bk.by, 'لم يؤكد', 'لم تؤكد')} الحجز بعد</small></div>${org ? `<button type="button" class="btn small" data-act="obook" data-a="release">إلغاء</button>` : ''}</div>`)
         : `<p class="muted" style="margin:0 0 10px">لم يتكفّل أحد بالحجز بعد${wp ? ' في ' + esc(wp.name) : ''}.</p><button type="button" class="btn primary block" data-act="obook" data-a="claim">أنا أحجز 🙋</button>`}</div>`; }
     // quiz rules & game (to be designed)
     if (quiz) body += `<h2>المسابقة 🧠</h2><div class="panel qzsoon"><div class="bkok"><span>🔔</span><div><b>الأنظمة والأسئلة قريباً</b><small>الجوال بازر، الأسئلة على الشاشة، وحماية من الغش</small></div></div>${o.note ? `<p class="qrules"><b>الشروط:</b> ${esc(o.note)}</p>` : ''}</div>`;
@@ -5535,9 +5576,9 @@ function outingBody(o) {
     body += `<h2>${rest ? 'الفاتورة 🧾' : 'التكاليف 💰'}</h2><div class="panel">
       <div class="tiles mt" style="margin:0 0 12px"><div class="tile"><b>${money(o.total, o.currency)}</b><span>المجموع</span></div><div class="tile"><b>${o.share != null ? money(o.share, o.currency) : '—'}</b><span>${rest && o.pay && (o.pay.mode === 'kr' || o.pay.mode === 'gulf' || o.pay.mode === 'wb') ? 'نصيبك' : 'نصيب كل شخص'}</span></div></div>
       ${rest && o.pay && going ? buddyRow(o) : ''}${rest && o.pay && (o.pay.mode === 'kr' || o.pay.mode === 'wb') && going ? `<form data-form="opay-order" class="row" style="margin:0 0 12px"><input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="كم كان طلبك؟" value="${o.pay.my_order != null ? esc(o.pay.my_order) : ''}" style="flex:1"><button class="btn small" type="submit">${o.pay.my_order != null ? 'تحديث طلبي' : 'سجّل طلبي'}</button></form>` : ''}
-      ${myBal.length ? myBal.map(s => s.from.id === d.member.id ? `<div class="settle out">ادفع لـ <b>${esc(s.to.n)}</b> <span>${money(s.amount, o.currency)}</span></div>` : `<div class="settle in"><b>${esc(s.from.n)}</b> يدفع لك <span>${money(s.amount, o.currency)}</span></div>`).join('')
+      ${myBal.length ? myBal.map(s => s.from.id === d.member.id ? `<div class="settle out">ادفع لـ <b>${esc(s.to.n)}</b> <span>${money(s.amount, o.currency)}</span></div>` : `<div class="settle in"><b>${esc(s.from.n)}</b> ${gx(s.from, 'يدفع', 'تدفع')} لك <span>${money(s.amount, o.currency)}</span></div>`).join('')
         : o.total > 0 && going ? '<p class="muted">حسابك مسوّى ✓</p>' : ''}
-      ${o.expenses.length ? `<details style="margin-top:10px"><summary class="muted">كل المصاريف (${n(o.expenses.length)})</summary>${o.expenses.map(e => `<div class="bring"><div class="bt"><b>${esc(e.title)}</b><small>دفعها ${esc(e.payer.n)}</small></div><b>${money(e.amount, o.currency)}</b>
+      ${o.expenses.length ? `<details style="margin-top:10px"><summary class="muted">كل المصاريف (${n(o.expenses.length)})</summary>${o.expenses.map(e => `<div class="bring"><div class="bt"><b>${esc(e.title)}</b><small>${gx(e.payer, 'دفعها', 'دفعتها')} ${esc(e.payer.n)}</small></div><b>${money(e.amount, o.currency)}</b>
         ${e.mine || org ? `<button type="button" class="x" data-act="odel-exp" data-id="${e.id}" aria-label="حذف">✕</button>` : ''}</div>`).join('')}</details>` : ''}
       ${going ? `<form data-form="oadd-exp" style="margin-top:12px"><b>دفعت شيئاً؟</b><div class="row" style="margin-top:8px"><input name="title" maxlength="60" placeholder="${rest ? 'مثال: الفاتورة' : 'مثال: فحم وحطب'}" required style="flex:1"><input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="المبلغ" required style="flex:0 0 96px"></div>
         <button class="btn block" style="margin-top:10px" type="submit">تسجيل</button></form><p class="muted" style="font-size:.8rem;margin-top:6px">${rest && o.pay && o.pay.mode === 'gulf' ? 'العزيمة على العازم: يدفع الفاتورة كاملة، ومن دفع شيئاً يسترده منه.' : rest && o.pay && o.pay.mode === 'wb' ? 'كل واحد يعزم رفيقه: سجّلوا طلباتكم، ويدفع كل واحد طلب رفيقه (مع الضريبة والخدمة)' : rest && o.pay && o.pay.mode === 'kr' ? 'كل واحد يدفع طلبه: سجّلوا طلباتكم، وتوزّع الفاتورة (مع الضريبة والخدمة) بنسبة كل طلب.' : 'تُقسم التكاليف بالتساوي على الحاضرين'}، ويحسب التطبيق من يدفع لمن بأقل عدد تحويلات.</p>` : ''}</div>`;
@@ -6136,7 +6177,7 @@ const acts = {
     try { if (navigator.share) { await navigator.share({ text }); return; } } catch { return; }
     try { await navigator.clipboard.writeText(text); toast('نُسخ رابط الدعوة'); } catch { toast(inviteLink(g.invite_code)); }
   },
-  'mymood-set': t => guard(async () => { const m = t.dataset.m || null; await rpc('set_mood', { p_mood: m }); S.dayMood = m; S.modal = null; loadMoods().then(() => renderSoft()); render(); toast(m ? `مزاجك اليوم: ${MOODS[m][1]} ${MOODS[m][0]}` : 'رجعت عادي'); }),
+  'mymood-set': t => guard(async () => { const m = t.dataset.m || null; await rpc('set_mood', { p_mood: m }); S.dayMood = m; S.modal = null; loadMoods().then(() => renderSoft()); render(); toast(m ? `مزاجك اليوم: ${MOODS[m][1]} ${moodOf(m, S.me)[0]}` : 'رجعت عادي'); }),
   'rail-today': () => { S.railDay = null; render(); },
   'day-new': () => { S.goPop = 'new'; S.popIn = true; renderSoft(); S.popIn = false; },
   'bp-open': () => { const a = S.me && S.me.avatar; S.modal = { type: 'builder', tab: 'wear', o: isBuilt(a) ? bpOf(a) : bpFix({ g: 0, skin: 1, body: 1, hair: 5, beard: 1, glass: 0, wear: 3 }) }; render(); },
