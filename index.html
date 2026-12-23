@@ -425,7 +425,10 @@ label.btn{margin:0;font-size:.9rem}
 .mrow2 .thumb img{width:100%;height:100%;object-fit:cover}
 .mrow2 .nm{flex:1;min-width:0}
 .mrow2 small{display:block;color:var(--muted)}
-.row .tm{min-width:44px;padding:0 10px}
+.row .tm{min-width:44px;padding:0 10px}.lens{vertical-align:-4px}
+/* iPhone draws date fields wider than their box unless told not to */
+input[type=datetime-local],input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;box-sizing:border-box;min-height:48px;line-height:1.3}input::-webkit-date-and-time-value{text-align:start;margin:0;min-height:1.3em}
+#movies .row>*{margin:0;min-height:52px;height:auto;box-sizing:border-box;border-radius:14px}#movies .pick{flex:0 0 78px;display:flex;align-items:center;justify-content:center;gap:0;padding:0;border:2px dashed #c3c2ca;background-color:#fff}#movies .pick.has{border-style:solid;border-color:#121212}
 .row input[name=mt].linked{border-color:var(--brass)}
 .danger-zone{margin-top:22px;padding-top:14px;border-top:1px solid var(--velvet-3)}
 
@@ -1644,16 +1647,16 @@ const ERR = { ticket_count: 'عدد التذاكر لازم يساوي عدد ا
   need_one_place:'أضف مكاناً واحداً على الأقل', bad_place:'المكان غير صحيح', car_full:'السيارة ممتلئة', own_car:'هذه سيارتك', seats_taken:'عدد الركاب أكثر من المقاعد', bad_amount:'المبلغ غير صحيح', cancelled:'الطلعة ملغاة', bad_action:'إجراء غير صحيح',
   bad_taste:'اختيار غير صحيح', forbidden_rec:'', already_suggested:'هذا الفيلم مقترح مسبقاً في المجموعة',
   unauthorized:'انتهت الجلسة، سجّل الدخول من جديد', forbidden:'ليست لديك صلاحية لهذا الإجراء', not_member:'لست عضواً في هذه المجموعة',
-  voting_closed:'انتهى وقت التصويت', no_active_round:'لا توجد جولة حالية', bad_movie:'الفيلم غير صحيح', bad_slot:'الموعد غير صحيح',
+  voting_closed:'انتهى وقت التصويت', no_active_round:'لا توجد سهرة حالية', bad_movie:'الفيلم غير صحيح', bad_slot:'الموعد غير صحيح',
   bad_guests:'عدد المعزومين من ١ إلى ١٥', name_required:'اكتب الاسم', need_two_movies:'أضف فيلمين على الأقل', need_one_slot:'أضف موعداً واحداً على الأقل',
-  vote_deadline_past:'إغلاق التصويت يجب أن يكون في المستقبل', title_required:'اكتب عنواناً للجولة', voting_still_open:'التصويت ما زال مفتوحاً',
+  vote_deadline_past:'إغلاق التصويت يجب أن يكون في المستقبل', title_required:'اكتب عنواناً للسهرة', voting_still_open:'التصويت ما زال مفتوحاً',
   voting_not_open:'التصويت ليس مفتوحاً', bad_image:'تعذّر قراءة الصورة، جرّب صورة أخرى', bad_body:'اكتب نص الإعلان (حتى ٥٠٠ حرف)',
   vote_first:'صوّت أولاً', paused:'حسابك موقوف مؤقتاً في هذه المجموعة', bad_food:'خيار الطعام غير صحيح', bad_seats:'عدد المقاعد من ١ إلى ١٠٠',
   seats_locked:'لا يمكن تغيير عدد المقاعد بعد إغلاق التصويت', push_failed:'ما قدرنا نفعّل التنبيهات. جرّب مرة ثانية', too_many:'وصلت إلى الحد الأقصى', bad_title:'اكتب العنوان', bad_template:'القالب غير صالح',
   rating_closed:'انتهى وقت التقييم', not_participant:'التقييم لمن حضر هذه السهرة فقط', bad_stars:'اختر من نجمة إلى خمس', not_found:'العنصر غير موجود',
   bad_url:'الرابط غير صحيح', pick_permission:'اختر صلاحية واحدة على الأقل', bad_perm:'صلاحية غير صحيحة', bad_member:'العضو غير موجود أو لم يصوّت', changed_once:'غيّرت اختيارك مرة، وما تقدر تغيّره ثانية', too_small:'ما يمكن إخراج أحد وأنتم اثنين بس. تقدر تطلع أنت من المجموعة', bad_price:'السعر غير صحيح',
   upload_failed:'تعذّر رفع الملف، حاول مرة أخرى', bad_avatar:'اختيار غير صحيح', avatar_locked:'شخصيتك ثابتة — تستطيع تغيير الشعر والوزن فقط', bad_count:'عدد الصور غير صحيح', network:'تعذّر الاتصال، تحقق من الإنترنت',
-  bad_kind:'اختر نوع المجموعة', bad_dates:'التاريخ غير صحيح', bad_code:'رمز الدعوة غير صحيح', group_full:'المجموعة ممتلئة (٥٠ عضواً)', admin_must_transfer:'انقل الإدارة لعضو آخر قبل المغادرة',
+  bad_kind:'اختر نوع المجموعة', bad_dates:'التاريخ غير صحيح', bad_code:'رمز الدعوة غير صحيح', group_full:'المجموعة ممتلئة (٥٠ عضواً)',
   pick_venue:'اختر: سينما أم بيت', bad_venue:'اختيار غير صحيح', not_home:'السهرة ليست في البيت', venue_unknown:'لم يُحسم مكان السهرة بعد',
   bad_layout:'خريطة المقاعد غير صالحة', seats_not_open:'اختيار المقاعد يُفتح بعد إغلاق التصويت', not_confirmed:'المقاعد للمؤكَّدين فقط، وأنت في الانتظار',
   seat_taken:'هذا المقعد محجوز', seat_pinned:'ثبّت المضيف مقعدك، ولا يمكن تغييره', bad_seat:'المقعد غير موجود', taken:'أخذه شخص آخر',
@@ -1701,20 +1704,6 @@ async function tmdb(path, params = {}) {
 }
 const IMG = (p, w = 'w342') => p ? (String(p).startsWith('data:') ? p : `https://image.tmdb.org/t/p/${w}${p}`) : '';
 
-const PERMS = [
-  ['create_round', 'إنشاء جولة جديدة', 'الأفلام والمواعيد والصور والقوالب'],
-  ['control_round', 'إدارة الجولة', 'الإغلاق والتمديد، حسم التعادل والمكان والمضيف، الإلغاء والإنهاء'],
-  ['members', 'إدارة الأعضاء', 'رمز الدعوة، الإيقاف والحذف (لا تشمل الأدمن ولا المساعد)'],
-  ['announce', 'لوحة الإعلانات', 'نشر الإعلانات وحذفها'],
-  ['remind', 'تذكير الأعضاء', 'إرسال تذكير بالواتساب لمن لم يصوّت'],
-  ['organize', 'التنظيم', 'المكان والمقاعد والتذاكر والمهام وقائمة ما يُجلب']
-];
-const ACTIONS = { create_round:'أنشأ جولة جديدة', close_voting:'أغلق التصويت', update_deadline:'عدّل موعد الإغلاق', set_winner:'اعتمد النتيجة',
-  archive_round:'أنهى الجولة', cancel_night:'ألغى السهرة أو أعادها', update_round_info:'عدّل المكان أو المقاعد أو التذاكر', set_venue:'حسم مكان السهرة',
-  set_host:'اختار المضيف', reset_invite:'غيّر رمز الدعوة', remove_member:'حذف عضواً', set_paused:'أوقف عضواً أو فعّله',
-  post_announcement:'نشر إعلاناً', delete_announcement:'حذف إعلاناً', set_poster:'غيّر صورة فيلم', new_poster_upload:'رفع صورة',
-  add_task:'أضاف مهمة', delete_task:'حذف مهمة', save_template:'حفظ قالباً', delete_template:'حذف قالباً', delete_suggestion:'حذف اقتراحاً',
-  set_layout:'عدّل خريطة المقاعد', assign_seat:'وضع شخصاً في مقعد', add_bring_item:'أضاف إلى قائمة ما يُجلب', add_ticket:'رفع تذكرة' };
 const BADGES = { regular:'الحاضر الدائم', critic:'الناقد', taste:'صاحب الذوق' };
 const COUNTRIES = [['SA','السعودية'],['AE','الإمارات'],['KW','الكويت'],['QA','قطر'],['BH','البحرين'],['OM','عُمان'],['EG','مصر'],['JO','الأردن'],
   ['LB','لبنان'],['IQ','العراق'],['MA','المغرب'],['TN','تونس'],['DZ','الجزائر'],['TR','تركيا'],['ES','إسبانيا'],['FR','فرنسا'],['DE','ألمانيا'],
@@ -1916,7 +1905,7 @@ const gx = (x, m, f) => womanOf(x) ? f : m;
 const moodOf = (k, x) => { const m = MOODS[k]; return womanOf(x) ? [MOODS_W[k][0], m[1], MOODS_W[k][1]] : m; };
 const MOODS_W = { sleepy: ['نعسانة', 'ما راح تطلع اليوم'], hungry: ['جوعانة', 'أي أحد يبغى يتعشى؟'], gloomy: ['مو رايقة', 'عليها غيمة اليوم · لا تدعوها'], excited: ['متحمّسة', 'جاهزة لأي طلعة!'] };
 /* the same screens speak to a woman in the feminine. Applied to the app's own words just before they are painted; what people write (chats, titles, notes, fields) is left alone */
-const FEM_P = [['تكون أنت العازم', 'تكونين أنتِ العازمة'], ['ستقوم أنت بالعزيمة', 'ستقومين أنتِ بالعزيمة'], ['أنت العازم', 'أنتِ العازمة'], ['أنا العازم', 'أنا العازمة'], ['أنت المضيف', 'أنتِ المضيفة'], ['أنت المنظّم', 'أنتِ المنظّمة'], ['أنت من يشتري', 'أنتِ من يشتري'],
+const FEM_P = [['تكون أنت العازم', 'تكونين أنتِ العازمة'], ['ستقوم أنت بالعزيمة', 'ستقومين أنتِ بالعزيمة'], ['أنت العازم', 'أنتِ العازمة'], ['أنا العازم', 'أنا العازمة'], ['أنت المضيف', 'أنتِ المضيفة'], ['أنت من يشتري', 'أنتِ من يشتري'],
   ['أنت مو موجود', 'أنتِ مو موجودة'], ['لست عضواً', 'لستِ عضوة'], ['أنت عضو', 'أنتِ عضوة'], ['أني مشغول', 'أني مشغولة'], ['أنك مسافر', 'أنك مسافرة'], ['أنت مبدئياً', 'أنتِ مبدئياً'], ['مشغول في هذه الأيام', 'مشغولة في هذه الأيام'], ['لم تصوّت', 'لم تصوّتي'],
   ['فلم تدخل', 'فلم تدخلي'], ['تدخله مرة', 'تدخلينه مرة'], ['تطلع أنت من', 'تطلعين أنتِ من'], ['متى فاضي', 'متى فاضية'], ['ليست لديك', 'ليست لديكِ']];
 const FEM_W = { اختر: 'اختاري', اضغط: 'اضغطي', اكتب: 'اكتبي', أضف: 'أضيفي', أضفه: 'أضيفيه', اسحب: 'اسحبي', افتح: 'افتحي', جرّب: 'جرّبي', حدّد: 'حدّدي', أدخل: 'أدخلي', سجّل: 'سجّلي', ارفع: 'ارفعي', أرسل: 'أرسلي', ابحث: 'ابحثي', حاول: 'حاولي', أعد: 'أعيدي', فعّل: 'فعّلي', ابدأ: 'ابدئي', انسخ: 'انسخي', الصق: 'الصقي', اسأل: 'اسألي', ادعُ: 'ادعي', احذف: 'احذفي', عدّل: 'عدّلي', غيّر: 'غيّري', تأكد: 'تأكدي', راجع: 'راجعي', راجِع: 'راجعي', قيّم: 'قيّمي', خذ: 'خذي', اقترح: 'اقترحي', اقترحه: 'اقترحيه', اترك: 'اتركي', اتركه: 'اتركيه', أغلق: 'أغلقي',
@@ -2127,7 +2116,6 @@ async function load(forceHome) {
     S.annSeen = ls.get('mn_ann_' + S.gid) || ((d.announcements || [])[0] || {}).created_at || '0';
   }
   if (S.view === 'admin' && !canManage()) S.view = 'home';
-  if (S.tab === 'members' && !can('members') && !d.member.is_admin) S.tab = 'round';
   return changed;
 }
 async function refresh(silent) {
@@ -2347,7 +2335,7 @@ function votingView(d) {
   return `${banner(d)}${placeLine(d)}${seatBar(d)}
     <h2>اختر الفيلم</h2><div class="mgrid2">${d.movies.map(m => movieCard(m, dr.movie === m.id, true)).join('')}</div>
     <h2>والموعد</h2><div class="slotgrid">${d.slots.map(s => slotTicket(s, dr.slot === s.id)).join('')}</div>
-    <p class="muted" style="font-size:.82rem;margin-top:8px">${d.venue && d.venue.allow_home ? 'إن صارت السهرة في السينما' : 'في السينما'} يختار المنظّم بعد التصويت أقرب عرض لهذا الموعد، ويظهر لكم مع زر الحجز.</p>
+    <p class="muted" style="font-size:.82rem;margin-top:8px">${d.venue && d.venue.allow_home ? 'إن صارت السهرة في السينما' : 'في السينما'} يُختار بعد التصويت أقرب عرض لهذا الموعد، ويظهر لكم مع زر الحجز.</p>
     ${venuePicker(d)}
     ${d.not_voted.length ? `<p class="muted" style="margin-top:12px">لم يصوّتوا بعد: ${d.not_voted.map(x => esc(x.n)).join('، ')}</p>` : `<p class="muted" style="margin-top:12px">صوّت الجميع.</p>`}
     ${foodPicker(d)}
@@ -2388,10 +2376,10 @@ function seatMap(d, interactive) {
   const mySeat = (d.seatmap || []).find(s => s.id === me);
   return `<div class="seatwrap"><div class="screen"></div><div class="screenlbl">${home ? 'التلفاز' : 'الشاشة'}</div>
     <div class="sgrid" style="grid-template-columns:repeat(${W},40px)">${cells}</div></div>
-    <div class="legend"><span><i></i>متاح</span><span><i class="m"></i>مقعدك</span><span><i class="t"></i>محجوز</span><span>📌 ثبّته ${home ? 'المضيف' : 'المنظّم'}</span></div>
+    <div class="legend"><span><i></i>متاح</span><span><i class="m"></i>مقعدك</span><span><i class="t"></i>محجوز</span><span>📌 ${home ? 'ثبّته المضيف' : 'مثبّت'}</span></div>
     ${interactive && mySeat ? `<p class="muted" style="text-align:center;margin-top:6px">مقعدك: <b style="color:var(--ivory)">${esc(mySeat.k)}</b>${mySeat.pinned ? '' : '. اضغط مقعداً آخر متاحاً لتغييره.'}</p>` : ''}
     ${interactive && !mySeat && conf ? '<p class="muted" style="text-align:center;margin-top:6px">اضغط على مقعد متاح لتحجزه.</p>' : ''}
-    ${interactive && boss ? `<div class="bossbar"><b>${home ? 'أنت المضيف' : 'أنت المنظّم'}: الكلمة الأخيرة لك</b>
+    ${interactive && boss ? `<div class="bossbar"><b>${home ? 'أنت المضيف: الكلمة الأخيرة لك' : 'ترتيب المقاعد متاح للجميع'}</b>
       <label for="seatFor" style="margin-top:6px">ضع شخصاً في مقعد</label>
       <select id="seatFor" data-act-change="seat-for"><option value="">— اختر شخصاً ثم اضغط المقعد —</option>${(d.roster || []).map(x => `<option value="${x.id}" ${S.seatFor === x.id ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select>
       <label class="toggle" style="margin-top:8px"><input type="checkbox" data-act="pin-mode" ${S.pinMode ? 'checked' : ''}><span>تثبيت (لا يستطيع تغييره)</span></label>
@@ -2413,7 +2401,7 @@ function ticketsSection(d) {
   if (venueOf(d) !== 'cinema' || d.round.phase !== 'done') return '';
   const r = d.round, mine = d.my_tickets || [], list = d.buy_list;
   const mode = r.ticket_mode === 'each' ? 'كل شخص يشتري تذكرته ويرفعها هنا.'
-    : d.buyer ? (d.buyer.id === d.member.id ? 'أنت من يشتري التذاكر للجميع. ارفع تذكرة كل شخص باسمه.' : 'أحد الشلة يشتري التذاكر للجميع، وتطلع تذكرتك هنا.') : 'سيحدد المنظّم من يشتري التذاكر.';
+    : d.buyer ? (d.buyer.id === d.member.id ? 'أنت من يشتري التذاكر للجميع. ارفع تذكرة كل شخص باسمه.' : 'أحد الشلة يشتري التذاكر للجميع، وتطلع تذكرتك هنا.') : 'لم يتكفّل أحد بشراء التذاكر بعد.';
   let out = `<h2>تذكرتي</h2>`;
   out += mine.length ? mine.map((t, i) => `<div class="myticket"><span style="font-size:1.6rem">🎟️</span><b>تذكرتك${mine.length > 1 ? ' ' + n(i + 1) : ''}</b>
       <button type="button" class="btn small" style="border-color:var(--ink);color:var(--ink)" data-act="view-ticket" data-path="${esc(t.path)}">عرض</button>
@@ -2451,7 +2439,7 @@ function showSection(d) {
   const card = sh ? `<div class="showcard"><div class="sc-ic">🎟️</div><div class="sc-t"><small>موعد العرض</small><b>${esc(fmt(sh.at))}</b>
       <span>${esc(sh.cinema)}${sh.format ? ` <i class="fmt">${esc(sh.format)}</i>` : ''}</span></div></div>
       ${sh.url ? `<a class="btn primary block" style="margin-top:12px;text-decoration:none" href="${esc(sh.url)}" target="_blank" rel="noopener">احجز التذاكر ↗</a>` : ''}` : '';
-  if (!org) return `<h2>موعد العرض</h2>${sh ? `<div class="panel">${card}</div>` : '<div class="panel"><p class="muted">سيحدد المنظّم موعد العرض الفعلي في السينما قريباً، وستصلك هنا مع زر الحجز.</p></div>'}`;
+  if (!org) return `<h2>موعد العرض</h2>${sh ? `<div class="panel">${card}</div>` : '<div class="panel"><p class="muted">لم يُحدد موعد العرض الفعلي في السينما بعد. سيظهر لك هنا مع زر الحجز.</p></div>'}`;
   if (sh && !S.stEdit) return `<h2>موعد العرض</h2><div class="panel">${card}<div class="row" style="margin-top:10px"><button class="btn small" style="flex:1" data-act="st-edit">تعديل</button><button class="btn small danger" data-act="st-clear">حذف</button></div></div>`;
   const ns = d.slots.find(x => x.id === d.winner.slot_id), f = S.stForm || {};
   const at = f.at || (sh ? toLocalInput(new Date(sh.at)) : ns ? toLocalInput(new Date(ns.starts_at)) : '');
@@ -2498,7 +2486,7 @@ function doneView(d) {
   const people = list => `<div class="hostlist">${list.map(x => `<span class="chip">${av(x.a, x.n)}${esc(x.n)}</span>`).join('')}</div>`;
   let body = '';
   if (dr.waiting) body = '<div class="panel"><p>كنت في قائمة الانتظار بعد اكتمال المقاعد، فلم تدخل القرعة هذه المرة.</p></div>';
-  else if (!dr.participated) body = '<div class="panel"><p>لم تصوّت في هذه الجولة، فلم تدخل القرعة.</p></div>';
+  else if (!dr.participated) body = '<div class="panel"><p>لم تصوّت في هذه السهرة، فلم تدخل القرعة.</p></div>';
   else {
     const gifts = (dr.ticket_from ? giftTicket('أحدهم عزمك على تذكرة السهرة', 'هدية') : '') + (dr.food_from ? giftTicket('وأحدهم سيشتري لك الطعام', 'هدية') : '');
     const offeredT = o && (o.ticket_all || o.ticket_n), offeredF = o && (o.food_all || o.food_n);
@@ -2508,14 +2496,14 @@ function doneView(d) {
     body = (gifts || '<div class="panel"><p>لم تقع عليك قرعة العزيمة هذه المرة، فتذكرتك عليك.</p></div>')
       + (host ? `<div class="panel draw"><h3>عزيمتك</h3>${host}<p class="muted" style="margin-top:10px">لا أحد منهم يعرف أنك من عزمه.</p></div>` : '');
   }
-  const stats = !st.participants ? '' : !st.ticket_covered ? '<p class="muted">لم يعرض أحد العزيمة في هذه الجولة.</p>'
+  const stats = !st.participants ? '' : !st.ticket_covered ? '<p class="muted">لم يعرض أحد العزيمة في هذه السهرة.</p>'
     : `<p class="muted">دخل القرعة ${n(st.participants)}: عُزم ${n(st.ticket_covered)} على التذكرة${st.food_covered ? ` و${n(st.food_covered)} على الطعام` : ''}.</p>`;
   return `${banner(d)}${winnerBlock(d)}${showSection(d)}${seatBar(d)}<div class="panel"><p class="muted">المقاعد والتذاكر صارت في صندوق السينما.</p></div><h2>نتيجة القرعة</h2>${body}${stats}${tasksView(d)}`;
 }
 function emptyView() {
   return `<div class="hero empty"><div class="hc"><div class="big">🍿</div><h2>لا توجد سهرة قادمة</h2>
-    <p class="muted">${can('create_round') ? 'أنشئ جولة جديدة وأضف الأفلام والمواعيد.' : 'أضف الأفلام والمواعيد.'}</p>
-    ${can('create_round') ? `<button class="btn primary" style="margin-top:18px" data-act="goto-admin">إنشاء جولة</button>` : ''}</div></div>`;
+    <p class="muted">${can('create_round') ? 'ابدأ سهرة جديدة وأضف الأفلام والمواعيد.' : 'أضف الأفلام والمواعيد.'}</p>
+    ${can('create_round') ? `<button class="btn primary" style="margin-top:18px" data-act="goto-admin">سهرة فيلم جديدة</button>` : ''}</div></div>`;
 }
 
 /* ----- week strip, ratings, board ----- */
@@ -2668,7 +2656,7 @@ function suggestView(d) {
         <div class="body"><b>${esc(x.title)}</b>${srcBadge(x.source)}${x.note ? `<p>${esc(x.note)}</p>` : ''}
           <small>${av(x.a, x.n)}${esc(x.n)}، ${esc(ago(x.created_at))}</small>
           ${x.tmdb_id ? `<button type="button" class="linkbtn" style="padding:2px 0;font-size:.82rem" data-act="movie-info" data-tmdb="${x.tmdb_id}" data-src="${esc(x.source || '')}">معلومات الفيلم</button>` : ''}
-          ${boss || x.mine ? `<div class="acts">${boss ? `<button type="button" class="btn small" data-act="sugg-to-round" data-id="${x.id}">إلى الجولة الجديدة</button>` : ''}
+          ${boss || x.mine ? `<div class="acts">${boss ? `<button type="button" class="btn small" data-act="sugg-to-round" data-id="${x.id}">إلى السهرة الجديدة</button>` : ''}
             <button type="button" class="btn small danger" data-act="del-sugg" data-id="${x.id}">${S.confirmSg === x.id ? 'تأكيد الحذف' : 'حذف'}</button></div>` : ''}
         </div></div>`).join('')}</div>` : ''}
     <h2>اختر فيلماً لتقترحه</h2>${pickerView()}
@@ -2844,7 +2832,7 @@ function movieModal(m) {
     <div class="row" style="margin-top:16px;flex-wrap:wrap">
       ${trailer ? `<a class="btn small" style="flex:1;text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key)}">▶ الإعلان</a>` : ''}
       ${S.data ? `<button type="button" class="btn small primary" style="flex:1" data-act="suggest-tmdb">اقترحه على المجموعة</button>` : ''}
-      ${boss ? `<button type="button" class="btn small" style="flex:1" data-act="tmdb-to-round">إلى الجولة الجديدة</button>` : ''}</div>
+      ${boss ? `<button type="button" class="btn small" style="flex:1" data-act="tmdb-to-round">إلى السهرة الجديدة</button>` : ''}</div>
     <button type="button" class="btn block" style="margin-top:12px" data-act="close-modal">إغلاق</button></div></div>`;
 }
 const modalSource = (m) => m.src || ((m.movie.providers && m.movie.providers.flatrate || [])[0] || {}).name || null;
@@ -2858,10 +2846,11 @@ async function openMovie(id, src) {
 }
 
 /* ----- admin ----- */
+const LENS = '<svg class="lens" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#121212" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15 L21 21"/></svg>';
 function movieRow(m = {}) {
   const linked = !!m.tmdb_id;
   return `<div class="row" data-tmdb="${m.tmdb_id || ''}" data-poster="${esc(m.poster_url || '')}" data-source="${esc(m.source || '')}" data-genres="${esc((m.genres || []).join(','))}"><input name="mt" class="${linked ? 'linked' : ''}" placeholder="اسم الفيلم" value="${esc(m.title || '')}" maxlength="80" aria-label="اسم الفيلم${m.source ? ' — ' + esc(m.source === 'cinema' ? 'سينما' : m.source) : ''}">
-    <button type="button" class="btn small tm" data-act="tmdb-find" aria-label="ابحث عن الفيلم">🔍</button>
+    <button type="button" class="btn small tm" data-act="tmdb-find" aria-label="ابحث عن الفيلم">${LENS}</button>
     <label class="pick${m.poster_url ? ' has' : ''}" ${m.poster_url ? `style="background-image:url('${esc(m.poster_url)}')"` : ''}><input type="file" name="mf" accept="image/*" hidden><span>＋ صورة</span></label><button type="button" class="x" data-act="rm-row" aria-label="حذف">✕</button></div>`;
 }
 function slotRow(v = '') {
@@ -2885,14 +2874,13 @@ function roundForm(hasRound) {
     vdv = new Date(Math.max(Date.now() + 36e5, sh.dates[0] - lead));
   }
   const movieRows = pre.map(m => movieRow(m)).join('') + Array.from({ length: Math.max(0, 3 - pre.length) }, () => movieRow()).join('');
-  return `<form class="panel" data-form="create-round">
-    <h3>جولة جديدة</h3>
-    ${hasRound ? '<p class="muted">ستحل محل الجولة الحالية.</p>' : ''}
+  return `<form class="panel" data-form="create-round" style="margin-top:14px">
+    ${hasRound ? '<p class="muted">ستحل محل السهرة الحالية.</p>' : ''}
     ${tpls.length ? `<label for="tplSel">من قالب محفوظ</label><div class="row"><select id="tplSel">${tpls.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select>
       <button type="button" class="btn small" data-act="apply-tpl">استخدام</button><button type="button" class="btn small danger" data-act="del-tpl">حذف</button></div>` : ''}
-    <label for="rfTitle">عنوان الجولة</label><input id="rfTitle" name="title" value="${esc(src ? src.title : 'سهرة فيلم')}" maxlength="60" required>
+    <label for="rfTitle">العنوان</label><input id="rfTitle" name="title" value="${esc(src ? src.title : 'سهرة فيلم')}" maxlength="60" required>
     <label for="rfVd">إغلاق التصويت وإجراء القرعة</label><input id="rfVd" name="vd" type="datetime-local" value="${toLocalInput(vdv)}" required>
-    <label>الأفلام</label><p class="muted" style="font-size:.82rem;margin-bottom:6px">اضغط 🔍 لجلب الاسم والصورة والمعلومات تلقائياً.</p><div id="movies">${movieRows}</div>
+    <label>الأفلام</label><p class="muted" style="font-size:.82rem;margin-bottom:6px">اضغط ${LENS} لجلب الاسم والصورة والمعلومات تلقائياً.</p><div id="movies">${movieRows}</div>
     <button type="button" class="btn small" data-act="add-movie">+ فيلم</button>
     <label>المواعيد المقترحة</label>${weekStrip('form')}<div id="slots">${slotsHtml}</div>
     <button type="button" class="btn small" data-act="add-slot">+ موعد</button>
@@ -2995,29 +2983,8 @@ function organizePanel(d) {
       <button class="btn block" style="margin-top:12px" type="submit">حفظ</button></form>
 `;
 }
-function activityPanel() {
-  const list = S.activity; if (!list) return '';
-  return `<div class="panel"><h3>سجل المساعد</h3><p class="muted">سري: تراه أنت وحدك.</p>
-    ${list.length ? list.map(x => `<div class="logrow">${av(x.a, x.n || '?')}<span class="what"><b>${esc(x.n || 'عضو محذوف')}</b> ${esc(ACTIONS[x.action] || x.action)}</span><small>${esc(ago(x.at))}</small></div>`).join('')
-      : '<p class="muted" style="margin-top:8px">لم يقم المساعد بأي إجراء بعد.</p>'}</div>`;
-}
-function aratingsPanel() {
-  const list = S.aratings; if (!list || !list.length) return '';
-  return `<div class="panel"><h3>تقييمات السهرات</h3><p class="muted">متوسطات فقط. لا أحد يرى من قيّم من، حتى أنت.</p>
-    ${list.map(x => `<div class="arate"><p><b>${esc(x.title)}</b>، ${esc(fmt(x.starts_at))}</p>
-      <p class="muted">الفيلم: ★ ${x.film_avg != null ? nf1.format(+x.film_avg) : '—'} من ${n(x.film_count)}</p>
-      ${x.people.map(p => `<div class="mrow">${av(p.a, p.n)}<span class="nm">${esc(p.n)}</span>
-        <span>${p.count ? `★ ${nf1.format(+p.avg)} <span class="muted">(${n(p.count)})</span>` : '<span class="muted">بلا تقييم</span>'}</span>
-        ${p.absent ? `<span class="muted">لم يحضر عند ${n(p.absent)}</span>` : ''}</div>`).join('')}</div>`).join('')}</div>`;
-}
-async function loadAdminRatings() {
-  if (!S.data || !S.data.member.is_admin) return;
-  try { [S.aratings, S.activity] = await Promise.all([grpc('admin_ratings'), grpc('admin_activity')]); } catch { return; }
-  const el = $('#aratings'); if (el) el.innerHTML = aratingsPanel();
-  const al = $('#activity'); if (al) al.innerHTML = activityPanel();
-}
 function postersPanel(d) {
-  return `<div class="panel"><h3>صور الأفلام</h3><p class="muted">غيّر صورة أي فيلم في الجولة الحالية.</p>
+  return `<div class="panel"><h3>صور الأفلام</h3><p class="muted">غيّر صورة أي فيلم في السهرة الحالية.</p>
     ${d.movies.map(m => `<div class="mrow"><div class="thumb">${m.poster_url ? `<img src="${esc(m.poster_url)}" alt="">` : `<span>${esc(m.title.trim().charAt(0))}</span>`}</div>
       <span class="nm">${esc(m.title)}</span>
       <label class="btn small">${m.poster_url ? 'تغيير' : 'إضافة صورة'}<input type="file" name="pf" data-id="${m.id}" accept="image/*" hidden></label>
@@ -3031,45 +2998,43 @@ function inviteText(code) {
 function membersPanel() {
   const list = S.members, me = S.data.member, g = S.data.group;
   if (!list) return `<div class="empty"><span class="spin"></span></div>`;
-  const invite = can('members') || me.is_admin ? `<div class="invcard"><b>رمز دعوة «${esc(g.name)}»</b><div class="code">${esc(g.invite_code)}</div>
+  const invite = can('members') ? `<div class="invcard"><b>رمز دعوة «${esc(g.name)}»</b><div class="code">${esc(g.invite_code)}</div>
       <p class="muted">أرسل الرابط لمن تريد، ويدخل بحساب Google أو Apple.</p>
-      <div class="row" style="margin-top:12px"><button class="btn small" style="flex:1;border-color:var(--ink);color:var(--ink)" data-act="copy-invite">نسخ الرابط</button>
+      <div class="row" style="margin-top:12px"><button class="btn small" style="flex:1;background:#fff;border:2px solid #121212;color:#121212" data-act="copy-invite">نسخ الرابط</button>
       <a class="btn small primary" style="flex:1;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(inviteText(g.invite_code))}">واتساب</a></div>
       <button class="linkbtn" style="color:var(--ink-2);margin-top:8px" data-act="reset-invite">رمز جديد (يُبطل القديم)</button></div>` : '';
   return `${invite}
     <div class="panel" style="margin-top:14px"><h3>الأعضاء (${n(list.length)})</h3>
       ${list.map(m => {
-        const prot = m.is_admin || m.is_assistant, canAct = (me.is_admin || !prot) && can('members'), isMe = m.id === me.id;
-        return `<div class="mrow">${av(m.a, m.n)}<span class="nm">${esc(m.n)}${isMe ? ' <small class="muted">(أنت)</small>' : ''}${m.is_admin ? '<span class="badge">أدمن</span>' : ''}${m.is_assistant ? '<span class="badge">مساعد</span>' : ''}${m.paused ? '<span class="badge" style="background:var(--danger)">موقوف</span>' : ''}</span>
-        ${me.is_admin && !m.is_admin ? `<button class="btn small" data-act="open-assistant" data-id="${m.id}" data-name="${esc(m.n)}" data-assistant="${m.is_assistant ? 1 : 0}" data-perms="${esc((m.perms || []).join(','))}">${m.is_assistant ? gx(m, 'صلاحياته', 'صلاحياتها') : gx(m, 'تعيين مساعد', 'تعيين مساعدة')}</button>` : ''}
-        ${me.is_admin && !isMe ? `<button class="btn small" data-act="transfer" data-id="${m.id}" data-name="${esc(m.n)}">${S.confirmRm === 'tr' + m.id ? 'تأكيد نقل الإدارة' : 'اجعله الأدمن'}</button>` : ''}
+        const canAct = can('members'), isMe = m.id === me.id;
+        return `<div class="mrow">${av(m.a, m.n)}<span class="nm">${esc(m.n)}${isMe ? ' <small class="muted">(أنت)</small>' : ''}${m.paused ? '<span class="badge" style="background:var(--danger)">موقوف</span>' : ''}</span>
         ${isMe ? `<button class="btn small" data-act="pause" data-id="${m.id}" data-p="${m.paused ? 0 : 1}">${m.paused ? 'تفعيل' : 'إيقاف مؤقت'}</button>` : ''}
-        ${canAct && !m.is_admin && !isMe ? `<button class="btn small danger" data-act="rm-member" data-id="${m.id}">${S.confirmRm === m.id ? 'متأكد؟ يحتاج موافقة أكثر من نصف المجموعة' : gx(m, 'اقترح إخراجه', 'اقترح إخراجها')}</button>` : ''}</div>`;
+        ${canAct && !isMe ? `<button class="btn small danger" data-act="rm-member" data-id="${m.id}">${S.confirmRm === m.id ? 'متأكد؟ يحتاج موافقة أكثر من نصف المجموعة' : gx(m, 'اقترح إخراجه', 'اقترح إخراجها')}</button>` : ''}</div>`;
       }).join('')}
     </div>
     ${true ? `<form class="panel" data-form="rename-group"><h3>اسم المجموعة</h3><input name="name" maxlength="40" value="${esc(g.name)}" required>
       <button class="btn block" style="margin-top:10px" type="submit">حفظ الاسم</button></form>` : ''}`;
 }
+/* everyone is equal: the gear opens the group's own page (members and invite, plus the film night's settings while there is one); creating a film night is just a form */
+const adminTitle = () => S.tab === 'members' ? 'المجموعة' : !S.data.round || S.showForm ? 'سهرة فيلم جديدة' : 'إعدادات السهرة';
 function adminView(d) {
-  const hasMembers = can('members') || d.member.is_admin;
-  if (S.tab === 'members' && !hasMembers) S.tab = 'round';
   const showRoundForm = can('create_round') && (!d.round || S.showForm);
   let body;
   if (S.tab === 'members') body = membersPanel();
+  else if (showRoundForm) body = roundForm(!!d.round);
   else {
     body = (d.round && can('control_round') ? controlsPanel(d) : '')
       + (d.round && can('remind') ? remindPanel(d) : '')
       + (d.round && can('organize') ? organizePanel(d) : '')
       + (d.round && can('create_round') ? postersPanel(d) : '')
-      + (d.round && can('create_round') && !S.showForm ? `<div class="panel"><h3>🔁 تكرار السهرة</h3>${repeatCtl('round', d.round.id)}<p class="muted" style="font-size:.8rem;margin:8px 0 10px">مع التكرار يفتح التطبيق جولة جديدة تلقائياً من اقتراحات الأفلام (فيلمان على الأقل)، بنفس المكان والمواعيد والطعام.</p><button type="button" class="btn block" data-act="r-again">كرّر هذه السهرة الآن</button></div>` : '')
-      + (d.round && can('control_round') ? '<button class="btn danger block" style="margin-bottom:14px" data-act="archive">إنهاء الجولة</button>' : '')
-      + (d.member.is_admin ? `<div id="aratings">${aratingsPanel()}</div><div id="activity">${activityPanel()}</div>` : '')
-      + (showRoundForm ? roundForm(!!d.round) : (can('create_round') ? `<button class="btn primary block" style="margin-top:14px" data-act="new-round">جولة جديدة</button>` : ''));
+      + (d.round && can('create_round') && !S.showForm ? `<div class="panel"><h3>🔁 تكرار السهرة</h3>${repeatCtl('round', d.round.id)}<p class="muted" style="font-size:.8rem;margin:8px 0 10px">مع التكرار يفتح التطبيق سهرة جديدة تلقائياً من اقتراحات الأفلام (فيلمان على الأقل)، بنفس المكان والمواعيد والطعام.</p><button type="button" class="btn block" data-act="r-again">كرّر هذه السهرة الآن</button></div>` : '')
+      + (d.round && can('control_round') ? '<button class="btn danger block" style="margin-bottom:14px" data-act="archive">إنهاء السهرة</button>' : '')
+      + (can('create_round') ? `<button class="btn primary block" style="margin-top:14px" data-act="new-round">سهرة فيلم جديدة</button>` : '');
     if (!body.trim()) body = `<div class="empty"><p class="muted">لا توجد إجراءات متاحة لك الآن.</p></div>`;
   }
-  return `${hasMembers ? `<div class="tabs" role="tablist">
-      <button class="tab" role="tab" aria-selected="${S.tab === 'round'}" data-act="tab" data-tab="round">الجولة</button>
-      <button class="tab" role="tab" aria-selected="${S.tab === 'members'}" data-act="tab" data-tab="members">الأعضاء والدعوة</button></div>` : ''}${body}`;
+  return `${d.round && !S.showForm ? `<div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="${S.tab === 'members'}" data-act="tab" data-tab="members">الأعضاء والدعوة</button>
+      <button class="tab" role="tab" aria-selected="${S.tab === 'round'}" data-act="tab" data-tab="round">سهرة الفيلم</button></div>` : ''}${body}`;
 }
 
 /* ----- shell: sign-in, groups, header, modals ----- */
@@ -3150,14 +3115,14 @@ function statusLine(d) {
 /* a small doodle clock with hands that spin at random: shown wherever something needs doing soon */
 const URG = '<svg class="urg" viewBox="-13 -14 26 27" aria-hidden="true"><g stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-9)"><path d="M-8 -9.5 L-5.5 -7 M8 -9.5 L5.5 -7" fill="none"/><circle cx="-7.4" cy="-9.8" r="2.6" fill="#121212"/><circle cx="7.4" cy="-9.8" r="2.6" fill="#121212"/><path d="M-5.5 7.5 L-7.5 10.5 M5.5 7.5 L7.5 10.5" fill="none"/><circle r="8.6" fill="#fff"/><path d="M0 -6.4 L0 -5.2 M6.4 0 L5.2 0 M0 6.4 L0 5.2 M-6.4 0 L-5.2 0" stroke-width="1.4" fill="none"/><g class="uh"><path d="M0 0 L0 -3.6" fill="none"/></g><g class="um"><path d="M0 0 L0 -5.8" fill="none" stroke-width="1.7"/></g><circle r="1.1" fill="#121212" stroke="none"/></g></svg>';
 const URG_OFF = URG.replace('class="urg"', 'class="urg off"');
-const VTITLE = { cinema: 'السينما', outings: 'الطلعات', quizzes: 'الكويزات', outing: '', 'outing-new': 'جديد', records: 'الأرشيف', admin: 'الإدارة' };
+const VTITLE = { cinema: 'السينما', outings: 'الطلعات', quizzes: 'الكويزات', outing: '', 'outing-new': 'جديد', records: 'الأرشيف' };
 function backBar() {
-  const t = S.view === 'outing' ? ((S.outing && S.outing.title) || '') : VTITLE[S.view] || '';
+  const t = S.view === 'admin' && S.data ? adminTitle() : S.view === 'outing' ? ((S.outing && S.outing.title) || '') : VTITLE[S.view] || '';
   return `<header class="backbar"><button type="button" class="backgo" data-act="go" data-v="home" aria-label="رجوع إلى GO"><span aria-hidden="true">›</span><b>GO</b></button><h1>${esc(t)}</h1><span class="bbsp"></span></header>`;
 }
 function header() {
   if (S.view !== 'home') return backBar();
-  const d = S.data, g = d.group, admin = canManage() || d.member.is_admin;
+  const d = S.data, g = d.group, admin = canManage();
   const first = (d.member.name || '').trim().split(/\s+/)[0];
   return `<header class="top" style="display:flex;align-items:flex-start;gap:10px">
     <button class="avbtn" data-act="open-profile" aria-label="حسابي">${av(d.member.avatar, d.member.name)}</button>
@@ -3165,7 +3130,7 @@ function header() {
       <button class="gbrand" data-act="gos-groups" aria-label="تبديل المجموعة"><span class="brand">${esc(S.allMode ? 'كل المجموعات' : S.newPage ? 'مجموعة جديدة' : g.name)}</span>${S.allMode || S.newPage ? '' : `<span class="kind">${KIND[g.kind][0]}</span>`}<span class="caret">▾${grpDot() ? '<i class="gcdot"></i>' : ''}</span></button>
       ${S.view === 'home' ? `<p class="status">${S.allMode || S.newPage ? '&nbsp;' : esc(statusLine(d))}</p>` : ''}</div>
     <div class="hbtns"><button class="iconbtn hbell${S.goPop === 'grp' ? ' on' : ''}" data-act="grp-open" aria-label="المجموعة"${S.allMode || S.newPage ? ' style="visibility:hidden" tabindex="-1"' : ''}>${ico('bell', 'hdrico')}<u${grpWaits(d) ? '' : ' class="off"'}></u></button>
-    <button class="iconbtn" data-act="toggle-admin" aria-label="الإدارة" aria-pressed="${S.view === 'admin'}"${admin ? '' : ' style="visibility:hidden" tabindex="-1"'}>${ico('gear', 'hdrico')}</button></div></header>
+    <button class="iconbtn" data-act="toggle-admin" aria-label="إعدادات المجموعة" aria-pressed="${S.view === 'admin'}"${admin ? '' : ' style="visibility:hidden" tabindex="-1"'}>${ico('gear', 'hdrico')}</button></div></header>
 `;
 }
 function catCards(d) {
@@ -3254,16 +3219,6 @@ function modalView() {
       <div class="danger-zone"><button type="button" class="btn block" data-act="logout">تسجيل الخروج</button><p style="text-align:center;margin-top:10px;font-size:.82rem"><a href="privacy.html" target="_blank" rel="noopener" style="color:var(--muted)">سياسة الخصوصية</a></p>
         <button type="button" class="linkdanger" data-act="delete-account">${m.confirmDel ? 'تأكيد: احذف حسابي وكل بياناتي نهائياً' : 'حذف الحساب'}</button></div></form></div>`;
   }
-  if (m.type === 'assistant') {
-    return `<div class="scrim" data-act="close-modal"><form class="sheet" data-form="do-assistant">
-      <h3>مساعد الأدمن: ${esc(m.name)}</h3>
-      <p class="muted">حدّد ما يستطيع فعله. يوجد مساعد واحد فقط، وتعيين عضو آخر يستبدله.</p>
-      <p class="muted" style="margin-top:6px">صفة المساعد سرية: لا تظهر لبقية الأعضاء، وإعلاناته تُنشر دون اسم.</p>
-      ${PERMS.map(([k, l, sub]) => `<label class="chk"><input type="checkbox" name="perm" value="${k}" ${m.perms.includes(k) ? 'checked' : ''}><span><b>${l}</b><small>${sub}</small></span></label>`).join('')}
-      <div class="row" style="margin-top:14px"><button class="btn primary" style="flex:1" type="submit">حفظ</button>
-      ${m.isAssistant ? '<button type="button" class="btn danger" data-act="clear-assistant">إلغاء الصفة</button>' : ''}
-      <button type="button" class="btn" data-act="close-modal">إغلاق</button></div></form></div>`;
-  }
   if (m.type === 'cancel') {
     return `<div class="scrim" data-act="close-modal"><form class="sheet" data-form="cancel-night">
       <h3>إلغاء السهرة</h3><p class="muted">سيُنشر إعلان تلقائي على اللوحة، وتستطيع إعادة السهرة لاحقاً.</p>
@@ -3314,7 +3269,7 @@ function render() {
   if (S.screen === 'login') { root.innerHTML = authView(); return; }
   if (S.screen === 'groups') { root.innerHTML = groupsView(); return; }
   const d = S.data; if (!d) return;
-  const body = S.view === 'admin' && (canManage() || d.member.is_admin) ? adminView(d) : S.view === 'cinema' ? cinemaView(d)
+  const body = S.view === 'admin' && canManage() ? adminView(d) : S.view === 'cinema' ? cinemaView(d)
     : S.view === 'outings' ? outingsView(d) : S.view === 'quizzes' ? quizzesView(d) : S.view === 'outing' ? outingView() : S.view === 'outing-new' ? newOutingView()
     : S.view === 'records' ? recordsView() : hubView(d);
   root.innerHTML = header() + body + modalView();
@@ -3614,7 +3569,7 @@ function feedCard() {
     const kd = x.kind ? kindOf(x.kind) : null;
     const [ic, t, a] = x.t === 'o_new' ? [kd.ic, `فُتح التصويت على «${x.title}»`, `data-act="open-outing" data-id="${x.id}"`]
       : x.t === 'o_done' ? ['📌', `تحدد الموعد والمكان: «${x.title}»`, `data-act="open-outing" data-id="${x.id}"`]
-      : x.t === 'r_new' ? ['🎬', `جولة أفلام جديدة: «${x.title}»`, 'data-act="cine-open"']
+      : x.t === 'r_new' ? ['🎬', `سهرة فيلم جديدة: «${x.title}»`, 'data-act="cine-open"']
       : x.t === 'join' ? [null, `${gx(x, 'انضم', 'انضمت')} ${x.n} إلى المجموعة 👋`, '']
       : ['🗳️', `سؤال جديد: «${x.title}»`, 'data-act="to-polls"'];
     return `<button type="button" class="grow" ${a || 'disabled'}><span class="gic">${ic || av(x.a, x.n)}</span><span class="gtx"><b>${esc(t)}</b><small>${esc(ago(x.at))}</small></span>${a ? '<span class="uar">←</span>' : ''}</button>`;
@@ -6090,7 +6045,7 @@ function layoutDraft(d) {
 function prefillAdd(m) {
   if (!S.prefill.some(x => x.title === m.title)) S.prefill.push(m);
   S.view = 'admin'; S.tab = 'round'; S.showForm = true; S.fwk = 0; S.modal = null; render(); window.scrollTo(0, 0);
-  toast(`أُضيف «${m.title}» إلى نموذج الجولة الجديدة`);
+  toast(`أُضيف «${m.title}» إلى السهرة الجديدة`);
 }
 async function uploadTicket(owner, file) {
   const pdf = /pdf/i.test(file.type) || /\.pdf$/i.test(file.name);
@@ -6190,7 +6145,7 @@ const acts = {
   'char-set': t => guard(async () => { await rpc('set_char', { p_char: t.dataset.id }); S.modal = null; await loadMe(); if (S.screen === 'app') await load(); render(); toast('أهلاً بشخصيتك ✨'); }),
   qc: t => { S.modal = null; const k = t.dataset.k;
     if (k === 'poll') { S.modal = { type: 'poll' }; render(); return; }
-    if (k === 'cinema') { S.view = 'admin'; S.showForm = true; S.fwk = 0; S.rrepeat = null; render(); window.scrollTo(0, 0); return; }
+    if (k === 'cinema') { S.view = 'admin'; S.tab = 'round'; S.showForm = true; S.fwk = 0; S.rrepeat = null; render(); window.scrollTo(0, 0); return; }
     S.newKind = k; S.orepeat = null; S.newTitle = null; S.view = 'outing-new'; render(); window.scrollTo(0, 0); },
   'todo-all': () => { S.todoAll = !S.todoAll; render(); },
   'to-rating': () => { const el = $('.rate'); if (el) el.scrollIntoView({ behavior: smooth(), block: 'start' }); },
@@ -6503,21 +6458,17 @@ const acts = {
     toast('حُذف القالب');
   }),
   pause: t => guard(async () => { await grpc('set_paused', { p_user: t.dataset.id, p_paused: t.dataset.p === '1' }); await loadMembers(); toast(t.dataset.p === '1' ? 'أوقفت مشاركتك مؤقتاً' : 'رجعت مشاركتك'); }),
-  transfer: t => {
-    if (S.confirmRm !== 'tr' + t.dataset.id) { S.confirmRm = 'tr' + t.dataset.id; render(); return; }
-    guard(async () => { await grpc('transfer_admin', { p_user: t.dataset.id }); S.confirmRm = null; await load(); S.view = 'home'; render(); toast(`أصبح ${t.dataset.name} الأدمن`); });
-  },
-  'toggle-admin': () => { S.view = S.view === 'admin' ? 'home' : 'admin'; render(); if (S.view === 'admin') { if (S.tab === 'members') loadMembers(); else loadAdminRatings(); } },
+  'toggle-admin': () => { S.view = S.view === 'admin' ? 'home' : 'admin'; S.tab = 'members'; S.showForm = false; render(); if (S.view === 'admin') loadMembers(); },
   'goto-admin': () => { S.view = 'admin'; S.tab = 'round'; render(); },
-  tab: t => { S.tab = t.dataset.tab; render(); if (S.tab === 'members') loadMembers(); else loadAdminRatings(); },
-  'new-round': () => { S.showForm = true; S.fwk = 0; S.rrepeat = null; render(); },
+  tab: t => { S.tab = t.dataset.tab; render(); if (S.tab === 'members') loadMembers(); },
+  'new-round': () => { S.showForm = true; S.fwk = 0; S.rrepeat = null; render(); window.scrollTo(0, 0); },
   'r-again': () => { const d = S.data, r = d.round, rp = repeatOf(r.id);
     S.rrepeat = { title: r.title, place: r.place, map_url: r.map_url, allow_home: d.venue && d.venue.allow_home, vote_deadline: r.vote_deadline,
       slots: (d.slots || []).map(x => x.starts_at), foods: (d.food || []).map(x => x.title), freq: rp ? rp.freq : '' };
     S.showForm = true; S.fwk = 0; render(); const f = $('form[data-form=create-round]'); if (f) f.scrollIntoView({ behavior: 'smooth' }); },
   'o-again': () => { const o = S.outing, rp = repeatOf(o.id); S.orepeat = { ...o, freq: rp ? rp.freq : '' }; S.newKind = o.kind; S.view = 'outing-new'; render(); window.scrollTo(0, 0); },
   'brk-plan': t => { S.slotHint = t.dataset.d; const k = t.dataset.k;
-    if (k === 'cinema') { S.view = 'admin'; S.showForm = true; S.fwk = 0; S.rrepeat = null; render(); S.slotHint = null; window.scrollTo(0, 0); return; }
+    if (k === 'cinema') { S.view = 'admin'; S.tab = 'round'; S.showForm = true; S.fwk = 0; S.rrepeat = null; render(); S.slotHint = null; window.scrollTo(0, 0); return; }
     S.newKind = k; S.orepeat = null; S.newTitle = null; S.view = 'outing-new'; render(); S.slotHint = null; window.scrollTo(0, 0); },
   opay: t => { const a = t.dataset.a; if (!armed('opay-' + a)) return; guard(async () => { await grpc('outing_pay', { p_outing: S.oid, p_action: a }); if (a === 'host') S.odraft.pay = 'gulf'; await loadOuting(); if (S.fbox && S.fbox.o && S.fbox.o.id === S.oid) S.fbox.o = S.outing; render(); toast(a === 'host' ? 'أنت العازم 👑 حُسم الدفع' : 'تراجعت عن العزيمة'); }); },
   obook: t => guard(async () => { await grpc('outing_booking', { p_outing: S.oid, p_action: t.dataset.a }); await loadOuting(); render(); if (t.dataset.a === 'claim') toast('شكراً! أكّد بعد ما تحجز 📞'); }),
@@ -6554,10 +6505,8 @@ const acts = {
   'add-slot': () => $('#slots').insertAdjacentHTML('beforeend', slotRow()),
   'rm-row': t => { t.closest('.row').remove(); refreshFormWeek(); },
   'close-voting': () => guard(async () => { await grpc('close_voting'); await reload('أُغلق التصويت'); }),
-  archive: () => guard(async () => { await grpc('archive_round'); S.showForm = false; await reload('أُنهيت الجولة'); }),
+  archive: () => guard(async () => { await grpc('archive_round'); S.showForm = false; await reload('أُنهيت السهرة'); }),
   'close-modal': (t, e) => { if (t.classList.contains('scrim') && e.target !== t) return; if (S.modal && (S.modal.type === 'taste' || S.modal.type === 'quiz')) S.tasteDismissed = true; if (S.modal && S.modal.type === 'avatar') S.avDismissed = true; S.modal = null; showModal(); },
-  'open-assistant': t => { S.modal = { type: 'assistant', id: t.dataset.id, name: t.dataset.name, isAssistant: t.dataset.assistant === '1', perms: (t.dataset.perms || '').split(',').filter(Boolean) }; render(); },
-  'clear-assistant': () => guard(async () => { await grpc('set_assistant', { p_user: null, p_perms: null }); S.modal = null; await loadMembers(); toast('أُلغيت صفة المساعد'); }),
   'rm-member': t => {
     if (S.confirmRm !== t.dataset.id) { S.confirmRm = t.dataset.id; render(); return; }
     guard(async () => { const r = await grpc('remove_member', { p_user: t.dataset.id }) || {}; S.confirmRm = null; await loadMembers();
@@ -6732,12 +6681,6 @@ const forms = {
   deadlines: f => guard(async () => { await grpc('update_deadline', { p_deadline: new Date(val(f, 'vd')).toISOString() }); await reload('حُفظ الموعد'); }),
   winner: f => guard(async () => { await grpc('set_winner', { p_movie: val(f, 'movie') || null, p_slot: val(f, 'slot') || null }); await reload('اعتُمدت النتيجة'); }),
   'set-host': f => guard(async () => { await grpc('set_host', { p_user: val(f, 'host') }); await reload('عُيّن المضيف'); }),
-  'do-assistant': f => guard(async () => {
-    const perms = [...f.querySelectorAll('[name=perm]:checked')].map(i => i.value);
-    if (!perms.length) throw fail('pick_permission');
-    await grpc('set_assistant', { p_user: S.modal.id, p_perms: perms });
-    S.modal = null; await loadMembers(); toast('تم حفظ صلاحيات المساعد');
-  }),
   'post-ann': f => guard(async () => {
     const body = val(f, 'body').trim(); if (!body) throw fail('bad_body');
     await grpc('post_announcement', { p_body: body }); S.modal = null; S.annAll = false; await reload('نُشر الإعلان');
