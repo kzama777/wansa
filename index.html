@@ -1000,7 +1000,7 @@ img.poster,.mv img{filter:none}
 .hostck{display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:10px 14px;border-radius:16px;border:2px dashed #c9c9d0;opacity:.4;pointer-events:none}.hostck input{width:22px;height:22px;flex:none;margin:0;accent-color:#121212}.hostck b{display:block;font-size:.9rem}.hostck small{color:var(--muted);font-size:.76rem}
 .paym:has(input[value=gulf]:checked)+.hostck{opacity:1;pointer-events:auto;border:2px solid #121212}
 .hostck small{display:block;min-height:2.8em;line-height:1.4}.hostck strong{color:#121212;font-weight:900}
-.hc2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.hc2>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px;border:2.5px solid #121212;border-radius:16px;background:#fff;text-align:center}.hc2 b{font-size:1.4rem;font-weight:900;line-height:1.2;white-space:nowrap}.hc2 small{font-size:.74rem;font-weight:800;color:#6b6b74}.hc2 .now{background:#121212;color:#fff}.hc2 .now small{color:#d4d4da}.hosts .btn.primary{margin-top:14px}
+.hc2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.hc2>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px;border:2.5px solid #121212;border-radius:16px;background:#fff;text-align:center}.hc2 b{font-size:1.4rem;font-weight:900;line-height:1.2;white-space:nowrap}.hc2 small{font-size:.74rem;font-weight:800;color:#6b6b74}.hc2 .now{background:#121212;color:#fff}.hc2 .now small{color:#d4d4da}.estw{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:9px 12px;border:2px solid #121212;border-radius:14px;background:#FFF4D6;font-size:.78rem;font-weight:800;color:#121212}.estw .ico{width:20px;height:20px;flex:none}.hosts .btn.primary{margin-top:14px}
 .hostq small{white-space:nowrap}.hostq{min-height:58px;box-sizing:border-box}.hostq .fpa{min-width:92px}.pvote.set .fpl{opacity:.35;cursor:default}.pvote.set .fpl.on{opacity:1}.hostq .fpa.dark{background:#121212;color:#fff}
 .addplace{margin-top:12px}
 .day.off{background:#f1f1f3}
@@ -3354,6 +3354,7 @@ async function loadOuting(id) {
   const o = S.outing;
   if (S.odraft.id !== o.id) S.odraft = { id: o.id };
   if (S.odraft.pay === undefined && o.pay) S.odraft.pay = o.pay.my_mode || undefined;
+  loadEst(o);
   if (S.fbox && S.fbox.o && S.fbox.o.id === o.id) S.fbox.o = o;   // the restaurant box shows the same outing
   if (S.odraft.place === undefined && o.my_vote) { S.odraft.place = o.my_vote.place_id; S.odraft.slot = o.my_vote.slot_id; }
   if (o.phase === 'done' && o.my_vote && o.my_stars === undefined) grpc('my_place_rating', { p_outing: o.id }).then(v => { o.my_stars = v || 0; if (S.outing === o) renderSoft(); }).catch(() => {});
@@ -4401,7 +4402,7 @@ async function loadFoodBox() {
       null, grpc('our_places').catch(() => [])]);
     Object.assign(fb, { loading: false, o, picks: picks || [], gt, wish: wish || [], av, kinds: (avAll && avAll.kinds) || [], ord, ours: ours || [] }); S.ftaste = mt || null;
     if (S.fbox !== fb) return;
-    renderSoft();
+    renderSoft(); loadEst(o);
     await loadComm([...(o ? o.places.map(placeKey) : []), ...(picks || []).map(p => p.key)]);
     if (S.fbox === fb && S.goPop === 'plate') renderSoft();
   } catch { fb.loading = false; if (S.goPop === 'plate') renderSoft(); }
@@ -4816,9 +4817,9 @@ function outingVote(o) {
   if (!dr.place && o.places.length === 1) dr.place = o.places[0].id;
   const changed = !o.my_vote || o.my_vote.place_id !== dr.place || o.my_vote.slot_id !== dr.slot || (rest && dr.pay && !(o.pay && o.pay.host) && dr.pay !== (o.pay && o.pay.my_mode)), paused = S.data && S.data.member && S.data.member.paused;
   return `${rest ? avRow(S.fbox && S.fbox.av, 'أصناف ما ناكلها') : ''}<div class="ppsec">وين؟</div><div class="fpls">${o.places.map(p => vrow({ ic: rest ? 'plate' : 'map', title: p.name, on: dr.place === p.id, n: p.votes, voters: p.voters, attrs: `data-act="opick-place" data-id="${p.id}"`,
-      sub: esc((PTYPES[p.ptype] || [''])[0]) + (rest && priceOf(o, p.id) ? '، ' + money(priceOf(o, p.id), cur) + ' للشخص' : ''), extra: commLine(placeKey(p), cur) + (rest ? avRisk(p.ptype) : '') })).join('')}</div>
+      sub: esc((PTYPES[p.ptype] || [''])[0]) + (rest && priceOf(o, p.id) ? '، ' + money(priceOf(o, p.id), cur) + ' للشخص' : rest && estLine(o, p.id) ? '، ' + estLine(o, p.id) : ''), extra: commLine(placeKey(p), cur) + (rest ? avRisk(p.ptype) : '') })).join('')}</div>
     <div class="ppsec" style="margin-top:10px">ومتى؟</div><div class="fpls">${o.slots.map(sl => vrow({ ic: 'calendar', title: slotLabel(sl.starts_at), on: dr.slot === sl.id, n: sl.votes, voters: sl.voters, attrs: `data-act="opick-slot" data-id="${sl.id}"`, extra: clashLine(sl.id, sl.starts_at) })).join('')}</div>
-    ${rest && o.pay ? `<div class="ppsec" style="margin-top:10px">${o.pay.host ? 'الدفع محسوم ✓' : 'وكيف ندفع؟'}</div>${payVote(o)}` : ''}
+    ${rest && o.places.some(p => estLine(o, p.id)) ? `<div class="ppm">${EST_WARN}</div>` : ''}${rest && o.pay ? `<div class="ppsec" style="margin-top:10px">${o.pay.host ? 'الدفع محسوم ✓' : 'وكيف ندفع؟'}</div>${payVote(o)}` : ''}
     <div class="ppb" style="margin-top:10px"><button type="button" class="p" data-act="ovote" ${dr.place && dr.slot && changed && !paused ? '' : 'disabled'}>${!o.my_vote ? 'أنا معكم ✓' : changed ? 'حدّث اختياري' : 'صوتك مسجّل ✓'}</button></div>
     ${o.my_vote ? `<button type="button" class="flink" data-act="owithdraw">${S.confirmOwd ? 'تأكيد: ما أقدر أحضر' : 'ما أقدر أحضر'}</button>` : ''}`;
 }
@@ -5303,17 +5304,17 @@ const hostRow = o => { const p = o.pay || {}; if (p.mode !== 'gulf') return '';
   return `<div class="fbk ok">${p.host_mine ? ico('trophy') : av(p.host.a, p.host.n)}<div><b>${p.host_mine ? 'أنت العازم' : esc(p.host.n) + ' عازمكم'} 👑</b><small>${p.host_mine ? 'الفاتورة كلها عليك' : 'ما تدفع شي'}</small></div>${p.host_mine ? `<button type="button" class="fpa" data-act="opay" data-a="unhost">${armL('opay-unhost', 'تراجع')}</button>` : ''}</div>`; };
 function payPick(sel = 'en', hc = 4) {
   return `<label>اقتراحك لنظام الدفع <small class="muted">· والمجموعة تصوّت عليه</small></label><div class="paym" role="radiogroup">${Object.entries(PAYM).map(([k, [l, d, ic]]) => `<label class="paymb"><input type="radio" name="paym" value="${k}" ${k === sel ? 'checked' : ''}>${ico(ic)}<b>${l}</b><small>${d}</small></label>`).join('')}</div>
-    <label class="hostck"><input type="checkbox" name="ihost"><span><b>أنا العازم 👑</b><small>اكتب سعر الشخص للمطاعم بالأسفل لنحسب لك المبلغ</small></span></label>
+    <label class="hostck"><input type="checkbox" name="ihost"><span><b>أنا العازم 👑</b><small>اكتب سعر الشخص للمطاعم بالأسفل، أو اتركه ونقدّره لك بعد فتح التصويت</small></span></label>
     <label for="ofH">كم شخص سيذهب؟</label><input id="ofH" name="hc" type="number" inputmode="numeric" min="1" max="50" value="${hc}" required style="max-width:120px">
     <p class="muted" style="font-size:.8rem;margin-top:6px">حين يكتمل العدد يقترح التطبيق مطعماً من القائمة يناسب الميزانية ويفضّله الأكثر.</p>`;
 }
 /* pay mode is voted by everyone while the outing vote is open; the leader is the mode */
 /* what treating everyone would cost: the average price for one, times who has voted so far (with me), and times the whole group */
 function hostCost(o) {
-  const ps = o.places.map(p => priceOf(o, p.id) || ((S.comm || {})[placeKey(p)] || {}).spend).map(Number).filter(x => x > 0);
+  const src = o.places.map(p => ({ real: priceOf(o, p.id), v: priceOf(o, p.id) || (estOf(o, p.id) || {}).v || ((S.comm || {})[placeKey(p)] || {}).spend })).filter(x => +x.v > 0), ps = src.map(x => +x.v);
   const own = S.hostPP && S.hostPP.id === o.id ? S.hostPP.v : null, avg = own != null ? own : ps.length ? Math.round(ps.reduce((a, b) => a + b, 0) / ps.length) : null;
   const now = ((o.pay && o.pay.going) || 0) + (o.my_vote ? 0 : 1), all = Math.max(((S.data && S.data.roster) || []).length, now);
-  return { avg, own: own != null, n: ps.length, now, all, cNow: avg ? avg * now : null, cAll: avg ? avg * all : null };
+  return { avg, own: own != null, est: own == null && src.some(x => !x.real), n: ps.length, now, all, cNow: avg ? avg * now : null, cAll: avg ? avg * all : null };
 }
 const forN = k => k === 1 ? 'لك وحدك' : k === 2 ? 'لشخصين' : 'لـ ' + n(k) + (k <= 10 ? ' أشخاص' : ' شخصاً');
 const hostNums = (o, c = hostCost(o)) => `<div class="hc2"><div class="now"><small>حسب من صوّتوا الآن</small><b>${c.cNow != null ? '~ ' + money(c.cNow, o.currency) : '—'}</b><small>${forN(c.now)}</small></div><div><small>إذا جاء الكل</small><b>${c.cAll != null ? '~ ' + money(c.cAll, o.currency) : '—'}</b><small>${forN(c.all)}</small></div></div>`;
@@ -5322,6 +5323,7 @@ function hostModal() {
   return `<div class="scrim" data-act="close-modal"><div class="sheet hosts"><h3>هل ستقوم أنت بالعزيمة؟ 👑</h3><p class="avs">هذا ما ستدفعه تقريباً عن الجميع، وأنت منهم</p>
     <div id="hostNums">${hostNums(o, c)}</div>
     <label for="hostPP">متوسط سعر الشخص</label><input id="hostPP" name="hostpp" type="number" inputmode="decimal" min="1" step="1" value="${c.avg != null ? esc(c.avg) : ''}" placeholder="اكتب السعر لنحسبها لك">
+    ${c.est || estWait(o) ? `<p class="estw">${ico('question')}<span>${estWait(o) ? 'نقدّر أسعار المطاعم الآن…' : EST_WARN}</span></p>` : ''}
     <p class="avs">${c.n ? `محسوب من أسعار ${c.n === 1 ? 'مطعم واحد' : c.n === 2 ? 'مطعمين' : n(c.n) + (c.n <= 10 ? ' مطاعم' : ' مطعماً')} في القائمة، وتقدر تغيّره` : 'لا يوجد سعر للمطاعم في القائمة بعد'}</p>
     <button type="button" class="btn primary block" data-act="host-yes">نعم، أنا العازم</button>
     <button type="button" class="btn block" style="margin-top:8px" data-act="close-modal">لا، أصوّت فقط</button></div></div>`;
@@ -5345,6 +5347,21 @@ function payBody(o) {
       : `<div class="fbk">${ico('question')}<div><b>لا يوجد مطعم ضمن الميزانية</b><small>أضيفوا مطعماً بأقل من ${p.budget != null ? money(p.budget, cur) : 'الميزانية'} للشخص</small></div></div>`;
   }
   return h;
+}
+/* no price written? the group's own past bills, then an estimate. Always marked «تقريباً», and it says it may be a little more or less */
+const paidOf = (o, id) => { const p = o.places.find(x => x.id === id); return p && ((S.comm || {})[placeKey(p)] || {}).spend || null; };   // what other groups really paid beats an estimate
+const estOf = (o, id) => priceOf(o, id) || paidOf(o, id) || !(S.est && S.est.id === o.id) ? null : S.est.p[id] || null;
+const EST_WARN = 'السعر تقديري، وقد يكون الفعلي أقل أو أكثر قليلاً';
+const estWait = o => !!(S.est && S.est.id === o.id && S.est.wait);
+const estLine = (o, id) => { if (paidOf(o, id)) return ''; const e = estOf(o, id); return e ? `تقريباً ${money(e.v, o.currency)} للشخص` : estWait(o) && !priceOf(o, id) ? 'نقدّر السعر…' : ''; };
+async function loadEst(o, k = 0) {
+  if (!o || !isRest(o.kind) || o.phase !== 'voting' || !o.places.some(p => !priceOf(o, p.id))) return;
+  const sig = o.places.map(p => p.id + p.name).join(); if (!k && S.est && S.est.id === o.id && S.est.sig === sig) return;
+  if (!k) S.est = { id: o.id, sig, p: S.est && S.est.id === o.id ? S.est.p : {}, wait: true };
+  try { const r = await grpc('outing_prices', { p_outing: o.id }); if (!S.est || S.est.id !== o.id || S.est.sig !== sig) return; S.est.p = (r && r.p) || {}; S.est.wait = !!(r && r.wait) && k < 8; }
+  catch { if (S.est && S.est.id === o.id) S.est.wait = false; }
+  const box = $('#hostNums'); if (box && S.outing && S.outing.id === o.id) { if (document.activeElement !== $('#hostPP')) render(); } else if (S.goPop === 'plate' || S.view === 'outing') renderSoft();
+  if (S.est && S.est.id === o.id && S.est.wait) setTimeout(() => loadEst(o, k + 1), k < 3 ? 5000 : 12000);
 }
 const priceOf = (o, id) => { const x = o.pay && o.pay.prices && o.pay.prices[id]; return x ? x.price : null; };
 function addPlaceForm(o) {
@@ -6707,7 +6724,7 @@ document.addEventListener('input', e => { const i = e.target;
 function hostckSync() {
   const f = document.querySelector('form[data-form=create-outing]'), el = f && f.querySelector('.hostck small'); if (!el) return;
   const ps = [...f.querySelectorAll('#oplaces [name=pr]')].map(i => +i.value).filter(x => x > 0), avg = ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : 0, hc = +f.elements.hc.value || 1, all = Math.max(((S.data && S.data.roster) || []).length, hc), cur = f.elements.cur.value;
-  el.innerHTML = avg ? `ستدفع تقريباً <strong>${money(Math.round(avg * hc), cur)}</strong> لـ ${n(hc)}، و<strong>${money(Math.round(avg * all), cur)}</strong> إذا جاء الكل (${n(all)})` : 'اكتب سعر الشخص للمطاعم بالأسفل لنحسب لك المبلغ';
+  el.innerHTML = avg ? `ستدفع تقريباً <strong>${money(Math.round(avg * hc), cur)}</strong> لـ ${n(hc)}، و<strong>${money(Math.round(avg * all), cur)}</strong> إذا جاء الكل (${n(all)})` : 'اكتب سعر الشخص للمطاعم بالأسفل، أو اتركه ونقدّره لك بعد فتح التصويت';
 }
 document.addEventListener('change', e => {
   const i = e.target; if (!i.matches) return;
